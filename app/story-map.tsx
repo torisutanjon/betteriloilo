@@ -68,7 +68,7 @@ function show(map: MapLibreMap, view: View, animate: boolean): void {
   // The card is at most 22rem wide on the left, or covers the lower half of a narrow screen.
   const padding =
     clientWidth >= 700
-      ? { top: 64, right: 24, bottom: 24, left: 384 }
+      ? { top: 64, right: 24, bottom: 24, left: 448 }
       : { top: 96, right: 16, bottom: clientHeight / 2, left: 16 };
   const camera = map.cameraForBounds(bounds, { bearing, padding });
   if (!camera) return;
@@ -147,12 +147,33 @@ export function StoryMap({ scenes, children }: { scenes: View[]; children: React
     if (mode === 'live' && !paused && map.current) show(map.current, scenes[current], true);
   }, [mode, paused, current, scenes]);
 
+  useEffect(() => {
+    const live = map.current;
+    if (mode !== 'live' || paused || !live) return;
+    const refit = (): void => show(live, scenes[current], false);
+    live.on('resize', refit);
+    return () => {
+      live.off('resize', refit);
+    };
+  }, [mode, paused, current, scenes]);
+
   return (
     <>
       <div className="controls">
         <Link href="/map/" prefetch={false}>
           {en.story.skip}
         </Link>
+        {mode === 'live' && (
+          <button
+            type="button"
+            onClick={() => {
+              if (!paused) map.current?.stop();
+              setPaused(!paused);
+            }}
+          >
+            {paused ? en.story.resume : en.story.pause}
+          </button>
+        )}
         <nav aria-label={en.story.chapters}>
           <ul>
             {scenes.map((scene, i) => (
@@ -170,17 +191,6 @@ export function StoryMap({ scenes, children }: { scenes: View[]; children: React
             ))}
           </ul>
         </nav>
-        {mode === 'live' && (
-          <button
-            type="button"
-            onClick={() => {
-              if (!paused) map.current?.stop();
-              setPaused(!paused);
-            }}
-          >
-            {paused ? en.story.resume : en.story.pause}
-          </button>
-        )}
         <output>{mode === 'lost' ? en.story.lost : ''}</output>
       </div>
       <div className="stage" data-live={mode === 'live'}>

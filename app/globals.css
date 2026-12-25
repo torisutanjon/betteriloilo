@@ -137,9 +137,31 @@ html {
   pointer-events: auto;
 }
 
+@media (max-width: 699px) {
+  /* Keeps the sticky controls shorter than the chapters' scroll margin. */
+  .controls {
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .controls nav ul {
+    gap: 0 0.5rem;
+    margin: 0.25rem 0 0;
+  }
+
+  .controls button {
+    font-size: inherit;
+  }
+}
+
 @media (min-width: 700px) {
   .chapter {
     align-items: center;
     padding-top: 1rem;
   }
+}
+
+/* The map fills the viewport, so an outside focus ring would be off screen. */
+.stage canvas:focus-visible {
+  outline-offset: -0.75rem;
 }
