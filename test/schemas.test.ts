@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Area, Bundle, Measure, Period, Release, Snapshot } from '../lib/schemas.ts';
+import { Area, Bundle, Evidence, Measure, Period, Release, Snapshot } from '../lib/schemas.ts';
 
-// Every object in this file is synthetic: made up for the tests, not real data.
+// Objects written inline here are synthetic (made up for the tests); real data is read from files.
 const rights = { status: 'permitted', licence: 'CC0', attribution: 'Synthetic', note: null };
 const source = {
   id: 'src',
@@ -139,4 +140,48 @@ test('Bundle', () => {
     'observations.0',
     /"obs" has no evidence citing its snapshot "snap"/,
   );
+});
+
+const readJson = (path: string): unknown => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+
+test('real population records are a valid bundle', () => {
+  const { areas, observations } = Bundle.parse(readJson('./fixtures/population-2024.json'));
+  assert.deepEqual(
+    areas.map((a) => [a.psgc.code, a.parentId]),
+    [
+      ['0603000000', null],
+      ['0631000000', null],
+    ],
+  );
+  assert.deepEqual(
+    observations.map((o) => o.measure),
+    [
+      { state: 'reported', unit: 'persons', value: 2082616 },
+      { state: 'reported', unit: 'persons', value: 473728 },
+    ],
+  );
+});
+
+test('a real budget record maps to measures and evidence', () => {
+  type BudgetRecord = { id: string; nep_php: number | null; hgab2_php: number; pdf_url: { hgab2: string } };
+  const records = readJson('../docs/data-sources/samples/budget-hgab2027-sample.json') as BudgetRecord[];
+  const record = records.find((r) => r.id === 'house-reading:2143');
+  assert.ok(record);
+  assert.deepEqual(Measure.parse({ state: 'reported', unit: 'centavos', value: record.hgab2_php * 100 }), {
+    state: 'reported',
+    unit: 'centavos',
+    value: 28860000000,
+  });
+  assert.equal(record.nep_php, null);
+  ok(Measure, { state: 'unavailable', unit: 'centavos' });
+  Evidence.parse({
+    recordId: record.id,
+    field: 'hgab2_php',
+    snapshotId: 'budget-hgab2027-sample',
+    url: record.pdf_url.hgab2,
+    locator: 'page 222',
+    originalId: record.id,
+    originalValue: '288600000',
+    verification: 'unverified',
+  });
 });
