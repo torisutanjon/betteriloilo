@@ -141,6 +141,16 @@ Paths (from openapi.json):
 | Flood control | bg-data #2 (CC0) | likely overlaps DPWH; not verified |
 | BLGF / COA / GAA | bg-data #9 / #45 / #27, #1 | dataset files not downloaded; CC0 or PD label is BetterGov's |
 
+## Infrastructure (BILO-019)
+
+Updates the rows above; see [infrastructure.md](infrastructure.md).
+
+- transparency.bettergov.ph: terms CC BY-NC-ND 4.0, effective 2026-10-07. Not reshaped.
+- data.bettergov.ph #19 (DPWH mirror): not used. DPWH terms unread; the credited scraper bypasses blocks.
+- api.dpwh.bettergov.ph: a proxy, not used.
+- Flood control #2: candidate after the upstream terms are read. BAFE: blocked.
+- `robots.txt` on data. and transparency.bettergov.ph returned app HTML, not rules.
+
 ## Blockers and fallbacks
 
 - DPWH challenged -> bg-data #19 / transparency JSON; or FOI/written request.

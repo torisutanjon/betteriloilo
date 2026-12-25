@@ -47,7 +47,7 @@ Population (2024 POPCEN): Iloilo 2,082,616 (excludes City of Iloilo); City of Il
 |---|---|---|
 | BetterGov Budget API | CC BY 4.0 (OpenAPI info.license) | with attribution |
 | data.bettergov.ph datasets | per dataset (CC0, CC BY, ODbL, MIT, PD, none) | check each dataset |
-| transparency.bettergov.ph | terms page not read | not verified |
+| transparency.bettergov.ph | CC BY-NC-ND 4.0, effective 2026-10-07 | non-commercial, no derivatives |
 | placecheck.bettergov.ph | ODbL (air quality); census CC BY (PSA via HDX) | with attribution; ODbL share-alike |
 | Iloilo Province FDP | All Rights Reserved; Drive robots disallows bots | not granted |
 | faeldon maps v1.1.1 | MIT; boundaries CC BY-IGO | credit NAMRIA and PSA via OCHA COD-AB; keep MIT notice |
@@ -60,7 +60,7 @@ Population (2024 POPCEN): Iloilo 2,082,616 (excludes City of Iloilo); City of Il
 |---|---|---|
 | Geographic explorer | sample available | boundaries and population; PSGC from a secondary mirror |
 | Data catalog | sample available | BetterGov catalog, 45 datasets |
-| Infrastructure | mirror only | DPWH challenged; BetterGov aggregates have no 5th district office row, total_paid 0.0 |
+| Infrastructure | budget records only | from the Budget API ([infrastructure.md](infrastructure.md)); DPWH project data challenged, mirrors not used |
 | National budget | sample available | proposed FY2027 sample; enacted data not sampled |
 | Local budget | blocked | FDP rights unresolved; BLGF blocked |
 | Procurement | mirror only | bg-data #5, not downloaded; official site not sampled |
