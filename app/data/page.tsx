@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactElement } from 'react';
+import { day } from '../../lib/format.ts';
 import type { Release } from '../../lib/schemas.ts';
 import { dataDir, readLive } from '../../pipeline/store.ts';
 import { Filter } from './filter.tsx';
@@ -7,8 +8,6 @@ import { Filter } from './filter.tsx';
 export const metadata: Metadata = { title: 'Data catalog - BetterIloilo' };
 
 type Dataset = Release['datasets'][number];
-
-const day = (at: string): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date(at));
 
 const size = (bytes: number): string =>
   new Intl.NumberFormat('en', {
