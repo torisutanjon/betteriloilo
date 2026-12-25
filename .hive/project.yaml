@@ -1,0 +1,11 @@
+schema_version: 2
+project_id: "4c9ad6dc-3e2b-492e-bf76-290694f1920e"
+project_key: "BILO"
+context:
+  remote: "git@github.com:torisutanjon/betteriloilo-context.git"
+  branch: "main"
+runtime:
+  minimum_version: "1.1.0"
+workflow:
+  profile: "standard"
+  policy_ref: "policy/PROJECT.md"
