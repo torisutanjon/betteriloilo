@@ -1,0 +1,31 @@
+{
+  "name": "betteriloilo",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "python3 -m http.server 3000 --bind 127.0.0.1 -d out",
+    "lint": "oxlint --deny-warnings --react-plugin --jsx-a11y-plugin --nextjs-plugin --ignore-pattern prototype .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "pretest": "yarn build",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "oxlint": "1.99.0",
+    "typescript": "6.0.3"
+  }
+}
