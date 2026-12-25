@@ -154,6 +154,7 @@ export const Bundle = z
     observations: z.array(Observation),
     evidence: z.array(Evidence),
     layers: z.array(Layer).optional(),
+    areasFrom: Id.optional(),
   })
   .superRefine((bundle, ctx) => {
     const fail = (path: (string | number)[], message: string): void => {
@@ -169,6 +170,7 @@ export const Bundle = z
     const sources = unique(new Set(), 'sources', bundle.sources);
     const snapshots = unique(new Set(), 'snapshots', bundle.snapshots);
     const areas = unique(new Set(), 'areas', bundle.areas);
+    if (bundle.areasFrom !== undefined && bundle.areas.length > 0) fail(['areas'], 'areas belong to the areasFrom dataset');
     const records = unique(new Set(areas), 'observations', bundle.observations);
     const names = new Set<string>();
     bundle.layers?.forEach(({ name }, i) => {
@@ -185,7 +187,8 @@ export const Bundle = z
       if (!bundle.evidence.some((e) => e.recordId === a.id)) fail(['areas', i], `"${a.id}" has no evidence`);
     });
     bundle.observations.forEach((o, i) => {
-      resolve(areas, ['observations', i, 'areaId'], o.areaId, o.id);
+      // With areasFrom the ids are checked against that dataset at publish.
+      if (bundle.areasFrom === undefined) resolve(areas, ['observations', i, 'areaId'], o.areaId, o.id);
       resolve(snapshots, ['observations', i, 'snapshotId'], o.snapshotId, o.id);
       const cited = bundle.evidence.filter((e) => e.recordId === o.id);
       if (cited.length === 0) fail(['observations', i], `"${o.id}" has no evidence`);

@@ -156,6 +156,13 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
   const version = `${date}.${Math.max(0, ...taken) + 1}`;
 
   if (new Set(datasets.map((d) => d.entry.id)).size !== datasets.length) throw new Error('duplicate dataset id');
+  const bundles = new Map(datasets.map((d) => [d.entry.id, JSON.parse(d.bundle)]));
+  for (const [id, { areasFrom, observations }] of bundles) {
+    if (areasFrom === undefined) continue;
+    const areas = new Set(bundles.get(areasFrom)?.areas.map((a: { id: string }) => a.id));
+    for (const { areaId } of observations)
+      if (!areas.has(areaId)) throw new Error(`${id}: area ${areaId} is not in ${areasFrom}`);
+  }
   const file = (path: string, mime: string, text: string): Release['datasets'][number]['files'][number] => ({
     path,
     mime,

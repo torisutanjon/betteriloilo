@@ -255,3 +255,37 @@ test('layers are carried forward, and a downgrade withdraws only the public copy
   assert.ok(existsSync(join(root, 'private/population-2024/shapes.geojson')));
   assert.deepEqual(readCurrent(dir)?.datasets.get('population-2024')?.layers, { shapes: '{}' });
 });
+
+const dependent = (seen: string[][]): Adapter =>
+  pinned(csv, {
+    id: 'dependent',
+    source: { ...psgcMirror.source, id: 'dependent-source' },
+    areasFrom: 'population-2024',
+    normalize: (rows, snapshots, registry) => {
+      seen.push((registry ?? []).map((a) => a.id));
+      const { observations, evidence } = pinned(csv).normalize(rows, snapshots);
+      return { areas: [], observations, evidence: evidence.filter((e) => observations.some((o) => o.id === e.recordId)) };
+    },
+  });
+
+test('a dependent adapter gets the areas of a registry published earlier in the same run', async (t) => {
+  const dir = temp(t);
+  const seen: string[][] = [];
+  const report = await ingest({ dir, adapters: [pinned(csv), dependent(seen)], net: serve(csv) });
+  assert.deepEqual(
+    report.results.map((r) => r.status),
+    ['published', 'published'],
+  );
+  assert.deepEqual(seen, [['iloilo-province', 'iloilo-city']]);
+  assert.equal(JSON.parse(readCurrent(dir)!.datasets.get('dependent')!.bundle).areasFrom, 'population-2024');
+});
+
+test('without a released registry the dependent adapter fails at discover', async (t) => {
+  const dir = temp(t);
+  const [result] = (await ingest({ dir, adapters: [dependent([])], net: serve(csv) })).results;
+  assert.deepEqual(
+    [result.status, result.stage, result.reasons],
+    ['failed', 'discover', ['area registry population-2024 is not released']],
+  );
+  assert.equal(readCurrent(dir), null);
+});

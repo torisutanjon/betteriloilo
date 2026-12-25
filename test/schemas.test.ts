@@ -140,6 +140,20 @@ test('Bundle', () => {
     'observations.0',
     /"obs" has no evidence citing its snapshot "snap"/,
   );
+
+  const outside = {
+    ...bundle,
+    areasFrom: 'registry',
+    areas: [],
+    observations: [{ ...observation, areaId: 'elsewhere' }],
+    evidence: [{ ...evidence, recordId: 'obs' }],
+  };
+  ok(Bundle, outside);
+  const issues = Bundle.safeParse({ ...outside, areas: [area], evidence: [evidence, ...outside.evidence] }).error?.issues;
+  assert.deepEqual(
+    issues?.map((i) => [i.path.join('.'), i.message]),
+    [['areas', 'areas belong to the areasFrom dataset']],
+  );
 });
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));

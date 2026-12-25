@@ -1,4 +1,4 @@
-import type { Bundle, Period, Rights, Snapshot, Source } from '../lib/schemas.ts';
+import type { Area, Bundle, Period, Rights, Snapshot, Source } from '../lib/schemas.ts';
 
 export type Target = {
   url: string;
@@ -32,7 +32,9 @@ export interface Adapter<Row = unknown> {
   coverage: string;
   gaps: string[];
   maxDrift: number;
+  // Dataset that owns the areas the observations refer to.
+  areasFrom?: string;
   discover(): Target[];
   parse(raws: Raw[]): Row[];
-  normalize(rows: Row[], snapshots: Snapshot[]): Records;
+  normalize(rows: Row[], snapshots: Snapshot[], registry?: Area[]): Records;
 }

@@ -208,3 +208,14 @@ test('publish refuses a missing, extra or altered layer text and a path-like nam
   assert.throws(() => publish(dir, [layered('permitted', '../../x')], day));
   assert.equal(readCurrent(dir), null);
 });
+
+test('publish refuses an observation outside its area registry', (t) => {
+  const dir = temp(t);
+  const registry = dataset(JSON.stringify({ areas: [{ id: 'town' }] }));
+  registry.entry.id = 'registry';
+  const using = (areaId: string): Dataset => dataset(JSON.stringify({ areasFrom: 'registry', observations: [{ areaId }] }));
+  const version = publish(dir, [registry, using('town')], day);
+  assert.throws(() => publish(dir, [registry, using('nope')], day), { message: 'set: area nope is not in registry' });
+  assert.throws(() => publish(dir, [using('town')], day), { message: 'set: area town is not in registry' });
+  assert.equal(readCurrent(dir)?.release.version, version);
+});

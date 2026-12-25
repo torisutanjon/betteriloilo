@@ -80,6 +80,7 @@ async function ingestOne(
   { dir, net, accept, now = new Date() }: Options,
   adapter: Adapter,
   current: Current | null,
+  datasets: Map<string, Dataset>,
 ): Promise<{ result: Result; dataset?: Dataset }> {
   const result: Result = {
     dataset: adapter.id,
@@ -102,6 +103,10 @@ async function ingestOne(
   };
 
   try {
+    const { areasFrom } = adapter;
+    const from = areasFrom === undefined ? undefined : datasets.get(areasFrom);
+    if (areasFrom !== undefined && !from) throw new Error(`area registry ${areasFrom} is not released`);
+    const registry = from && Bundle.parse(JSON.parse(from.bundle)).areas;
     const targets = adapter.discover();
 
     result.stage = 'fetch';
@@ -133,11 +138,12 @@ async function ingestOne(
     result.stage = 'parse';
     const rows = adapter.parse(raws);
     result.stage = 'normalize';
-    const { layers = [], ...records } = adapter.normalize(rows, snapshots);
+    const { layers = [], ...records } = adapter.normalize(rows, snapshots, registry);
     const candidate = {
       sources: [adapter.source],
       snapshots,
       ...records,
+      ...(areasFrom !== undefined && { areasFrom }),
       ...(layers.length > 0 && {
         layers: layers.map(({ name, features, text }) => ({
           name,
@@ -205,7 +211,7 @@ export async function ingest(options: Options): Promise<Report> {
   const results: Result[] = [];
   let fresh = false;
   for (const adapter of adapters) {
-    const { result, dataset } = await ingestOne({ ...options, now }, adapter, current);
+    const { result, dataset } = await ingestOne({ ...options, now }, adapter, current, datasets);
     results.push(result);
     if (dataset) {
       datasets.set(adapter.id, dataset);
