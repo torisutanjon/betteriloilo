@@ -1,0 +1,191 @@
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { Release } from '../lib/schemas.ts';
+import type { Raw, Retrieval, Target } from './types.ts';
+
+export type Dataset = { entry: Release['datasets'][number]; bundle: string };
+export type Current = { release: Release; datasets: Map<string, Dataset> };
+
+const VERSION = /^\d{4}-\d{2}-\d{2}\.\d+$/;
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const SHA256 = /^[a-f0-9]{64}$/;
+
+const sha256 = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex');
+
+function checkId(id: string): string {
+  if (!ID.test(id)) throw new Error(`invalid id: ${id}`);
+  return id;
+}
+
+function ifExists<T>(read: () => T): T | null {
+  try {
+    return read();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+const list = (dir: string): string[] => ifExists(() => readdirSync(dir)) ?? [];
+
+export function writeAtomic(path: string, text: string): void {
+  const temp = `${path}.${process.pid}.tmp`;
+  writeFileSync(temp, text, { flush: true });
+  renameSync(temp, path);
+}
+
+function readRaw(dir: string): Raw {
+  const retrieval = JSON.parse(readFileSync(join(dir, 'retrieval.json'), 'utf8')) as Retrieval;
+  const body = readFileSync(join(dir, 'body'));
+  const hash = sha256(body);
+  if (hash !== retrieval.sha256 || !dir.endsWith(hash)) throw new Error(`raw body does not match its hash: ${dir}`);
+  return { ...retrieval, body };
+}
+
+export function findRaw(dir: string, sourceId: string, url: string): Raw | null {
+  const root = join(dir, 'raw', checkId(sourceId));
+  const [newest] = list(root)
+    .filter((name) => SHA256.test(name))
+    .map((name) => ({ name, ...(JSON.parse(readFileSync(join(root, name, 'retrieval.json'), 'utf8')) as Retrieval) }))
+    .filter((r) => r.url === url)
+    .sort((a, b) => b.retrievedAt.localeCompare(a.retrievedAt));
+  return newest ? readRaw(join(root, newest.name)) : null;
+}
+
+export function saveRaw(
+  dir: string,
+  sourceId: string,
+  t: Target,
+  got: { body: Buffer; etag: string | null },
+  now: Date,
+): Raw {
+  const root = join(dir, 'raw', checkId(sourceId));
+  const hash = sha256(got.body);
+  const path = join(root, hash);
+  if (existsSync(path)) return readRaw(path);
+
+  const retrieval: Retrieval = {
+    url: t.url,
+    mime: t.mime,
+    upstreamRevision: t.upstreamRevision,
+    published: t.published,
+    sha256: hash,
+    retrievedAt: now.toISOString(),
+    bytes: got.body.length,
+    etag: got.etag,
+  };
+  mkdirSync(root, { recursive: true });
+  const temp = mkdtempSync(join(root, '.tmp-'));
+  try {
+    writeFileSync(join(temp, 'body'), got.body, { mode: 0o444, flush: true });
+    writeFileSync(join(temp, 'retrieval.json'), JSON.stringify(retrieval), { mode: 0o444, flush: true });
+    renameSync(temp, path);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+  return { ...retrieval, body: got.body };
+}
+
+function readPointer(dir: string): string | null {
+  const version = ifExists(() => readFileSync(join(dir, 'current'), 'utf8'))?.trim() ?? null;
+  if (version !== null && !VERSION.test(version)) throw new Error(`current is not a version: ${version}`);
+  return version;
+}
+
+const readRelease = (dir: string, version: string): Release =>
+  Release.parse(JSON.parse(readFileSync(join(dir, 'releases', version, 'public', 'release.json'), 'utf8')));
+
+function readVersion(dir: string, version: string): Current {
+  const root = join(dir, 'releases', version);
+  const release = readRelease(dir, version);
+  const datasets = new Map<string, Dataset>();
+  for (const entry of release.datasets) {
+    for (const file of entry.files) {
+      // The path comes from disk, so only the one publish() writes is accepted.
+      if (file.path !== `public/${entry.id}.json`) throw new Error(`unexpected file path: ${file.path}`);
+      if (sha256(readFileSync(join(root, file.path))) !== file.sha256)
+        throw new Error(`public file does not match its hash: ${version}/${file.path}`);
+    }
+    datasets.set(entry.id, { entry, bundle: readFileSync(join(root, 'private', `${entry.id}.json`), 'utf8') });
+  }
+  return { release, datasets };
+}
+
+export function readCurrent(dir: string): Current | null {
+  const version = readPointer(dir);
+  return version === null ? null : readVersion(dir, version);
+}
+
+export function rolledBack(dir: string, id: string, bundle: string): string | null {
+  checkId(id);
+  const releases = join(dir, 'releases');
+  const found = list(releases).find(
+    (version) =>
+      VERSION.test(version) &&
+      existsSync(join(releases, version, 'rolled-back')) &&
+      ifExists(() => readFileSync(join(releases, version, 'private', `${id}.json`), 'utf8')) === bundle,
+  );
+  return found ?? null;
+}
+
+// ponytail: no lock, one runner at a time; BILO-035 adds CI concurrency
+export function publish(dir: string, datasets: Dataset[], now: Date): string {
+  const releases = join(dir, 'releases');
+  const date = now.toISOString().slice(0, 10);
+  const taken = list(releases)
+    .filter((name) => VERSION.test(name) && name.startsWith(`${date}.`))
+    .map((name) => Number(name.slice(date.length + 1)));
+  const version = `${date}.${Math.max(0, ...taken) + 1}`;
+
+  if (new Set(datasets.map((d) => d.entry.id)).size !== datasets.length) throw new Error('duplicate dataset id');
+  const release = Release.parse({
+    version,
+    publishedAt: now.toISOString(),
+    previousVersion: readPointer(dir),
+    datasets: datasets.map(({ entry, bundle }) => ({
+      ...entry,
+      files:
+        entry.rights.status === 'permitted'
+          ? [
+              {
+                path: `public/${entry.id}.json`,
+                mime: 'application/json',
+                bytes: Buffer.byteLength(bundle),
+                sha256: sha256(bundle),
+              },
+            ]
+          : [],
+    })),
+  });
+
+  mkdirSync(releases, { recursive: true });
+  const temp = mkdtempSync(join(releases, '.tmp-'));
+  try {
+    const write = (path: string, text: string): void => {
+      mkdirSync(dirname(join(temp, path)), { recursive: true });
+      writeFileSync(join(temp, path), text, { flush: true });
+    };
+    write('public/release.json', JSON.stringify(release));
+    datasets.forEach(({ bundle }, i) => {
+      const { id, files } = release.datasets[i];
+      write(`private/${id}.json`, bundle);
+      for (const file of files) write(file.path, bundle);
+    });
+    renameSync(temp, join(releases, version));
+    writeAtomic(join(dir, 'current'), version);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+  return version;
+}
+
+export function rollback(dir: string): string {
+  const version = readPointer(dir);
+  const previous = version === null ? null : readRelease(dir, version).previousVersion;
+  if (version === null || previous === null) throw new Error('no previous release to roll back to');
+  readVersion(dir, previous);
+  writeFileSync(join(dir, 'releases', version, 'rolled-back'), '', { flush: true });
+  writeAtomic(join(dir, 'current'), previous);
+  return previous;
+}
