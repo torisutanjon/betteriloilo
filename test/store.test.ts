@@ -107,6 +107,13 @@ test('a permitted dataset is public with a matching hash', (t) => {
   assert.throws(() => readCurrent(dir), /hash/);
 });
 
+test('a private bundle that does not match the public hash is rejected', (t) => {
+  const dir = temp(t);
+  const version = publish(dir, [dataset('{"a":1}')], day);
+  writeFileSync(join(dir, 'releases', version, 'private', 'set.json'), '{"a":9}');
+  assert.throws(() => readCurrent(dir), /hash/);
+});
+
 test('a version folder without a pointer change leaves the old release current', (t) => {
   const dir = temp(t);
   publish(dir, [dataset('{}')], day);

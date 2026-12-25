@@ -101,13 +101,17 @@ function readVersion(dir: string, version: string): Current {
   const release = readRelease(dir, version);
   const datasets = new Map<string, Dataset>();
   for (const entry of release.datasets) {
+    const bundle = readFileSync(join(root, 'private', `${entry.id}.json`), 'utf8');
     for (const file of entry.files) {
       // The path comes from disk, so only the one publish() writes is accepted.
       if (file.path !== `public/${entry.id}.json`) throw new Error(`unexpected file path: ${file.path}`);
       if (sha256(readFileSync(join(root, file.path))) !== file.sha256)
         throw new Error(`public file does not match its hash: ${version}/${file.path}`);
+      // publish() writes the same bytes to both, and republishes the private copy.
+      if (sha256(bundle) !== file.sha256)
+        throw new Error(`private bundle does not match its hash: ${version}/${entry.id}`);
     }
-    datasets.set(entry.id, { entry, bundle: readFileSync(join(root, 'private', `${entry.id}.json`), 'utf8') });
+    datasets.set(entry.id, { entry, bundle });
   }
   return { release, datasets };
 }

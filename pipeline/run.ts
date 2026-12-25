@@ -186,6 +186,13 @@ export async function ingest(options: Options): Promise<Report> {
     if (dataset) {
       datasets.set(adapter.id, dataset);
       fresh = true;
+      continue;
+    }
+    // A downgrade must not wait for a good run: the carried-forward files are withdrawn now.
+    const old = datasets.get(adapter.id);
+    if (old?.entry.rights.status === 'permitted' && adapter.rights.status !== 'permitted') {
+      datasets.set(adapter.id, { ...old, entry: { ...old.entry, rights: adapter.rights } });
+      fresh = true;
     }
   }
   mkdirSync(dir, { recursive: true });

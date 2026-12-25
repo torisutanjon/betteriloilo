@@ -141,6 +141,27 @@ test('one of two adapters fails and is carried forward', async (t) => {
   assert.deepEqual(readCurrent(dir)?.datasets.get('other'), kept);
 });
 
+test('a rights downgrade withdraws public data even when the run is refused or fails', async (t) => {
+  const rights = { ...psgcMirror.rights, status: 'unverified' as const, note: 'Synthetic downgrade' };
+  const runs: [string, number, string, string][] = [
+    ['drift', 200, changed, 'quarantined'],
+    ['failed fetch', 500, csv, 'failed'],
+  ];
+  for (const [what, status, body, expected] of runs) {
+    const dir = temp(t);
+    const first = await run(dir, csv, { rights: { ...psgcMirror.rights, status: 'permitted', note: null } });
+    assert.ok(readCurrent(dir)?.release.datasets[0].files.length, what);
+
+    const report = await ingest({ dir, adapters: [pinned(body, { rights })], net: serve(body, status) });
+    assert.equal(report.results[0].status, expected, what);
+    assert.notEqual(report.version, first.version, what);
+    assert.equal(readCurrent(dir)?.release.version, report.version, what);
+    assert.deepEqual(readCurrent(dir)?.release.datasets[0].rights, rights, what);
+    assert.deepEqual(readCurrent(dir)?.release.datasets[0].files, [], what);
+    assert.deepEqual(readdirSync(join(dir, 'releases', report.version!, 'public')), ['release.json'], what);
+  }
+});
+
 test('quarantines a bundle that was rolled back', async (t) => {
   const dir = temp(t);
   const { version } = await run(dir, csv);

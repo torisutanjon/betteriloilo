@@ -45,6 +45,7 @@ Publish only `public/`. `data/` is not committed and has no backup.
 
 ## Known limits
 
-- If a dataset's rights are downgraded while its fetch fails, the previous files are carried forward. Roll back or delete them by hand.
+- A rights downgrade is withdrawn by the next run, even if that run is refused or fails. Older releases still hold their files, and a rollback can point `current` back at one until the next run.
+- Snapshot provenance records the first retrieval of identical bytes, so a re-pin to a new URL with the same content keeps the old URL.
 - `data/` has no backup.
 - One run at a time: there is no lock.
