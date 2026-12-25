@@ -159,6 +159,11 @@ html {
     align-items: center;
     padding-top: 1rem;
   }
+
+  .stage > svg {
+    left: 26rem;
+    width: calc(100% - 27rem);
+  }
 }
 
 /* The map fills the viewport, so an outside focus ring would be off screen. */
