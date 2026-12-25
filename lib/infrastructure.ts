@@ -1,0 +1,88 @@
+// Server only: groups released budget lines into infrastructure projects.
+import { readBudget } from './budget.ts';
+import { readPlaces } from './places.ts';
+import type { Places } from './places.ts';
+import type { Area, BudgetLine, Release } from './schemas.ts';
+
+export type Project = {
+  id: string; // first line's id
+  title: string;
+  agency: string;
+  areaId: string | null;
+  placeIds: string[]; // area ids; [] = not placed
+  lines: BudgetLine[]; // newest year first; never summed
+};
+
+const DPWH = 'Department of Public Works and Highways (DPWH)';
+const DA = 'Department of Agriculture (DA)';
+const NIA = 'National Irrigation Administration';
+
+const enacted = (line: BudgetLine): boolean => line.amounts.some((a) => a.stage === 'gaa');
+
+export function agencyOf(line: BudgetLine): string | null {
+  const department = line.url.split('/departments/')[1]?.split(/[/?]/)[0];
+  if (department === '18' || department === 'department-of-public-works-and-highways')
+    // A FY2027 line with an expense class is an office cost, not a project.
+    return enacted(line) || line.expenseClass === null ? DPWH : null;
+  if (department === '05' || department === 'department-of-agriculture')
+    return /\bFMR|farm.to.market/i.test(`${line.title}\n${line.program ?? ''}`) ? DA : null;
+  if (department === '35' || department === 'budgetary-support-to-government-corporations') {
+    if (!/irrigat/i.test(`${line.title}\n${line.program ?? ''}\n${line.agency}`)) return null;
+    return /national irrigation administration|\bNIA\b/i.test(line.agency) ? NIA : line.agency;
+  }
+  return null;
+}
+
+const fold = (text: string): string =>
+  text
+    .replaceAll('±', 'ñ')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\bsta\. barbara\b/g, 'santa barbara')
+    .replace(/\bmiag-ao\b/g, 'miagao');
+
+export function placesIn(title: string, areas: Area[]): string[] {
+  const text = fold(title);
+  const named = areas.filter(({ name, type }) => {
+    if (type !== 'municipality' && type !== 'component_city') return false;
+    const escaped = fold(name.replace(/^City of /, '')).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(
+      String.raw`(?<![\w-])${escaped}(?: city)?\s*,\s*(?:province of )?iloilo\b(?!\s+city|[-–]\w)`,
+    ).test(text);
+  });
+  return [...new Set(named.map((a) => a.id))];
+}
+
+export function toProjects(lines: BudgetLine[], areas: Area[]): Project[] {
+  const groups = new Map<string, { agency: string; line: BudgetLine }[]>();
+  for (const line of lines) {
+    const agency = agencyOf(line);
+    if (agency === null) continue;
+    const key = `${enacted(line) ? 'enacted' : 'proposed'} ${line.originalId}`;
+    const group = groups.get(key) ?? [];
+    groups.set(key, group);
+    group.push({ agency, line });
+  }
+  return [...groups.values()].map((group) => {
+    group.sort((a, b) => b.line.year.localeCompare(a.line.year));
+    const [{ agency, line }] = group;
+    return {
+      id: line.id,
+      title: line.title,
+      agency,
+      areaId: line.areaId,
+      placeIds: line.areaId === 'iloilo-city' ? ['iloilo-city'] : placesIn(line.title, areas),
+      lines: group.map((g) => g.line),
+    };
+  });
+}
+
+export function readInfrastructure(
+  dir: string,
+): { projects: Project[]; places: Places; datasets: Release['datasets'] } | null {
+  const budget = readBudget(dir);
+  const places = readPlaces(dir);
+  if (!budget || !places) return null;
+  return { projects: toProjects(budget.lines, places.areas), places, datasets: budget.datasets };
+}
