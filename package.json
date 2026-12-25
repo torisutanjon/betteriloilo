@@ -14,7 +14,9 @@
     "lint": "oxlint --deny-warnings --react-plugin --jsx-a11y-plugin --nextjs-plugin --ignore-pattern prototype .",
     "typecheck": "next typegen && tsc --noEmit",
     "pretest": "yarn build",
-    "test": "node --test \"test/*.test.ts\""
+    "test": "node --test \"test/*.test.ts\"",
+    "data:ingest": "node pipeline/cli.ts ingest",
+    "data:rollback": "node pipeline/cli.ts rollback"
   },
   "dependencies": {
     "next": "16.5.3",

@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import type { TestContext } from 'node:test';
+import { psgcMirror } from '../pipeline/adapters/psgc-mirror.ts';
+import type { Net } from '../pipeline/fetch.ts';
+import { drift, ingest } from '../pipeline/run.ts';
+import type { Report } from '../pipeline/run.ts';
+import { allow } from '../pipeline/sources.ts';
+import { readCurrent, rollback } from '../pipeline/store.ts';
+import type { Adapter } from '../pipeline/types.ts';
+
+// Fake fetch and sleep: nothing here touches the network.
+const csv = readFileSync(new URL('fixtures/psgc-mirror.csv', import.meta.url), 'utf8');
+const changed = csv.replace(',473728,', ',473729,');
+const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
+
+const [target] = psgcMirror.discover();
+// The fixture is two rows of the pinned file, so the pin is overridden.
+const pinned = (body: string, over: Partial<Adapter> = {}): Adapter => ({
+  ...psgcMirror,
+  discover: () => [{ ...target, sha256: sha(body) }],
+  ...over,
+});
+
+const serve = (body: string, status = 200): Net => ({
+  allow,
+  sleep: async () => {},
+  fetch: async () =>
+    new Response(status === 200 ? body : null, {
+      status,
+      headers: { 'content-type': 'text/plain', etag: `"${sha(body)}"` },
+    }),
+});
+
+const temp = (t: TestContext): string => {
+  const dir = mkdtempSync(join(tmpdir(), 'run-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+};
+
+let day = 0;
+const run = (dir: string, body: string, over: Partial<Adapter> = {}, accept?: string): Promise<Report> =>
+  ingest({ dir, adapters: [pinned(body, over)], net: serve(body), accept, now: new Date(Date.UTC(2026, 0, ++day)) });
+
+const files = (dir: string): string[] => readdirSync(join(dir, 'releases'), { recursive: true }).map(String).sort();
+
+const empty: Partial<Adapter> = { normalize: () => ({ areas: [], observations: [], evidence: [] }) };
+const invalid: Partial<Adapter> = {
+  normalize: (rows, snapshots) => ({ ...pinned(csv).normalize(rows, snapshots), evidence: [] }),
+};
+
+test('publishes first, then leaves the releases folder alone on a rerun', async (t) => {
+  const dir = temp(t);
+  const first = await run(dir, csv);
+  assert.equal(first.results[0].status, 'published');
+  assert.equal(first.results[0].records, 2);
+  assert.deepEqual(first.results[0].snapshotIds, [`psgc-mirror-${sha(csv).slice(0, 12)}`]);
+  assert.equal(readCurrent(dir)?.release.version, first.version);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8')), first);
+
+  const before = files(dir);
+  const second = await run(dir, csv);
+  assert.equal(second.results[0].status, 'unchanged');
+  assert.equal(second.version, first.version);
+  assert.deepEqual(files(dir), before);
+
+  const third = await ingest({ dir, adapters: [pinned(csv)], net: serve(csv, 304) });
+  assert.equal(third.results[0].status, 'unchanged');
+});
+
+test('500, empty, schema-invalid, drift and pin mismatch each keep current', async (t) => {
+  const dir = temp(t);
+  const { version } = await run(dir, csv);
+  const cases: [() => Promise<Report>, string, string][] = [
+    [() => ingest({ dir, adapters: [pinned(csv)], net: serve(csv, 500) }), 'failed', 'fetch'],
+    [() => run(dir, csv, empty), 'quarantined', 'validate'],
+    [() => run(dir, csv, invalid), 'quarantined', 'validate'],
+    [() => run(dir, changed), 'quarantined', 'validate'],
+    [() => run(dir, csv, { discover: () => [{ ...target, sha256: 'f'.repeat(64) }] }), 'quarantined', 'fetch'],
+  ];
+  for (const [start, status, stage] of cases) {
+    const report = await start();
+    const [result] = report.results;
+    assert.deepEqual([result.status, result.stage], [status, stage], result.reasons.join('; '));
+    assert.equal(report.version, version);
+  }
+  assert.equal(readCurrent(dir)?.release.version, version);
+});
+
+test('quarantines the candidate, and accept publishes drift but not empty', async (t) => {
+  const dir = temp(t);
+  await run(dir, csv);
+  const [held] = (await run(dir, changed)).results;
+  assert.ok(held.fingerprint);
+  const file = join(dir, 'quarantine', 'population-2024', `${held.fingerprint}.json`);
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).reasons, held.reasons);
+  assert.doesNotMatch(readFileSync(join(dir, 'report.json'), 'utf8'), /473729|473728/);
+  assert.equal((await run(dir, changed, {}, 'f'.repeat(64))).results[0].status, 'quarantined');
+  assert.equal((await run(dir, changed, {}, held.fingerprint)).results[0].status, 'published');
+
+  const [none] = (await run(dir, changed, empty)).results;
+  assert.ok(none.fingerprint);
+  assert.equal((await run(dir, changed, empty, none.fingerprint)).results[0].status, 'quarantined');
+});
+
+test('one of two adapters fails and is carried forward', async (t) => {
+  const dir = temp(t);
+  const other = (body: string): Adapter =>
+    pinned(body, {
+      id: 'other',
+      source: { ...psgcMirror.source, id: 'other-source' },
+    });
+  const first = await ingest({ dir, adapters: [pinned(csv), other(csv)], net: serve(csv), now: new Date(0) });
+  const kept = readCurrent(dir)?.datasets.get('other');
+  const second = await ingest({
+    dir,
+    adapters: [
+      pinned(changed, { maxDrift: 1 }),
+      {
+        ...other(csv),
+        discover: () => {
+          throw new Error('boom');
+        },
+      },
+    ],
+    net: serve(changed),
+    now: new Date(1),
+  });
+  assert.deepEqual(
+    second.results.map((r) => [r.status, r.stage]),
+    [
+      ['published', null],
+      ['failed', 'discover'],
+    ],
+  );
+  assert.notEqual(second.version, first.version);
+  assert.deepEqual(readCurrent(dir)?.datasets.get('other'), kept);
+});
+
+test('quarantines a bundle that was rolled back', async (t) => {
+  const dir = temp(t);
+  const { version } = await run(dir, csv);
+  await run(dir, changed, { maxDrift: 1 });
+  assert.equal(rollback(dir), version);
+  const [result] = (await run(dir, changed, { maxDrift: 1 })).results;
+  assert.equal(result.status, 'quarantined');
+  assert.match(result.reasons.join(), /rolled back/);
+});
+
+test('writes no release when the current one cannot be read', async (t) => {
+  const dir = temp(t);
+  const { version } = await run(dir, csv);
+  rmSync(join(dir, 'releases', version ?? '', 'public', 'population-2024.json'), { force: true });
+  rmSync(join(dir, 'releases', version ?? '', 'private'), { recursive: true });
+  await assert.rejects(run(dir, changed, { maxDrift: 1 }));
+  assert.deepEqual(readdirSync(join(dir, 'releases')), [version]);
+  assert.equal(existsSync(join(dir, 'quarantine')), false);
+});
+
+test('drift reports counts, changed observations and totals', () => {
+  const records = pinned(csv).normalize(pinned(csv).parse([{ body: Buffer.from(csv) } as never]), [
+    { id: 's', url: 'https://example.org/a' } as never,
+  ]);
+  assert.deepEqual(drift(records, records, 0), []);
+  const fewer = { ...records, areas: records.areas.slice(1), observations: records.observations.slice(1) };
+  assert.equal(drift(records, fewer, 0).length, 4);
+  assert.deepEqual(drift(records, fewer, 1), []);
+  const zero = {
+    ...records,
+    observations: records.observations.map((o) => ({
+      ...o,
+      measure: { state: 'reported' as const, unit: 'persons' as const, value: 0 },
+    })),
+  };
+  assert.match(drift(zero, records, 1000).join(), /total/);
+});
