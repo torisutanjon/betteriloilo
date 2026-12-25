@@ -10,7 +10,8 @@ export function checkUrl(url: string, allow: Allowed[]): Allowed {
     u.protocol === 'https:' && !u.username && !u.password && !/%(2f|5c)/i.test(u.href)
       ? allow.find((a) => {
           const prefix = new URL(a.prefix);
-          return u.origin === prefix.origin && u.pathname.startsWith(prefix.pathname);
+          const dir = prefix.pathname.replace(/\/?$/, '/');
+          return u.origin === prefix.origin && `${u.pathname}/`.startsWith(dir);
         })
       : undefined;
   if (!match) throw new Error(`URL not allowed: ${url}`);

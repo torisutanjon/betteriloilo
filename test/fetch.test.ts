@@ -140,3 +140,10 @@ test('accepts 304 only when an etag was sent', async () => {
   assert.equal(await download(target, '"v1"', fake([status(304)])), 'not-modified');
   await assert.rejects(download(target, null, fake([status(304)])), /304/);
 });
+
+test('checkUrl matches a prefix only on a path segment boundary', () => {
+  const allow = [{ prefix: 'https://raw.example.org/org/repo', intervalMs: 0 }];
+  assert.equal(checkUrl('https://raw.example.org/org/repo', allow), allow[0]);
+  assert.equal(checkUrl('https://raw.example.org/org/repo/a.csv', allow), allow[0]);
+  assert.throws(() => checkUrl('https://raw.example.org/org/repo-evil/a.csv', allow), /not allowed/);
+});
