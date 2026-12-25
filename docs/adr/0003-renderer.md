@@ -1,0 +1,44 @@
+# ADR 0003: MapLibre GL JS as the renderer
+
+Status: Proposed (pending device benchmarks)
+
+## Decision
+Use MapLibre GL JS 6.23.1 for the map and the 3D story, unless device benchmarks miss the targets below.
+
+## Reason
+- The story needs flat polygons, extrusions by population and camera moves. The BILO-007 prototype does these with MapLibre.
+- CesiumJS is strongest at globe and terrain. No licensed DEM has been checked, so terrain is not used.
+- No tiles and no paid service are used.
+- Package facts from the npm registry, 2026-12-25 (unpacked size is the whole package, not what a browser downloads):
+
+| package | version | licence | unpacked bytes |
+|---|---|---|---|
+| maplibre-gl | 6.23.1 | BSD-3-Clause | 28,612,393 |
+| cesium | 1.148.1 | Apache-2.0 | 81,147,352 |
+
+## Alternatives
+- CesiumJS. Not prototyped and not benchmarked, so this ADR makes no performance comparison.
+
+## Costs
+Static hosting only. No host has been chosen.
+
+## Rights
+Boundaries need attribution: NAMRIA and PSA via OCHA COD-AB (CC BY 3.0 IGO), PSGC matching and simplification by James Faeldon (MIT). Modified.
+
+## Known limitations
+- No terrain.
+- No map labels.
+- Needs WebGL2; without it only the flat map and table are shown.
+- PSGC codes are provisional and PSA population terms are not verified.
+
+## Benchmarks
+Targets from the spec (provisional): 60 FPS on desktop, 30 FPS on a lower-tier device. Method: "Benchmarks" in `../../prototype/README.md`.
+
+| device | hardware / renderer | browser | viewport @ DPR | flight p95 ms (0, 1, 2) | sustained FPS | sustained p95 ms | long frames | JS heap | network |
+|---|---|---|---|---|---|---|---|---|---|
+| desktop | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured |
+| lower-tier device | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured |
+
+Dataset: `areas.geojson`, 149,508 bytes, 44 areas, plus 4 region features.
+
+Confidence: 75% until the table is filled.
