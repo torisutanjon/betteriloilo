@@ -44,6 +44,17 @@ const dataset = (bundle: string, status: 'permitted' | 'unverified' = 'permitted
 });
 const day = new Date('2026-01-02T03:04:05Z');
 
+const geo = '{"type":"FeatureCollection","features":[]}';
+const layered = (status: 'permitted' | 'unverified' = 'permitted', name = 'shapes'): Dataset => ({
+  ...dataset(
+    JSON.stringify({
+      layers: [{ name, mime: 'application/geo+json', features: 1, bytes: geo.length, sha256: sha(geo) }],
+    }),
+    status,
+  ),
+  layers: { [name]: geo },
+});
+
 test('saving the same bytes twice keeps the first retrieval', (t) => {
   const dir = temp(t);
   const first = saveRaw(dir, 'src', target, got, day);
@@ -150,4 +161,50 @@ test('a current pointer that is not a version is rejected', (t) => {
   writeFileSync(join(dir, 'current'), '../../x');
   assert.throws(() => readCurrent(dir), /version/);
   assert.throws(() => publish(dir, [dataset('{}')], day), /version/);
+});
+
+test('a permitted layer is written to public and private with a matching hash', (t) => {
+  const dir = temp(t);
+  const version = publish(dir, [layered()], day);
+  const root = join(dir, 'releases', version);
+  const [, file] = readCurrent(dir)!.release.datasets[0].files;
+  assert.deepEqual(file, {
+    path: 'public/set/shapes.geojson',
+    mime: 'application/geo+json',
+    bytes: geo.length,
+    sha256: sha(geo),
+  });
+  assert.equal(readFileSync(join(root, file.path), 'utf8'), geo);
+  assert.equal(readFileSync(join(root, 'private/set/shapes.geojson'), 'utf8'), geo);
+  assert.deepEqual(readCurrent(dir)?.datasets.get('set')?.layers, { shapes: geo });
+});
+
+test('an unverified layer is private only', (t) => {
+  const dir = temp(t);
+  const version = publish(dir, [layered('unverified')], day);
+  assert.deepEqual(readdirSync(join(dir, 'releases', version, 'public')), ['release.json']);
+  assert.deepEqual(readCurrent(dir)?.datasets.get('set')?.layers, { shapes: geo });
+});
+
+test('a tampered layer copy is rejected', (t) => {
+  for (const [status, copy] of [
+    ['permitted', 'public/set/shapes.geojson'],
+    ['permitted', 'private/set/shapes.geojson'],
+    ['unverified', 'private/set/shapes.geojson'],
+  ] as const) {
+    const dir = temp(t);
+    const version = publish(dir, [layered(status)], day);
+    writeFileSync(join(dir, 'releases', version, copy), '{}');
+    assert.throws(() => readCurrent(dir), /hash/, `${status} ${copy}`);
+  }
+});
+
+test('publish refuses a missing, extra or altered layer text and a path-like name', (t) => {
+  const dir = temp(t);
+  assert.throws(() => publish(dir, [{ ...layered(), layers: {} }], day), /layer/);
+  assert.throws(() => publish(dir, [{ ...layered(), layers: { shapes: geo, more: geo } }], day), /layer/);
+  assert.throws(() => publish(dir, [{ ...layered(), layers: { shapes: '{}' } }], day), /layer/);
+  assert.throws(() => publish(dir, [{ ...dataset('{}'), layers: { shapes: geo } }], day), /layer/);
+  assert.throws(() => publish(dir, [layered('permitted', '../../x')], day));
+  assert.equal(readCurrent(dir), null);
 });

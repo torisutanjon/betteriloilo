@@ -21,10 +21,12 @@ export type Result = {
 export type Report = { startedAt: string; version: string | null; results: Result[] };
 export type Options = { dir: string; adapters: Adapter[]; net: Net; accept?: string; now?: Date };
 
+const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
+
 const change = (prev: number, next: number): number =>
   prev === next ? 0 : prev === 0 ? Infinity : Math.abs(next - prev) / Math.abs(prev);
 
-function totals(records: Records): Map<string, number> {
+function totals(records: Omit<Records, 'layers'>): Map<string, number> {
   const sums = new Map<string, number>();
   for (const { metric, period, measure } of records.observations) {
     const key = `${metric} ${period} ${measure.unit}`;
@@ -34,7 +36,7 @@ function totals(records: Records): Map<string, number> {
 }
 
 // Reasons carry shares only, never values: they end up in report.json.
-export function drift(prev: Records, next: Records, max: number): string[] {
+export function drift(prev: Omit<Records, 'layers'>, next: Omit<Records, 'layers'>, max: number): string[] {
   const reasons: string[] = [];
   const check = (what: string, share: number): void => {
     if (share > max) reasons.push(`drift: ${what} (${(share * 100).toFixed(2)}%, limit ${max * 100}%)`);
@@ -65,7 +67,13 @@ function previousReasons(previous: Dataset, next: Bundle, max: number): string[]
   }
   const ids = new Set(next.areas.map((a) => a.id));
   const missing = prev.areas.filter((a) => !ids.has(a.id)).map((a) => `prior area missing: ${a.id}`);
-  return [...missing, ...drift(prev, next, max)];
+  const was = new Map(prev.layers?.map((l) => [l.name, l.sha256]));
+  const is = new Map(next.layers?.map((l) => [l.name, l.sha256]));
+  // Geometry has no tolerance: any new, missing or changed layer needs accepting.
+  const layers = [...new Set([...was.keys(), ...is.keys()])]
+    .filter((name) => was.get(name) !== is.get(name))
+    .map((name) => `layer changed: ${name}`);
+  return [...missing, ...layers, ...drift(prev, next, max)];
 }
 
 async function ingestOne(
@@ -125,18 +133,33 @@ async function ingestOne(
     result.stage = 'parse';
     const rows = adapter.parse(raws);
     result.stage = 'normalize';
-    const candidate = { sources: [adapter.source], snapshots, ...adapter.normalize(rows, snapshots) };
+    const { layers = [], ...records } = adapter.normalize(rows, snapshots);
+    const candidate = {
+      sources: [adapter.source],
+      snapshots,
+      ...records,
+      ...(layers.length > 0 && {
+        layers: layers.map(({ name, features, text }) => ({
+          name,
+          mime: 'application/geo+json',
+          features,
+          bytes: Buffer.byteLength(text),
+          sha256: sha256(text),
+        })),
+      }),
+    };
 
     result.stage = 'validate';
     const parsed = Bundle.safeParse(candidate);
     const bundle = JSON.stringify(parsed.success ? parsed.data : candidate);
-    result.fingerprint = createHash('sha256').update(bundle).digest('hex');
+    result.fingerprint = sha256(bundle);
     if (!parsed.success)
       return quarantine(
         parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
         candidate,
       );
-    result.records = parsed.data.observations.length;
+    result.records =
+      parsed.data.observations.length || (parsed.data.layers ?? []).reduce((sum, l) => sum + l.features, 0);
     if (result.records === 0) return quarantine(['no observations'], parsed.data);
 
     const entry: Dataset['entry'] = {
@@ -165,7 +188,8 @@ async function ingestOne(
     if (undone !== null) reasons.push(`this bundle was rolled back (release ${undone})`);
     if (reasons.length > 0 && accept !== result.fingerprint) return quarantine(reasons, parsed.data);
 
-    return { result: { ...result, status: 'published', stage: null }, dataset: { entry, bundle } };
+    const texts = layers.length > 0 && { layers: Object.fromEntries(layers.map((l) => [l.name, l.text])) };
+    return { result: { ...result, status: 'published', stage: null }, dataset: { entry, bundle, ...texts } };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (result.stage === 'parse' || result.stage === 'normalize') return quarantine([message]);

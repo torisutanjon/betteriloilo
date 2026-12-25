@@ -19,7 +19,9 @@ export type Retrieval = Omit<Target, 'served' | 'maxBytes' | 'sha256'> & {
 
 export type Raw = Retrieval & { body: Buffer };
 
-export type Records = Pick<Bundle, 'areas' | 'observations' | 'evidence'>;
+export type Records = Pick<Bundle, 'areas' | 'observations' | 'evidence'> & {
+  layers?: { name: string; features: number; text: string }[];
+};
 
 export interface Adapter<Row = unknown> {
   id: string;

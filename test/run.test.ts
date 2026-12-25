@@ -199,3 +199,59 @@ test('drift reports counts, changed observations and totals', () => {
   };
   assert.match(drift(zero, records, 1000).join(), /total/);
 });
+
+const geometry = (text: string, features = 1, name = 'shapes'): Partial<Adapter> => ({
+  normalize: (rows, snapshots) => ({
+    ...pinned(csv).normalize(rows, snapshots),
+    layers: [{ name, features, text }],
+  }),
+});
+const geometryOnly = (text: string): Partial<Adapter> => ({
+  normalize: () => ({ areas: [], observations: [], evidence: [], layers: [{ name: 'shapes', features: 3, text }] }),
+});
+
+test('a geometry-only change is quarantined, and accept publishes it', async (t) => {
+  const dir = temp(t);
+  const first = await run(dir, csv, geometry('{"a":1}'));
+  assert.equal(first.results[0].status, 'published');
+  assert.equal((await run(dir, csv, geometry('{"a":1}'))).results[0].status, 'unchanged');
+
+  const [held] = (await run(dir, csv, geometry('{"a":2}'))).results;
+  assert.equal(held.status, 'quarantined');
+  assert.deepEqual(held.reasons, ['layer changed: shapes']);
+  const [renamed] = (await run(dir, csv, geometry('{"a":1}', 1, 'other'))).results;
+  assert.deepEqual(renamed.reasons.sort(), ['layer changed: other', 'layer changed: shapes']);
+  assert.deepEqual((await run(dir, csv)).results[0].reasons, ['layer changed: shapes']);
+
+  assert.equal((await run(dir, csv, geometry('{"a":2}'), held.fingerprint!)).results[0].status, 'published');
+  assert.deepEqual(readCurrent(dir)?.datasets.get('population-2024')?.layers, { shapes: '{"a":2}' });
+});
+
+test('a layer alone counts as records, and empty is still refused', async (t) => {
+  const dir = temp(t);
+  const [only] = (await run(dir, csv, geometryOnly('{}'))).results;
+  assert.deepEqual([only.status, only.records], ['published', 3]);
+  for (const over of [empty, geometry('{}', 0), geometry('{}', 1, '../x')]) {
+    const [result] = (await run(dir, csv, over)).results;
+    assert.equal(result.status, 'quarantined');
+    const [again] = (await run(dir, csv, over, result.fingerprint!)).results;
+    if (over === empty) assert.deepEqual(again.reasons, ['no observations']);
+    else assert.equal(again.status, 'quarantined');
+  }
+});
+
+test('layers are carried forward, and a downgrade withdraws only the public copy', async (t) => {
+  const dir = temp(t);
+  const permitted = { ...psgcMirror.rights, status: 'permitted' as const, note: null };
+  await run(dir, csv, { ...geometry('{}'), rights: permitted });
+  await run(dir, csv, { ...geometry('{}'), rights: permitted, id: 'other' });
+  assert.deepEqual(readCurrent(dir)?.datasets.get('population-2024')?.layers, { shapes: '{}' });
+
+  const rights = { ...psgcMirror.rights, status: 'unverified' as const, note: 'Synthetic downgrade' };
+  const report = await ingest({ dir, adapters: [pinned(csv, { rights })], net: serve(csv, 500) });
+  const root = join(dir, 'releases', report.version!);
+  assert.equal(existsSync(join(root, 'public/population-2024')), false);
+  assert.ok(existsSync(join(root, 'public/other/shapes.geojson')));
+  assert.ok(existsSync(join(root, 'private/population-2024/shapes.geojson')));
+  assert.deepEqual(readCurrent(dir)?.datasets.get('population-2024')?.layers, { shapes: '{}' });
+});

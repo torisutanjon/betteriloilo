@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { Release } from '../lib/schemas.ts';
+import { z } from 'zod';
+import { Layer, Release } from '../lib/schemas.ts';
 import type { Raw, Retrieval, Target } from './types.ts';
 
-export type Dataset = { entry: Release['datasets'][number]; bundle: string };
+export type Dataset = { entry: Release['datasets'][number]; bundle: string; layers?: Record<string, string> };
 export type Current = { release: Release; datasets: Map<string, Dataset> };
 
 const VERSION = /^\d{4}-\d{2}-\d{2}\.\d+$/;
@@ -17,6 +18,9 @@ function checkId(id: string): string {
   if (!ID.test(id)) throw new Error(`invalid id: ${id}`);
   return id;
 }
+
+// Layer names become file names, so they are validated here before any path is built.
+const layersOf = (bundle: string): Layer[] => z.array(Layer).parse(JSON.parse(bundle).layers ?? []);
 
 function ifExists<T>(read: () => T): T | null {
   try {
@@ -102,16 +106,25 @@ function readVersion(dir: string, version: string): Current {
   const datasets = new Map<string, Dataset>();
   for (const entry of release.datasets) {
     const bundle = readFileSync(join(root, 'private', `${entry.id}.json`), 'utf8');
+    // Public path to the private copy of the same bytes; no other path is accepted from disk.
+    const copies = new Map([[`public/${entry.id}.json`, bundle]]);
+    const layers: Record<string, string> = {};
+    for (const layer of layersOf(bundle)) {
+      const text = readFileSync(join(root, 'private', entry.id, `${layer.name}.geojson`), 'utf8');
+      if (sha256(text) !== layer.sha256)
+        throw new Error(`private layer does not match its hash: ${version}/${entry.id}/${layer.name}`);
+      layers[layer.name] = text;
+      copies.set(`public/${entry.id}/${layer.name}.geojson`, text);
+    }
     for (const file of entry.files) {
-      // The path comes from disk, so only the one publish() writes is accepted.
-      if (file.path !== `public/${entry.id}.json`) throw new Error(`unexpected file path: ${file.path}`);
+      const copy = copies.get(file.path);
+      if (copy === undefined) throw new Error(`unexpected file path: ${file.path}`);
       if (sha256(readFileSync(join(root, file.path))) !== file.sha256)
         throw new Error(`public file does not match its hash: ${version}/${file.path}`);
       // publish() writes the same bytes to both, and republishes the private copy.
-      if (sha256(bundle) !== file.sha256)
-        throw new Error(`private bundle does not match its hash: ${version}/${entry.id}`);
+      if (sha256(copy) !== file.sha256) throw new Error(`private copy does not match its hash: ${version}/${file.path}`);
     }
-    datasets.set(entry.id, { entry, bundle });
+    datasets.set(entry.id, { entry, bundle, ...(Object.keys(layers).length > 0 && { layers }) });
   }
   return { release, datasets };
 }
@@ -143,21 +156,32 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
   const version = `${date}.${Math.max(0, ...taken) + 1}`;
 
   if (new Set(datasets.map((d) => d.entry.id)).size !== datasets.length) throw new Error('duplicate dataset id');
+  const file = (path: string, mime: string, text: string): Release['datasets'][number]['files'][number] => ({
+    path,
+    mime,
+    bytes: Buffer.byteLength(text),
+    sha256: sha256(text),
+  });
+  const layered = datasets.map(({ entry, bundle, layers = {} }) => {
+    const declared = layersOf(bundle);
+    if (
+      Object.keys(layers).length !== declared.length ||
+      declared.some((l) => !Object.hasOwn(layers, l.name) || sha256(layers[l.name]) !== l.sha256)
+    )
+      throw new Error(`layer texts do not match the bundle: ${entry.id}`);
+    return declared.map(({ name, mime }) => ({ name, mime, text: layers[name] }));
+  });
   const release = Release.parse({
     version,
     publishedAt: now.toISOString(),
     previousVersion: readPointer(dir),
-    datasets: datasets.map(({ entry, bundle }) => ({
+    datasets: datasets.map(({ entry, bundle }, i) => ({
       ...entry,
       files:
         entry.rights.status === 'permitted'
           ? [
-              {
-                path: `public/${entry.id}.json`,
-                mime: 'application/json',
-                bytes: Buffer.byteLength(bundle),
-                sha256: sha256(bundle),
-              },
+              file(`public/${entry.id}.json`, 'application/json', bundle),
+              ...layered[i].map((l) => file(`public/${entry.id}/${l.name}.geojson`, l.mime, l.text)),
             ]
           : [],
     })),
@@ -174,7 +198,10 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
     datasets.forEach(({ bundle }, i) => {
       const { id, files } = release.datasets[i];
       write(`private/${id}.json`, bundle);
-      for (const file of files) write(file.path, bundle);
+      for (const { name, text } of layered[i]) write(`private/${id}/${name}.geojson`, text);
+      if (files.length === 0) return;
+      write(`public/${id}.json`, bundle);
+      for (const { name, text } of layered[i]) write(`public/${id}/${name}.geojson`, text);
     });
     renameSync(temp, join(releases, version));
     writeAtomic(join(dir, 'current'), version);

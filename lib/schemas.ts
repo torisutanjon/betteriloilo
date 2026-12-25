@@ -6,6 +6,7 @@ const Url = z.url({ protocol: /^https$/ });
 const Sha256 = z.string().regex(/^[a-f0-9]{64}$/);
 const Day = z.iso.date();
 const DateTime = z.iso.datetime();
+const Count = z.int().nonnegative();
 
 export const Period = z.union([Day, z.string().regex(/^\d{4}(-(Q[1-4]|0[1-9]|1[0-2]))?$/)]);
 export type Period = z.infer<typeof Period>;
@@ -108,7 +109,6 @@ export const Evidence = z.strictObject({
 export type Evidence = z.infer<typeof Evidence>;
 
 const Version = z.string().regex(/^\d{4}-\d{2}-\d{2}\.\d+$/);
-const Count = z.int().nonnegative();
 
 export const Release = z.strictObject({
   version: Version,
@@ -137,6 +137,15 @@ export const Release = z.strictObject({
 });
 export type Release = z.infer<typeof Release>;
 
+export const Layer = z.strictObject({
+  name: Id,
+  mime: z.literal('application/geo+json'),
+  features: z.int().positive(),
+  bytes: Count,
+  sha256: Sha256,
+});
+export type Layer = z.infer<typeof Layer>;
+
 export const Bundle = z
   .strictObject({
     sources: z.array(Source),
@@ -144,6 +153,7 @@ export const Bundle = z
     areas: z.array(Area),
     observations: z.array(Observation),
     evidence: z.array(Evidence),
+    layers: z.array(Layer).optional(),
   })
   .superRefine((bundle, ctx) => {
     const fail = (path: (string | number)[], message: string): void => {
@@ -160,6 +170,11 @@ export const Bundle = z
     const snapshots = unique(new Set(), 'snapshots', bundle.snapshots);
     const areas = unique(new Set(), 'areas', bundle.areas);
     const records = unique(new Set(areas), 'observations', bundle.observations);
+    const names = new Set<string>();
+    bundle.layers?.forEach(({ name }, i) => {
+      if (names.has(name)) fail(['layers', i, 'name'], `duplicate layer "${name}"`);
+      names.add(name);
+    });
     const resolve = (ids: Set<string>, path: [string, number, string], value: string, record: string): void => {
       if (!ids.has(value)) fail(path, `"${record}": unknown ${path[2]} "${value}"`);
     };
