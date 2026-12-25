@@ -1,0 +1,55 @@
+# Contributing
+
+You do not need an AI tool or Hive to contribute.
+
+## Setup
+
+See [README.md](README.md) for requirements.
+
+```sh
+yarn install
+yarn lint && yarn typecheck && yarn test
+```
+
+Next.js collects telemetry by default. To turn it off, set `NEXT_TELEMETRY_DISABLED=1`.
+
+## Changes
+
+1. Open an issue that states the problem. A maintainer gives it a `BILO-###` number.
+2. Write a failing test first, then the change.
+3. Branch `BILO-###-slug`. Commit `type: BILO-### - description`.
+4. Open a pull request that links the issue. CI must pass.
+
+## Hive (optional)
+
+The maintainers track tickets with [Hive](https://github.com/torisutanjon/hive) 1.2.0. The shared context repository is private; a maintainer grants access.
+
+## Sample ticket
+
+> **BILO-000: show a "last updated" date on the homepage**
+>
+> - Goal: a reader can see when the page was last changed.
+> - Non-goals: automatic dates, per-dataset dates.
+> - Acceptance: the exported homepage shows the date without JavaScript.
+> - Verify: `yarn lint && yarn typecheck && yarn test`
+> - Rollback: revert the commit.
+
+## Data submissions and corrections
+
+Open an issue with the source URL, what it shows, and what is wrong or missing. A claim without a source is not published.
+
+## Data rules
+
+- Never fabricate data. Every value traces to a source.
+- Store money as integer centavos.
+- Store PSGC codes as strings.
+- Check redistribution rights before committing data, and record them in [DATA_LICENSES.md](DATA_LICENSES.md).
+- No personal data.
+
+## AI agents
+
+Agents never request `psa.gov.ph` hosts, or any host whose `robots.txt` bars AI crawlers.
+
+## Secrets and questions
+
+Do not commit secrets. When unsure about rights, data or scope, ask a maintainer before going on. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
