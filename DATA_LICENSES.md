@@ -10,6 +10,7 @@ The [MIT licence](LICENSE) covers the code. It does not cover data. Each item of
 | Population counts in the [prototype screenshots](docs/prototype/) and [manifest](prototype/manifest.json) | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. |
 | Population fixture [population-2024.json](test/fixtures/population-2024.json), two areas | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. |
 | Population fixture [psgc-mirror.csv](test/fixtures/psgc-mirror.csv), header and two rows | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. |
+| Budget fixtures [budget-gaa.json](test/fixtures/budget-gaa.json) and [budget-2027.json](test/fixtures/budget-2027.json), a few rows | BetterGov.ph Budget API, retrieved 2026-12-25 | CC BY 4.0, with attribution | Trimmed: see [budget](docs/data-sources/budget.md). |
 
 ## Downloaded by the pipeline, not committed
 
@@ -17,6 +18,7 @@ The [MIT licence](LICENSE) covers the code. It does not cover data. Each item of
 |---|---|---|---|
 | `boundaries` dataset: four GeoJSON layers | [philippines-json-maps](https://github.com/faeldon/philippines-json-maps) at c723de5 | CC BY 3.0 IGO (boundaries); MIT (matching and simplification), Copyright (c) James Faeldon | Philippines - Subnational Administrative Boundaries (COD-AB), NAMRIA and PSA via OCHA, CC BY 3.0 IGO; PSGC matching and simplification by James Faeldon (MIT). Modified. Boundaries are simplified and approximate. They are not a legal or survey reference and imply no endorsement by NAMRIA, PSA or OCHA. |
 | `population-2024` dataset: [population by area](docs/data-sources/population.md) | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. No data file is released. |
+| `budget-gaa` and `budget-2027-proposed` datasets: [budget lines](docs/data-sources/budget.md) | BetterGov.ph Budget API | CC BY 4.0 | BetterGov.ph Budget API. Selected and reshaped, with amounts in centavos and an area read from the text. |
 
 Each layer file carries the credit, licence, MIT notice and disclaimer. Keep them when reusing a file.
 

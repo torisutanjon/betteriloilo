@@ -41,17 +41,23 @@ Publish only `public/`. `data/` is not committed and has no backup.
 |---|---|---|
 | `boundaries` | permitted | `boundaries.json`, layers `iloilo-province`, `iloilo-city`, `municipalities`, `barangays`, and `areas.csv` |
 | `population-2024` | unverified | none |
+| `budget-gaa` | permitted | `budget-gaa.json` |
+| `budget-2027-proposed` | permitted | `budget-2027-proposed.json` |
 
 `areas.csv` is derived from the areas of a permitted dataset. It carries no credit: that is on the `/data/` page and in the manifest.
 
-See [boundaries](data-sources/boundaries.md) and [population](data-sources/population.md) for credits and limits.
+See [boundaries](data-sources/boundaries.md), [population](data-sources/population.md) and [budget](data-sources/budget.md) for credits and limits.
 
 ### Area registry
 
-A dataset with `areasFrom` carries no areas of its own: its observations refer to the areas of the named dataset. `population-2024` takes them from `boundaries`.
+A dataset with `areasFrom` carries no areas of its own: its observations and budget lines refer to the areas of the named dataset. `population-2024` and both budget datasets take them from `boundaries`.
 
 - The named dataset runs first; `pipeline/sources.ts` lists it first. If it has no release, the dependent dataset is `failed` at `discover`.
-- Publishing throws, and `current` stays as it was, if any observation names an area the registry does not have. This includes a registry update that removes an area: `--accept` takes one fingerprint, so the registry and its dependent cannot be accepted together.
+- Publishing throws, and `current` stays as it was, if any observation or budget line names an area the registry does not have. This includes a registry update that removes an area: `--accept` takes one fingerprint, so the registry and its dependent cannot be accepted together.
+
+### Paged sources
+
+A target may name the URL of its next page. A run stops with `failed` past 50 files for one dataset.
 
 ## Adding a source
 

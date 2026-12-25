@@ -11,6 +11,10 @@ const Count = z.int().nonnegative();
 export const Period = z.union([Day, z.string().regex(/^\d{4}(-(Q[1-4]|0[1-9]|1[0-2]))?$/)]);
 export type Period = z.infer<typeof Period>;
 
+// A release may cover a range of years.
+export const Span = z.union([Period, z.string().regex(/^\d{4}\/\d{4}$/)]);
+export type Span = z.infer<typeof Span>;
+
 export const Unit = z.enum(['persons', 'centavos']);
 export type Unit = z.infer<typeof Unit>;
 
@@ -108,6 +112,38 @@ export const Evidence = z.strictObject({
 });
 export type Evidence = z.infer<typeof Evidence>;
 
+export const Stage = z.enum(['gaa', 'nep', 'house', 'senate', 'bicam']);
+export type Stage = z.infer<typeof Stage>;
+
+export const BudgetLine = z
+  .strictObject({
+    id: Id,
+    year: z.string().regex(/^\d{4}$/),
+    title: Text,
+    agency: Text,
+    program: Text.nullable(),
+    office: Text.nullable(),
+    expenseClass: Text.nullable(),
+    // null: the record does not name one area.
+    areaId: Id.nullable(),
+    // GAA years[Y].count; 1 for FY2027.
+    mergedLines: z.int().positive(),
+    snapshotId: Id,
+    url: Url,
+    originalId: Text,
+    amounts: z.array(z.strictObject({ stage: Stage, measure: Measure, url: Url.nullable() })).min(1),
+  })
+  .superRefine(({ amounts }, ctx) => {
+    const stages = new Set(amounts.map((a) => a.stage));
+    const fail = (message: string): void => {
+      ctx.addIssue({ code: 'custom', path: ['amounts'], message });
+    };
+    if (stages.size !== amounts.length) fail('a stage appears twice');
+    if (stages.has('gaa') && stages.size > 1) fail('gaa cannot sit beside another stage');
+    if (amounts.some((a) => a.measure.unit !== 'centavos')) fail('budget amounts are in centavos');
+  });
+export type BudgetLine = z.infer<typeof BudgetLine>;
+
 const Version = z.string().regex(/^\d{4}-\d{2}-\d{2}\.\d+$/);
 
 export const Release = z.strictObject({
@@ -123,7 +159,7 @@ export const Release = z.strictObject({
         sources: z.array(Source).min(1),
         // Rights are stated once, on the dataset.
         snapshots: z.array(Snapshot.omit({ rights: true })).min(1),
-        period: Period,
+        period: Span,
         coverage: Text,
         gaps: z.array(Text),
         records: Count,
@@ -156,6 +192,7 @@ export const Bundle = z
     observations: z.array(Observation),
     evidence: z.array(Evidence),
     layers: z.array(Layer).optional(),
+    budgetLines: z.array(BudgetLine).optional(),
     areasFrom: Id.optional(),
   })
   .superRefine((bundle, ctx) => {
@@ -174,6 +211,7 @@ export const Bundle = z
     const areas = unique(new Set(), 'areas', bundle.areas);
     if (bundle.areasFrom !== undefined && bundle.areas.length > 0) fail(['areas'], 'areas belong to the areasFrom dataset');
     const records = unique(new Set(areas), 'observations', bundle.observations);
+    unique(records, 'budgetLines', bundle.budgetLines ?? []);
     const names = new Set<string>();
     bundle.layers?.forEach(({ name }, i) => {
       if (names.has(name)) fail(['layers', i, 'name'], `duplicate layer "${name}"`);
@@ -196,6 +234,10 @@ export const Bundle = z
       if (cited.length === 0) fail(['observations', i], `"${o.id}" has no evidence`);
       else if (!cited.some((e) => e.snapshotId === o.snapshotId))
         fail(['observations', i], `"${o.id}" has no evidence citing its snapshot "${o.snapshotId}"`);
+    });
+    bundle.budgetLines?.forEach((l, i) => {
+      if (l.areaId !== null && bundle.areasFrom === undefined) resolve(areas, ['budgetLines', i, 'areaId'], l.areaId, l.id);
+      resolve(snapshots, ['budgetLines', i, 'snapshotId'], l.snapshotId, l.id);
     });
     bundle.evidence.forEach((e, i) => {
       resolve(records, ['evidence', i, 'recordId'], e.recordId, e.recordId);

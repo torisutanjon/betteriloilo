@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { Bundle, Snapshot } from '../lib/schemas.ts';
+import type { BudgetLine } from '../lib/schemas.ts';
 import { download } from './fetch.ts';
 import type { Net } from './fetch.ts';
 import { findRaw, publish, readCurrent, rolledBack, saveRaw, writeAtomic } from './store.ts';
@@ -50,6 +51,21 @@ export function drift(prev: Omit<Records, 'layers'>, next: Omit<Records, 'layers
     return !n || !isDeepStrictEqual([o.areaId, o.metric, o.period, o.measure], [n.areaId, n.metric, n.period, n.measure]);
   });
   check('prior observations changed or missing', moved.length / (prev.observations.length || 1));
+
+  const lines = prev.budgetLines ?? [];
+  check('line count changed', change(lines.length, next.budgetLines?.length ?? 0));
+  const now = new Map(next.budgetLines?.map((l) => [l.id, l]));
+  const compared = (l: BudgetLine): unknown => [
+    l.year,
+    l.title,
+    l.areaId,
+    l.amounts.map(({ stage, measure }) => ({ stage, measure })),
+  ];
+  const gone = lines.filter((l) => {
+    const n = now.get(l.id);
+    return !n || !isDeepStrictEqual(compared(l), compared(n));
+  });
+  check('prior lines changed or missing', gone.length / (lines.length || 1));
 
   const was = totals(prev);
   const is = totals(next);
@@ -111,7 +127,8 @@ async function ingestOne(
 
     result.stage = 'fetch';
     const raws = [];
-    for (const target of targets) {
+    const queue = [...targets];
+    for (const target of queue) {
       const prior = findRaw(dir, adapter.source.id, target.url);
       const got = await download(target, prior?.etag ?? null, net);
       // download() only answers not-modified when an etag was sent, so prior exists.
@@ -119,6 +136,11 @@ async function ingestOne(
       if (target.sha256 !== null && raw.sha256 !== target.sha256)
         return quarantine([`sha256 ${raw.sha256} is not the pinned ${target.sha256}`]);
       raws.push(raw);
+      const url = target.next?.(raw.body);
+      if (url) {
+        if (queue.length >= 50) throw new Error('over 50 files');
+        queue.push({ ...target, url });
+      }
     }
     const snapshots = raws.map((raw) =>
       Snapshot.parse({
@@ -165,7 +187,9 @@ async function ingestOne(
         candidate,
       );
     result.records =
-      parsed.data.observations.length || (parsed.data.layers ?? []).reduce((sum, l) => sum + l.features, 0);
+      parsed.data.observations.length ||
+      parsed.data.budgetLines?.length ||
+      (parsed.data.layers ?? []).reduce((sum, l) => sum + l.features, 0);
     if (result.records === 0) return quarantine(['no observations'], parsed.data);
 
     const entry: Dataset['entry'] = {

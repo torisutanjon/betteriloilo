@@ -1,3 +1,4 @@
+import { budgetGaa, budgetProposed } from './adapters/budget.ts';
 import { boundaries } from './adapters/boundaries.ts';
 import { psgcMirror } from './adapters/psgc-mirror.ts';
 import type { Allowed } from './fetch.ts';
@@ -7,7 +8,9 @@ import type { Adapter } from './types.ts';
 export const allow: Allowed[] = [
   { prefix: 'https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/', intervalMs: 1000 },
   { prefix: 'https://raw.githubusercontent.com/faeldon/philippines-json-maps/', intervalMs: 1000 },
+  // budget.bettergov.ph/robots.txt was Allow: / on 2026-12-25.
+  { prefix: 'https://budget.bettergov.ph/api/v1/', intervalMs: 1000 },
 ];
 
 // Registry first: an adapter with areasFrom needs that dataset.
-export const adapters: Adapter[] = [boundaries, psgcMirror];
+export const adapters: Adapter[] = [boundaries, psgcMirror, budgetGaa, budgetProposed];

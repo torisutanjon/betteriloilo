@@ -1,4 +1,4 @@
-import type { Area, Bundle, Period, Rights, Snapshot, Source } from '../lib/schemas.ts';
+import type { Area, Bundle, BudgetLine, Period, Rights, Snapshot, Source, Span } from '../lib/schemas.ts';
 
 export type Target = {
   url: string;
@@ -8,9 +8,11 @@ export type Target = {
   upstreamRevision: string | null;
   published: Period | null;
   maxBytes: number;
+  // URL of the following page, read from this one; null on the last.
+  next?: (body: Buffer) => string | null;
 };
 
-export type Retrieval = Omit<Target, 'served' | 'maxBytes' | 'sha256'> & {
+export type Retrieval = Omit<Target, 'served' | 'maxBytes' | 'sha256' | 'next'> & {
   sha256: string;
   retrievedAt: string;
   bytes: number;
@@ -21,6 +23,7 @@ export type Raw = Retrieval & { body: Buffer };
 
 export type Records = Pick<Bundle, 'areas' | 'observations' | 'evidence'> & {
   layers?: { name: string; features: number; text: string }[];
+  budgetLines?: BudgetLine[];
 };
 
 export interface Adapter<Row = unknown> {
@@ -28,7 +31,7 @@ export interface Adapter<Row = unknown> {
   title: string;
   source: Source;
   rights: Rights;
-  period: Period;
+  period: Span;
   coverage: string;
   gaps: string[];
   maxDrift: number;
