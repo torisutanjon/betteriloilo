@@ -4,7 +4,7 @@ Scroll-driven 3D map of Iloilo Province and the City of Iloilo, with 2024 popula
 
 ## Run
 
-Needs Node >=22, python3 and unzip.
+Needs Node >=22 and python3.
 
 ```sh
 yarn install && yarn data && yarn test && yarn lint && yarn start
@@ -32,7 +32,7 @@ Android phone, without exposing the server on the network:
 
 ## Sources
 
-- Boundaries: https://github.com/faeldon/philippines-json-maps (release v1.1.1, `geojson-medres.zip`), licence CC BY 3.0 IGO (boundaries); MIT (matching and simplification).
+- Boundaries: https://raw.githubusercontent.com/faeldon/philippines-json-maps/c723de5be61a2445cb1494d4f8c00ec211a30601/latest/geojson/provdists/medres/municities-provdist-603000000.0.01.json, licence CC BY 3.0 IGO (boundaries); MIT (matching and simplification).
 - PSGC codes and 2024 population: https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/958e44cf67532cc687adaab37c71a1f7d27ae153/data/psgc/2026-3q/psgc.csv, licence MIT (mirror); PSA population terms not verified.
 - Licence text: https://raw.githubusercontent.com/faeldon/philippines-json-maps/c723de5be61a2445cb1494d4f8c00ec211a30601/LICENSE, MIT.
 - Census date: 2024-07-01. Pinned hashes and retrieval dates are in `manifest.json`.

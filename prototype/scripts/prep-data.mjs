@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { CITY, joinAreas, parseCsv, populationByCode } from '../src/lib.js'
 
 const SOURCES = {
-  zip: {
-    url: 'https://github.com/faeldon/philippines-json-maps/releases/download/v1.1.1/geojson-medres.zip',
-    sha256: 'ecf499258fd0fb03660af60332a0025aec985fc71076617ea78259715517b974',
+  maps: {
+    url: 'https://raw.githubusercontent.com/faeldon/philippines-json-maps/c723de5be61a2445cb1494d4f8c00ec211a30601/latest/geojson/provdists/medres/municities-provdist-603000000.0.01.json',
+    sha256: 'bd0c4041c9a0c826afc466aca2a715c44337487c8e1746a2cbbbc1b364dc5860',
     licence: 'CC BY 3.0 IGO (boundaries); MIT (matching and simplification)',
   },
   csv: {
@@ -35,16 +32,7 @@ for (const [key, { url, sha256 }] of Object.entries(SOURCES)) {
   files[key] = body
 }
 
-const dir = mkdtempSync(join(tmpdir(), 'betteriloilo-'))
-let municities
-try {
-  const zip = join(dir, 'medres.zip')
-  writeFileSync(zip, files.zip)
-  const read = (entry) => JSON.parse(execFileSync('unzip', ['-p', zip, entry], { maxBuffer: 64 << 20 })).features
-  municities = read('geojson/provdists/medres/municities-provdist-603000000.0.01.json')
-} finally {
-  rmSync(dir, { recursive: true, force: true })
-}
+const municities = JSON.parse(files.maps.toString('utf8')).features
 
 const areas = joinAreas(municities, populationByCode(parseCsv(files.csv.toString('utf8'))))
 const cities = areas.filter((a) => a.properties.scope === 'city')
