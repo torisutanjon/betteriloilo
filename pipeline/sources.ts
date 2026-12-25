@@ -1,3 +1,4 @@
+import { boundaries } from './adapters/boundaries.ts';
 import { psgcMirror } from './adapters/psgc-mirror.ts';
 import type { Allowed } from './fetch.ts';
 import type { Adapter } from './types.ts';
@@ -5,6 +6,7 @@ import type { Adapter } from './types.ts';
 // raw.githubusercontent.com/robots.txt was 404 on 2026-12-25.
 export const allow: Allowed[] = [
   { prefix: 'https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/', intervalMs: 1000 },
+  { prefix: 'https://raw.githubusercontent.com/faeldon/philippines-json-maps/', intervalMs: 1000 },
 ];
 
-export const adapters: Adapter[] = [psgcMirror];
+export const adapters: Adapter[] = [psgcMirror, boundaries];

@@ -9,6 +9,14 @@ Retrieved 2026-12-25. curl requests used user agent `betteriloilo-research/0.1`;
 - Fallback if a more established publisher is required: OCHA COD-AB from HDX, with City of Iloilo codes remapped `0603022nnn` -> `0631000nnn`. Confidence 85%.
 - What would raise 90%: the PSA 3Q 2026 datafile downloaded by a person in a browser (check sha256 below), and a visual check of the map.
 
+## Note 2026-12-25: what the pipeline fetches (BILO-013)
+- `raw.githubusercontent.com/robots.txt` returned 404 on 2026-12-25, so no crawl rule applies; requests are spaced 1000 ms apart.
+- Release downloads on github.com are disallowed by robots and are not requested. `pipeline/adapters/boundaries.ts` reads 45 pinned files under `latest/geojson/` (medres) at c723de5be61a2445cb1494d4f8c00ec211a30601.
+- Higher resolution files are on the upstream [releases page](https://github.com/faeldon/philippines-json-maps/releases), for a person to download.
+- Credit: "Philippines - Subnational Administrative Boundaries (COD-AB), NAMRIA and PSA via OCHA, CC BY 3.0 IGO; PSGC matching and simplification by James Faeldon (MIT). Modified."
+- Disclaimer: "Boundaries are simplified and approximate. They are not a legal or survey reference and imply no endorsement by NAMRIA, PSA or OCHA."
+- No geometry is repaired. The province outline is derived by dissolving its 43 units. PSGC codes are not yet reconciled with PSA.
+
 ## Note 2026-12-25: OpenSTAT blocked for agents
 - `openstat.psa.gov.ph` robots.txt is reported to disallow ClaudeBot and anthropic-ai. Per the 0B decision, agents treat it as blocked and do not query it.
 - BILO-007 takes 2024 population from the pinned `faeldon/philippines-psgc-shapefiles` @958e44cf67532cc687adaab37c71a1f7d27ae153 mirror CSV (MIT).

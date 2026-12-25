@@ -25,6 +25,15 @@ A dataset ends as `published`, `unchanged`, `quarantined` (the data was refused)
 
 Publish only `public/`. `data/` is not committed and has no backup.
 
+## Datasets
+
+| dataset | rights | released files |
+|---|---|---|
+| `population-2024` | unverified | none |
+| `boundaries` | permitted | `boundaries.json` and layers `iloilo-province`, `iloilo-city`, `municipalities`, `barangays` |
+
+See [boundaries](data-sources/boundaries.md) for credits and limits.
+
 ## Adding a source
 
 1. Read the host's `robots.txt` and terms. Record what you found and the date.
