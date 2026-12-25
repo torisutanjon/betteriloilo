@@ -20,7 +20,9 @@ test('the homepage links to the data catalog', () => {
 const withData = existsSync(new URL('../out/data/release.json', import.meta.url));
 
 test('a build without data says so and keeps the 404 page', { skip: withData }, () => {
-  const html = readFileSync(new URL('../out/data/index.html', import.meta.url), 'utf8');
-  assert.match(html, /No data release is included in this build\./);
+  for (const page of ['index.html', 'data/index.html', 'places/index.html', 'map/index.html']) {
+    const html = readFileSync(new URL(`../out/${page}`, import.meta.url), 'utf8');
+    assert.match(html, /No data release is included in this build\./, page);
+  }
   assert.ok(readFileSync(new URL('../out/404.html', import.meta.url), 'utf8'));
 });

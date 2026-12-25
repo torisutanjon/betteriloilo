@@ -1,0 +1,66 @@
+body {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+  background: #fff;
+  color: #1a1a1a;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: #0b4f9c;
+}
+
+:focus-visible {
+  outline: 3px solid #b34700;
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -999rem;
+}
+
+.skip:focus {
+  position: static;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+input,
+select {
+  max-width: 100%;
+  font: inherit;
+}
+
+.map {
+  width: 100%;
+  height: auto;
+}
+
+.map path {
+  fill: #e8eef5;
+  stroke: #33475b;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.map path.city {
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.map a:hover path,
+.map a:focus-visible path {
+  fill: #ffd9a8;
+  stroke: #7a3000;
+  stroke-width: 3;
+}

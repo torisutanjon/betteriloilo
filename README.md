@@ -6,7 +6,7 @@ This is not an official government website. It is not endorsed by BetterGov.
 
 ## Status
 
-In development. The site has a home page and a data catalog at `/data/`, with search and downloads for a release built into it. A build without `data/` says no release is included.
+In development. The site has a home page, place pages at `/places/` (with search over every area), a map of municipalities and cities at `/map/`, and a data catalog at `/data/` with search and downloads for a release built into it. Population figures are not published. A build without `data/` says no release is included.
 
 ## Scope
 
@@ -36,7 +36,7 @@ Iloilo Province and the City of Iloilo, reported separately. Guimaras is not inc
 | path | holds |
 |---|---|
 | `app/` | Next.js pages |
-| `lib/` | schemas and catalog search |
+| `lib/` | schemas, search, place data and UI strings |
 | `pipeline/` | data pipeline and release export |
 | `test/` | tests |
 | `docs/` | decisions, data source research |
