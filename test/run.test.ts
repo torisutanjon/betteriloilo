@@ -314,3 +314,15 @@ test('without a released registry the dependent adapter fails at discover', asyn
   );
   assert.equal(readCurrent(dir), null);
 });
+
+test('follows next() and stops at 50 files', async (t) => {
+  const dir = temp(t);
+  let pages = 0;
+  const endless: Partial<Adapter> = {
+    discover: () => [{ ...target, sha256: null, next: () => `${target.url}?page=${++pages}` }],
+  };
+  const [result] = (await run(dir, csv, endless)).results;
+  assert.deepEqual([result.status, result.stage], ['failed', 'fetch']);
+  assert.match(result.reasons.join(), /50 files/);
+  assert.equal(pages, 50);
+});

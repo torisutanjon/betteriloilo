@@ -1,0 +1,170 @@
+{
+ "meta": {
+  "dataset": "bicam",
+  "fiscal_year": 2027,
+  "currency": "PHP",
+  "scale": "pesos",
+  "senate_version": {
+   "key": "r3",
+   "label": "Third reading",
+   "date": "2026-12-10"
+  },
+  "starting_version": "house_bill",
+  "amounts_built_at": "2026-12-11T18:34:29Z",
+  "last_decision_at": "2026-12-23T06:12:28.000Z",
+  "final": true,
+  "source": "BICAM Report (H.B. No. 10858), the General Appropriations Act as enrolled",
+  "notice": "The bicam is final: every bicam amount is the bicameral conference committee report's (the General Appropriations Act as enrolled, set 2026-12-23), fixed like the House bill's and the Senate's. Status is changed where the report's amount differs from the House bill's, unchanged where it's the same. Lines and projects with only_in 'gaa' are in the report but in neither the House bill nor the Senate's version as BetterGov reads them. Both chambers ratified the report on 2026-12-23; the President signs it into law and may veto items. Amounts are integer pesos; the NEP, the House bill, the Senate's version and the bicam are versions of one budget: compare them, never add them."
+ },
+ "data": {
+  "id": "department-of-health",
+  "roman": "XIV",
+  "name": "DEPARTMENT OF HEALTH",
+  "volume": "Volume I-A",
+  "starting_version": "house_bill",
+  "nep_php": 264032994000,
+  "house_php": 276260493000,
+  "senate_php": 281191056000,
+  "bicam_php": 284489938000,
+  "changed": 333,
+  "unchanged": 1444,
+  "posting_delayed": false,
+  "posting_delayed_note": null,
+  "items": {
+   "total": 24,
+   "returned": 24,
+   "offset": 0
+  },
+  "rows": [
+   {
+    "id": "hfep:ib:p880:r51|infrastructure",
+    "kind": "project",
+    "parent_id": "ia:1067:45:6",
+    "agency": "OFFICE OF THE SECRETARY",
+    "headings": [
+     "REGULAR PROGRAMS",
+     "Operations",
+     "LOCAL HEALTH SYSTEM SUPPORT PROGRAM",
+     "HEALTH SERVICE DELIVERY SUB-PROGRAM",
+     "Health Facilities Enhancement Program",
+     "National Capital Region (NCR)",
+     "Central Office"
+    ],
+    "title": "Batad, Iloilo Super Health Center",
+    "house_title": null,
+    "region": "Region VI",
+    "office": null,
+    "senate_status": "unchanged",
+    "senate_status_label": "Same in both",
+    "bicam_move": null,
+    "bicam_move_label": null,
+    "senate_documents_pending": false,
+    "only_in": null,
+    "nep_php": 2700000,
+    "house_php": 2700000,
+    "senate_php": 2700000,
+    "bicam_php": 2700000,
+    "status": "unchanged",
+    "pdf_pages": {
+     "nep": "https://budget-assets.bettergov.ph/hgab/2027/pdf/nep2027-hfep.pdf#page=3",
+     "house": "https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-3r-vol-ib.pdf#page=880",
+     "bicam": "https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ib.pdf#page=1185"
+    }
+   },
+   {
+    "id": "ia:1075:25:1",
+    "kind": "line",
+    "parent_id": null,
+    "agency": "OFFICE OF THE SECRETARY",
+    "headings": [
+     "REGULAR PROGRAMS",
+     "Operations",
+     "HEALTH FACILITIES OPERATION PROGRAM",
+     "REHABILITATIVE HEALTH CARE SUB-PROGRAM",
+     "Operation of Dangerous Drug Abuse Treatment and Rehabilitation Centers",
+     "Region VI - Western Visayas",
+     "Pototan, Iloilo Rehabilitation Center"
+    ],
+    "expense_class": "PS",
+    "only_in": null,
+    "set_by_projects": false,
+    "projects": 0,
+    "projects_changed": null,
+    "nep_php": 62903000,
+    "house_php": 62903000,
+    "senate_php": 62903000,
+    "bicam_php": 62903000,
+    "status": "unchanged",
+    "pdf_pages": {
+     "nep": "https://budget-assets.bettergov.ph/hgab/2027/pdf/nep2027-vol-iia.pdf#page=291",
+     "house": "https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-3r-vol-ia.pdf#page=1075",
+     "bicam": "https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ia.pdf#page=1115"
+    }
+   },
+   {
+    "id": "ia:1075:25:2",
+    "kind": "line",
+    "parent_id": null,
+    "agency": "OFFICE OF THE SECRETARY",
+    "headings": [
+     "REGULAR PROGRAMS",
+     "Operations",
+     "HEALTH FACILITIES OPERATION PROGRAM",
+     "REHABILITATIVE HEALTH CARE SUB-PROGRAM",
+     "Operation of Dangerous Drug Abuse Treatment and Rehabilitation Centers",
+     "Region VI - Western Visayas",
+     "Pototan, Iloilo Rehabilitation Center"
+    ],
+    "expense_class": "MOOE",
+    "only_in": null,
+    "set_by_projects": false,
+    "projects": 0,
+    "projects_changed": null,
+    "nep_php": 33118000,
+    "house_php": 33118000,
+    "senate_php": 33118000,
+    "bicam_php": 33118000,
+    "status": "unchanged",
+    "pdf_pages": {
+     "nep": "https://budget-assets.bettergov.ph/hgab/2027/pdf/nep2027-vol-iia.pdf#page=291",
+     "house": "https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-3r-vol-ia.pdf#page=1075",
+     "bicam": "https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ia.pdf#page=1115"
+    }
+   },
+   {
+    "id": "fmr:house_only:ib:p707:r16",
+    "kind": "project",
+    "parent_id": "ia:138:15:6",
+    "agency": "OFFICE OF THE SECRETARY",
+    "headings": [
+     "PROJECTS",
+     "Locally-Funded Project(s)",
+     "Repair/Rehabilitation and Construction of Farm-to-Market Roads in Designated Key Production Areas",
+     "Region VI - Western Visayas",
+     "Regional Field Unit - VI"
+    ],
+    "title": "Construction of Brgy. Anabo FMR, Brgy. Anabo, Lemery, Iloilo",
+    "house_title": null,
+    "region": "Region VI",
+    "office": null,
+    "senate_status": "cut",
+    "senate_status_label": "Removed by the Senate",
+    "bicam_move": "stays_removed",
+    "bicam_move_label": "Stays removed in the bicam",
+    "senate_documents_pending": false,
+    "only_in": null,
+    "nep_php": 0,
+    "house_php": 15000000,
+    "senate_php": 0,
+    "bicam_php": 0,
+    "status": "changed",
+    "pdf_pages": {
+     "house": "https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-3r-vol-ib.pdf#page=707",
+     "senate": "https://budget-assets.bettergov.ph/senate/2027/pdf/senate-r3-annex-a1.pdf#page=123"
+    }
+   }
+  ],
+  "url": "https://budget.bettergov.ph/bicam/2027/d/department-of-health"
+ },
+ "next_cursor": null
+}
