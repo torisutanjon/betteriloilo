@@ -2,7 +2,20 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const pages = ['out/index.html', 'out/data/index.html', '.fixture-out/data/index.html'];
+const pages = [
+  'out/index.html',
+  'out/data/index.html',
+  'out/places/index.html',
+  'out/map/index.html',
+  '.fixture-out/index.html',
+  '.fixture-out/data/index.html',
+  '.fixture-out/places/index.html',
+  '.fixture-out/places/0990000000/index.html',
+  '.fixture-out/places/0990100000/index.html',
+  '.fixture-out/places/0990100001/index.html',
+  '.fixture-out/places/0991000000/index.html',
+  '.fixture-out/map/index.html',
+];
 
 // ponytail: static regex smoke test of the exported pages; use a DOM-based checker when pages multiply.
 for (const page of pages) {
@@ -16,6 +29,8 @@ for (const page of pages) {
     assert.match(html, /<meta[^>]*name="viewport"/);
     assert.equal(html.match(/<h1[\s>]/g)?.length, 1);
     assert.match(html, /<main[\s>]/);
+    assert.match(html, /<a[^>]*href="#main"/);
+    assert.match(html, /\sid="main"/);
     for (const [img] of html.matchAll(/<img\b[^>]*>/g)) assert.match(img, /\salt=/);
     const controls = html.match(/<(input|select|textarea)\b/g) ?? [];
     const labelled = html.match(/<label\b[^>]*>(?:(?!<\/label>)[\s\S])*?<(input|select|textarea)\b/g) ?? [];

@@ -44,7 +44,12 @@ test('every manifest file is exported with its hash, and only those are linked',
     assert.equal(createHash('sha256').update(body).digest('hex'), file.sha256, file.path);
   }
   const links = [...page().matchAll(/<a\b[^>]*href="\/data\/(public\/[^"]*)"/g)].map((m) => m[1]);
-  assert.deepEqual(links, open.files.map((f) => f.path));
+  assert.deepEqual(
+    links,
+    release()
+      .datasets.flatMap((d) => d.files)
+      .map((f) => f.path),
+  );
 });
 
 test('unverified values appear nowhere in the built site', () => {
