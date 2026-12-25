@@ -117,7 +117,7 @@ export const psgcMirror: Adapter<Row> = {
     for (const { area, value } of found) {
       const parts = children.get(area.id);
       if (!parts) continue;
-      if (parts.includes(null)) unreconciled.add(area.id);
+      if (value === null || parts.includes(null)) unreconciled.add(area.id);
       else if (parts.reduce<number>((sum, part) => sum + (part ?? 0), 0) !== value)
         throw new Error(`total of ${area.id} differs from the sum of its ${parts.length} areas`);
     }

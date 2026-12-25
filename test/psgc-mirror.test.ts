@@ -100,3 +100,9 @@ test('flags only the parent of a blank area, and reports zero', () => {
   assert.deepEqual(got.observations[6].measure, { state: 'reported', unit: 'persons', value: 0 });
   assert.deepEqual(flagged(got), ['t1']);
 });
+
+test('flags a blank parent whose children are all reported, without throwing', () => {
+  const got = counts(['', 3, 7, 1, 2, 3, 4, 100]);
+  assert.deepEqual(got.observations[0].measure, { state: 'unavailable', unit: 'persons' });
+  assert.deepEqual(flagged(got), ['prov']);
+});
