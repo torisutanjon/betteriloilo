@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { joinAreas, padCode, parseCsv, popClass, populationByCode, svgPath } from '../src/lib.js'
+import { frameStats, joinAreas, padCode, parseCsv, popClass, populationByCode, svgPath } from '../src/lib.js'
 
 // All fixtures below are fake data.
 const geometry = { type: 'Polygon', coordinates: [[[0, 0], [1, 1], [1, 0], [0, 0]]] }
@@ -65,4 +65,14 @@ test('svgPath puts north at top', () => {
   assert.equal(north, 0)
   assert.ok(south > north)
   assert.equal(svgPath({ type: 'MultiPolygon', coordinates: [geometry.coordinates, geometry.coordinates] }, bbox, 100).match(/Z/g).length, 2)
+})
+
+test('frameStats summarises frame deltas', () => {
+  // unsorted on purpose; 50 is not a long frame, 51 is
+  const deltas = [51, 10, 50, 20]
+  assert.deepEqual(frameStats(deltas), { frames: 4, medianMs: 35, p95Ms: 51, fps: 30.5, longFrames: 1 })
+  assert.deepEqual(deltas, [51, 10, 50, 20])
+  assert.equal(frameStats([16, 17, 40]).medianMs, 17)
+  assert.equal(frameStats(Array.from({ length: 100 }, (_, i) => i + 1)).p95Ms, 95)
+  assert.throws(() => frameStats([]), /no frames/)
 })

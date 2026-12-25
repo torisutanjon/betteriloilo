@@ -239,9 +239,15 @@ function startMap(region) {
       { rootMargin: '-50% 0px -50% 0px' },
     )
     for (const section of sections) observer.observe(section)
+    if (new URLSearchParams(location.search).has('bench')) import('./bench.js')
   })
 
-  window.__proto = { map, goTo } // BILO-008 benchmark hook
+  // BILO-008 benchmark hook; suspend stops scroll and resize from moving the camera
+  const suspend = (on) => {
+    suspended = on
+    $('#resume').hidden = true
+  }
+  window.__proto = { map, goTo, suspend }
 }
 
 async function getJson(url) {

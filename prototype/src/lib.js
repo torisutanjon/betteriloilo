@@ -74,3 +74,17 @@ export function svgPath(geometry, [[w, s], [e, n]], width) {
     .map((ring) => `M${ring.map(([lon, lat]) => `${(lon - w) * cos * scale},${(n - lat) * scale}`).join('L')}Z`)
     .join('')
 }
+
+export function frameStats(deltasMs) {
+  const n = deltasMs.length
+  if (!n) throw new Error('no frames')
+  const sorted = [...deltasMs].sort((a, b) => a - b)
+  const mean = sorted.reduce((sum, d) => sum + d, 0) / n
+  return {
+    frames: n,
+    medianMs: (sorted[Math.floor((n - 1) / 2)] + sorted[Math.floor(n / 2)]) / 2,
+    p95Ms: sorted[Math.ceil(n * 0.95) - 1],
+    fps: Math.round(10000 / mean) / 10,
+    longFrames: sorted.filter((d) => d > 50).length,
+  }
+}
