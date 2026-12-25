@@ -29,10 +29,17 @@ Publish only `public/`. `data/` is not committed and has no backup.
 
 | dataset | rights | released files |
 |---|---|---|
-| `population-2024` | unverified | none |
 | `boundaries` | permitted | `boundaries.json` and layers `iloilo-province`, `iloilo-city`, `municipalities`, `barangays` |
+| `population-2024` | unverified | none |
 
-See [boundaries](data-sources/boundaries.md) for credits and limits.
+See [boundaries](data-sources/boundaries.md) and [population](data-sources/population.md) for credits and limits.
+
+### Area registry
+
+A dataset with `areasFrom` carries no areas of its own: its observations refer to the areas of the named dataset. `population-2024` takes them from `boundaries`.
+
+- The named dataset runs first; `pipeline/sources.ts` lists it first. If it has no release, the dependent dataset is `failed` at `discover`.
+- Publishing throws, and `current` stays as it was, if any observation names an area the registry does not have. This includes a registry update that removes an area: `--accept` takes one fingerprint, so the registry and its dependent cannot be accepted together.
 
 ## Adding a source
 
