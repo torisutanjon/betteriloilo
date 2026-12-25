@@ -5,9 +5,14 @@ Retrieved 2026-12-25. curl requests used user agent `betteriloilo-research/0.1`;
 
 ## Recommendation
 - Boundaries: `faeldon/philippines-json-maps` release v1.1.1, `geojson-medres.zip` (1%) for the web map. Confidence 90%.
-- Population: PSA OpenSTAT 2024 POPCEN table `0061A6DTPH5.px`, joined by PSGC code through `pop2024_by_psgc.json`. Confidence 95%.
+- Population: 2024 from the pinned `faeldon/philippines-psgc-shapefiles` @958e44c mirror CSV (`data/psgc/2026-3q/psgc.csv`, MIT); PSA OpenSTAT is not queried by agents (see the 2026-12-25 note below). The earlier OpenSTAT-based figure no longer applies; confidence not restated.
 - Fallback if a more established publisher is required: OCHA COD-AB from HDX, with City of Iloilo codes remapped `0603022nnn` -> `0631000nnn`. Confidence 85%.
 - What would raise 90%: the PSA 3Q 2026 datafile downloaded by a person in a browser (check sha256 below), and a visual check of the map.
+
+## Note 2026-12-25: OpenSTAT blocked for agents
+- `openstat.psa.gov.ph` robots.txt is reported to disallow ClaudeBot and anthropic-ai. Per the 0B decision, agents treat it as blocked and do not query it.
+- BILO-007 takes 2024 population from the pinned `faeldon/philippines-psgc-shapefiles` @958e44cf67532cc687adaab37c71a1f7d27ae153 mirror CSV (MIT).
+- Earlier 0B and BILO-007 planning requests to that host were made before this was applied.
 
 ## Blocker: psa.gov.ph
 `https://psa.gov.ph/classification/psgc` and `/classifications-api/psgc` returned HTTP 403, `cf-mitigated: challenge` (Cloudflare). `rsso06.psa.gov.ph` returned 403. Not bypassed. `openstat.psa.gov.ph/PXWeb/api/v1/en/` returned 200 (official, used for population).
