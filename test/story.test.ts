@@ -40,11 +40,7 @@ const places = (population: Places['population']): Places => ({
 });
 
 test('scenes say what can be shown and where it comes from', async () => {
-  // A variable specifier, so next build can type-check this file before lib/story.ts exists.
-  const path = '../lib/story.ts';
-  const { resolveScenes } = (await import(path)) as {
-    resolveScenes: (places: Places) => { id: string; status: string; note: string | null; sources: object[] }[];
-  };
+  const { resolveScenes } = await import('../lib/story.ts');
   const missing = resolveScenes(places(null));
   assert.deepEqual(
     missing.map((s) => s.id),
@@ -87,8 +83,7 @@ test('the homepage tells the story without JavaScript or WebGL', () => {
     assert.ok(section(id), `section ${id}`);
     assert.ok(nav.includes(`href="#${id}"`), `nav ${id}`);
   }
-  const { story } = en as { story?: { skip: string } };
-  assert.match(html, new RegExp(`<a[^>]*href="/map/"[^>]*>${story?.skip}</a>`));
+  assert.match(html, new RegExp(`<a[^>]*href="/map/"[^>]*>${en.story.skip}</a>`));
   assert.match(html, /<div[^>]*class="stage"[^>]*>\s*<svg\b/);
   assert.doesNotMatch(html, /<canvas\b/);
   assert.ok(section('people').includes('Not published: PSA population terms not verified'));

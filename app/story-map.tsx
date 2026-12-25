@@ -1,0 +1,192 @@
+'use client';
+
+import Link from 'next/link';
+import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { useEffect, useRef, useState } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { DURATION } from '../lib/story.ts';
+import type { LayerId, Scene } from '../lib/story.ts';
+import { en } from '../lib/strings.ts';
+
+type View = Pick<Scene, 'id' | 'camera' | 'layers'>;
+
+const STYLE_LAYERS: Record<LayerId, string[]> = {
+  grid: ['grid'],
+  units: ['units'],
+  city: ['city'],
+  'unit-lines': ['unit-lines'],
+  'city-line': ['city-line'],
+  labels: ['labels', 'city-labels'],
+};
+
+function style(): MapOptions['style'] {
+  const steps = (from: number, to: number): number[] =>
+    Array.from({ length: (to - from) / 15 + 1 }, (_, i) => from + i * 15);
+  const lines = [
+    ...steps(-180, 165).map((lon) => steps(-75, 75).map((lat) => [lon, lat])),
+    ...steps(-75, 75).map((lat) => steps(-180, 180).map((lon) => [lon, lat])),
+  ];
+  const label = {
+    type: 'symbol' as const,
+    layout: { 'text-field': ['get', 'name'] as ['get', string], 'text-size': 12 },
+    paint: { 'text-color': '#1a1a1a', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
+  };
+  return {
+    version: 8,
+    projection: { type: 'globe' },
+    sources: {
+      units: { type: 'geojson', data: '/data/public/boundaries/municipalities.geojson' },
+      city: { type: 'geojson', data: '/data/public/boundaries/iloilo-city.geojson' },
+      grid: { type: 'geojson', data: { type: 'MultiLineString', coordinates: lines } },
+    },
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': '#dbe7f3' } },
+      { id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': '#8aa0b8', 'line-width': 0.5 } },
+      { id: 'units', type: 'fill', source: 'units', paint: { 'fill-color': '#f4efe4' } },
+      { id: 'city', type: 'fill', source: 'city', paint: { 'fill-color': '#ffd9a8' } },
+      { id: 'unit-lines', type: 'line', source: 'units', paint: { 'line-color': '#33475b', 'line-width': 1 } },
+      {
+        id: 'city-line',
+        type: 'line',
+        source: 'city',
+        paint: { 'line-color': '#7a3000', 'line-width': 2, 'line-dasharray': [2, 1.5] },
+      },
+      { id: 'labels', source: 'units', ...label },
+      { id: 'city-labels', source: 'city', ...label },
+    ],
+  };
+}
+
+function show(map: MapLibreMap, view: View, animate: boolean): void {
+  for (const [layer, ids] of Object.entries(STYLE_LAYERS)) {
+    const visibility = view.layers.includes(layer as LayerId) ? 'visible' : 'none';
+    for (const id of ids) map.setLayoutProperty(id, 'visibility', visibility);
+  }
+  const { bounds, zoomBy, pitch, bearing } = view.camera;
+  const { clientWidth, clientHeight } = map.getContainer();
+  // The card is at most 22rem wide on the left, or covers the lower half of a narrow screen.
+  const padding =
+    clientWidth >= 700
+      ? { top: 64, right: 24, bottom: 24, left: 384 }
+      : { top: 96, right: 16, bottom: clientHeight / 2, left: 16 };
+  const camera = map.cameraForBounds(bounds, { bearing, padding });
+  if (!camera) return;
+  const target = { ...camera, zoom: (camera.zoom ?? 0) + zoomBy, pitch, bearing };
+  if (animate) map.flyTo({ ...target, duration: DURATION });
+  else map.jumpTo(target);
+}
+
+export function StoryMap({ scenes, children }: { scenes: View[]; children: ReactNode }): ReactElement {
+  const [mode, setMode] = useState<'static' | 'live' | 'lost'>('static');
+  const [paused, setPaused] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const map = useRef<MapLibreMap | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    let failed = false;
+    const start = async (): Promise<void> => {
+      // Any failure leaves the flat map in place.
+      try {
+        const maplibre = await import('maplibre-gl');
+        if (cancelled || !box.current) return;
+        maplibre.setWorkerUrl(
+          new URL('../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href,
+        );
+        const created = new maplibre.Map({
+          container: box.current,
+          style: style(),
+          cooperativeGestures: true,
+          attributionControl: false,
+        });
+        map.current = created;
+        created.on('error', () => {
+          failed = true;
+          setMode('static');
+        });
+        created.on('load', () => {
+          if (!failed) setMode('live');
+        });
+        created.on('webglcontextlost', () => setMode('lost'));
+        created.on('webglcontextrestored', () => {
+          if (!failed) setMode('live');
+        });
+        created.on('movestart', (event) => {
+          if (event.originalEvent) setPaused(true);
+        });
+      } catch {
+        setMode('static');
+      }
+    };
+    void start();
+    return () => {
+      cancelled = true;
+      map.current?.remove();
+      map.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) setCurrent(scenes.findIndex((s) => s.id === entry.target.id));
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    for (const { id } of scenes) {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, [scenes]);
+
+  useEffect(() => {
+    if (mode === 'live' && !paused && map.current) show(map.current, scenes[current], true);
+  }, [mode, paused, current, scenes]);
+
+  return (
+    <>
+      <div className="controls">
+        <Link href="/map/" prefetch={false}>
+          {en.story.skip}
+        </Link>
+        <nav aria-label={en.story.chapters}>
+          <ul>
+            {scenes.map((scene, i) => (
+              <li key={scene.id}>
+                <a
+                  href={`#${scene.id}`}
+                  aria-current={i === current ? 'true' : undefined}
+                  onClick={() => {
+                    if (mode === 'live' && paused && map.current) show(map.current, scene, false);
+                  }}
+                >
+                  {en.story.scenes[scene.id].title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {mode === 'live' && (
+          <button
+            type="button"
+            onClick={() => {
+              if (!paused) map.current?.stop();
+              setPaused(!paused);
+            }}
+          >
+            {paused ? en.story.resume : en.story.pause}
+          </button>
+        )}
+        <output>{mode === 'lost' ? en.story.lost : ''}</output>
+      </div>
+      <div className="stage" data-live={mode === 'live'}>
+        {children}
+        <div ref={box} />
+      </div>
+    </>
+  );
+}

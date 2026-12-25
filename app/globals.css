@@ -64,3 +64,82 @@ select {
   stroke: #7a3000;
   stroke-width: 3;
 }
+
+html {
+  overflow-x: clip;
+}
+
+.story {
+  margin-inline: calc(50% - 50vw);
+}
+
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0 1rem;
+  background: #fff;
+}
+
+.controls nav ul {
+  margin: 0.5rem 0;
+}
+
+.controls a[aria-current] {
+  font-weight: bold;
+}
+
+.controls button {
+  font: inherit;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+}
+
+.stage > svg,
+.stage > div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage[data-live='true'] > svg,
+.stage[data-live='false'] > div {
+  visibility: hidden;
+}
+
+.chapter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100svh;
+  /* Narrow screens: the card starts in the lower half, so the map shows above it. */
+  padding: 50svh 1rem 1rem;
+  scroll-margin-top: 6rem;
+  pointer-events: none;
+}
+
+.card {
+  max-width: 22rem;
+  padding: 1rem;
+  border: 1px solid #33475b;
+  background: #fff;
+  pointer-events: auto;
+}
+
+@media (min-width: 700px) {
+  .chapter {
+    align-items: center;
+    padding-top: 1rem;
+  }
+}
