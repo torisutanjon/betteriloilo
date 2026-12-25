@@ -50,3 +50,26 @@ Real rows recorded from the URLs above on 2026-12-25, trimmed.
 
 - `test/fixtures/budget-gaa.json`: department 08, the first 3 of 8 rows. `meta.matched` changed from 8 to 3; `meta.matched_amount` is unchanged (40000000).
 - `test/fixtures/budget-2027.json`: three Department of Health rows and one Department of Agriculture row in one Health response. `meta` and the department totals and item counts are unchanged, so they do not describe the four rows.
+
+## Pages
+
+`/budget/` lists the years and `/budget/<year>/` shows every line of one year. No page gives a total. A reported amount with no page citation is shown without a link.
+
+## Reconciliation, 2026-12-25
+
+Six FY2027 lines compared by hand with the cited PDF pages. Only the stages that cite a page were compared. Amounts in pesos.
+
+| line | area | NEP | House | Senate | bicameral |
+|---|---|---|---|---|---|
+| `fy2027-f1dac82ac8d53551` DOH DATRC, Pototan | province | 30,000,000 match | 15,000,000 match | no citation | 15,000,000 match |
+| `fy2027-b4caca562a103a00` Badiangan National High School, PS | province | 23,980,000 match | 23,980,000 match | no citation | 23,980,000 match |
+| `fy2027-29359f742a90e1ce` road and drainage, San Isidro, Jaro | City | 10,000,000 match | 10,000,000 match | 10,000,000 match | 10,000,000 match |
+| `fy2027-08ee4e619b8170ea` Iloilo City District Engineering Office, PS | City | 36,225,000 match | 36,225,000 match | no citation | 36,225,000 match |
+| `fy2027-9fc8b04a3d76fc78` Aglalana bridge | not assigned | 8,650,000 match | 8,650,000 match | no citation | 8,650,000 match |
+| `fy2027-54ecac3aeb89d14b` Miagao shoreline protection, Sta. 27+512 | province | not in this version | 92,330,000 match | 0 match | 92,330,000 match |
+
+- No amount mismatched.
+- The Senate citation is Annex A5, whose column header reads "Committee Report, FY 2027 Senate Version", not third reading. For the Miagao line its Senate version column is blank.
+- SHA-256 matches `/api/v1/hgab/2027/documents` for `nep2027-hfep.pdf`, `nep2027-vol-iib.pdf`, `hb10858-3r-vol-ib.pdf` and `hb10858-3r-vol-ic.pdf`. `nep2027-vol-i.pdf` and `hb10858-3r-vol-ia.pdf` are not listed there, so their files were not verified. Senate and bicameral files are not listed either.
+- GAA lines: not reconciled, no page citation.
+- `budget-assets.bettergov.ph/robots.txt` returned 404 (no rules).
