@@ -94,11 +94,13 @@ test('Snapshot', () => {
 });
 
 test('Release', () => {
+  const { rights: _rights, ...retrieved } = snapshot;
   const dataset = {
     id: 'set',
     title: 'Synthetic',
     schemaVersion: '1',
-    snapshotIds: ['snap'],
+    sources: [source],
+    snapshots: [retrieved],
     period: '2024',
     coverage: 'Synthetic',
     gaps: [],
@@ -112,6 +114,15 @@ test('Release', () => {
   const files = [{ path: 'a.json', mime: 'application/json', bytes: 1, sha256: 'a'.repeat(64) }];
   bad(Release, { ...release, datasets: [{ ...dataset, files }] });
   ok(Release, { ...release, datasets: [{ ...dataset, rights, files }] });
+  for (const over of [
+    { sources: undefined },
+    { sources: [] },
+    { snapshots: undefined },
+    { snapshots: [] },
+    { snapshots: [snapshot] },
+    { snapshotIds: ['snap'] },
+  ])
+    bad(Release, { ...release, datasets: [{ ...dataset, ...over }] });
 });
 
 test('Bundle', () => {

@@ -81,6 +81,10 @@ test('publishes first, then leaves the releases folder alone on a rerun', async 
   assert.equal(first.results[0].records, 2);
   assert.deepEqual(first.results[0].snapshotIds, [`psgc-mirror-${sha(csv).slice(0, 12)}`]);
   assert.equal(readCurrent(dir)?.release.version, first.version);
+  const [entry] = readCurrent(dir)!.release.datasets;
+  assert.equal(entry.sources[0].landingUrl, psgcMirror.source.landingUrl);
+  assert.equal(entry.snapshots[0].id, first.results[0].snapshotIds[0]);
+  assert.equal(entry.snapshots[0].retrievedAt, new Date(Date.UTC(2026, 0, day)).toISOString());
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8')), first);
 
   const before = files(dir);

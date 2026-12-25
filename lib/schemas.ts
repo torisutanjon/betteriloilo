@@ -120,7 +120,9 @@ export const Release = z.strictObject({
         id: Id,
         title: Text,
         schemaVersion: Text,
-        snapshotIds: z.array(Id).min(1),
+        sources: z.array(Source).min(1),
+        // Rights are stated once, on the dataset.
+        snapshots: z.array(Snapshot.omit({ rights: true })).min(1),
         period: Period,
         coverage: Text,
         gaps: z.array(Text),
