@@ -74,7 +74,7 @@ Population (2024 POPCEN): Iloilo 2,082,616 (excludes City of Iloilo); City of Il
 | Transport | discovery | SafeTravelPH request-only; LTFRB blocked |
 | Elections | discovery | |
 | Utilities/connectivity | discovery | LWUA, NEA, DICT blocked |
-| Education | mirror only | bg-data #41 (DepEd 2020) |
+| Education | mirror only | bg-data #41 (DepEd 2020): hosted on Kaggle; CC BY 4.0 is the uploader's label, no DepEd grant seen, no enrolment column described |
 | Health | mirror only | bg-data #35; NHFR blocked |
 | Agriculture | discovery | BAFE, BFAR blocked |
 | Tourism/culture | discovery | NHCP blocked |
@@ -84,7 +84,7 @@ Population (2024 POPCEN): Iloilo 2,082,616 (excludes City of Iloilo); City of Il
 
 ## Blockers and fallbacks
 - DPWH challenged: bg-data #19 or BetterGov transparency JSON; or FOI/written request.
-- BLGF blocked: bg-data #9 or LGU FDP Form 3. COA: #45. DOH: #35. DepEd local: #41 or request to the SDO.
+- BLGF blocked: LGU FDP Form 3 (bg-data #9 is not a mirror: its downloads point to blgf.gov.ph, WAF 403). COA: #45. DOH: #35. DepEd local: request to the SDO (#41 is a Kaggle upload with no DepEd grant seen).
 - PSA pages challenged: OpenSTAT PXWeb API path works for population; PSGC from a secondary mirror, or request from PSA.
 - TLS failures (DILG, COMPASS, BFAR): retry from another trust store or ask the agency; keep verification on.
 - FOI, CHED, TESDA, LTFRB, MGB, NHCP, NEA, LWUA, DICT, BAFE: manual browser visit by a person, or written request.
