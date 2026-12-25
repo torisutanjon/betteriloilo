@@ -79,7 +79,7 @@ function renderStandard(region, manifest) {
   $('#legend').append(
     list,
     el('p', `2024 Census, as of ${censusDate}`),
-    el('p', 'Height: 1,000 people = 50 m on the map. Not terrain; no terrain data is shown.'),
+    el('p', `Height: 1,000 people = ${METRES_PER_PERSON * 1000} m on the map. Not terrain; no terrain data is shown.`),
     el('p', 'Grey areas are neighbouring provinces, not covered.'),
     el('p', `Iloilo Province total: ${number(manifest.totals.province)}`),
     el('p', `Iloilo City total: ${number(manifest.totals.city)}`),
@@ -201,6 +201,8 @@ function startMap(region) {
   map.on('webglcontextrestored', () => {
     $('#status').textContent = ''
     $('#map').hidden = false
+    // the restored style drops feature state, so put the selection back
+    map.once('idle', () => setState(selected, true))
   })
   const resume = () => {
     suspended = false

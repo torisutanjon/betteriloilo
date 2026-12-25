@@ -1,7 +1,7 @@
 export const CITY = '0631000000'
 export const BREAKS = [30000, 50000, 75000, 100000]
 export const COLORS = ['#d0e1f2', '#94c4df', '#4a98c9', '#1764ab', '#08306b']
-export const METRES_PER_PERSON = 0.05 // ponytail: visual scale knob, tune by eye
+export const METRES_PER_PERSON = 0.025 // ponytail: visual scale knob, tune by eye
 
 export const padCode = (n) => String(n).padStart(10, '0')
 
