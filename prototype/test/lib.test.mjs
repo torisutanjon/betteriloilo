@@ -46,6 +46,14 @@ test('populationByCode finds columns by header, skips blanks, rejects bad input'
   assert.throws(() => populationByCode([['Name']]), /header/)
 })
 
+test('populationByCode skips a "#N/A" population', () => {
+  const header = ['Name', '2024 Population', '10-digit PSGC']
+  assert.deepEqual(
+    populationByCode([header, ['x', '#N/A', '0990100000'], ['y', '7', '0603001000']]),
+    new Map([['0603001000', 7]]),
+  )
+})
+
 test('popClass breaks', () => {
   assert.deepEqual([29999, 30000, 100000].map(popClass), [0, 1, 4])
 })

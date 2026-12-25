@@ -38,7 +38,7 @@ export function populationByCode(rows) {
   const map = new Map()
   for (const row of body) {
     const value = (row[population] ?? '').trim()
-    if (!value) continue
+    if (!value || value === '#N/A') continue
     if (!/^\d+$/.test(value)) throw new Error(`non-integer population "${value}" for ${row[code]}`)
     map.set(row[code], Number(value))
   }
