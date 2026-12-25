@@ -1,16 +1,18 @@
+import { useId } from 'react';
 import type { ReactElement } from 'react';
 import { day } from '../lib/format.ts';
 import type { Places } from '../lib/places.ts';
 import { en } from '../lib/strings.ts';
 import { dataDir, readLive } from '../pipeline/store.ts';
 
-export function Provenance({ places }: { places: Places | null }): ReactElement {
+export function Provenance({ places }: { places: Pick<Places, 'dataset' | 'disclaimer'> | null }): ReactElement {
+  const heading = useId();
   const release = places && readLive(dataDir);
   if (!places || !release) return <p>{en.noRelease}</p>;
   const { sources, snapshots, period, coverage, rights, gaps } = places.dataset;
   return (
-    <section aria-labelledby="about-data">
-      <h2 id="about-data">{en.about}</h2>
+    <section aria-labelledby={heading}>
+      <h2 id={heading}>{en.about}</h2>
       <dl>
         <dt>{en.coverage}</dt>
         <dd>{coverage}</dd>

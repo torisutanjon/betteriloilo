@@ -28,6 +28,9 @@ export default function RootLayout({ children }: { children: ReactNode }): React
               <Link href="/map/">{en.nav.map}</Link>
             </li>
             <li>
+              <Link href="/budget/">{en.nav.budget}</Link>
+            </li>
+            <li>
               <Link href="/data/">{en.nav.data}</Link>
             </li>
           </ul>

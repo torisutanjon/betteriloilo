@@ -170,3 +170,28 @@ html {
 .stage canvas:focus-visible {
   outline-offset: -0.75rem;
 }
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  overflow-wrap: normal;
+}
+
+.scroll th,
+.scroll td {
+  min-width: 7rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #33475b;
+  text-align: left;
+  vertical-align: top;
+}
+
+.scroll tbody th {
+  min-width: 12rem;
+  font-weight: normal;
+}

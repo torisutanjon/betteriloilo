@@ -1,11 +1,11 @@
-import type { Area } from './schemas.ts';
+import type { Area, Stage } from './schemas.ts';
 import type { SceneId } from './story.ts';
 
 // UI strings of the place pages, kept together for translation.
 export const en = {
   skip: 'Skip to content',
   navLabel: 'Main',
-  nav: { home: 'Home', places: 'Places', map: 'Map', data: 'Data' },
+  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', data: 'Data' },
   homePlaces: 'Browse places',
   homeMap: 'See the map',
   noRelease: 'No data release is included in this build.',
@@ -41,6 +41,38 @@ export const en = {
   limitations: 'Limitations',
   licence: 'Licence',
   credit: 'Credit',
+  budget: {
+    title: 'National budget lines naming Iloilo',
+    year: (year: string): string => `National budget ${year}`,
+    yearStage: (year: string, stage: string): string => `National budget ${year}: ${stage}`,
+    proposed: 'proposed',
+    stages: {
+      gaa: 'Enacted: General Appropriations Act',
+      nep: "Proposed: President's budget (NEP)",
+      house: 'Proposed: House bill, third reading',
+      senate: 'Proposed: Senate, third reading',
+      bicam: 'Proposed: bicameral report, ratified by Congress, not shown as enacted',
+    } satisfies Record<Stage, string>,
+    stagesNote: 'The stages of one year are versions of one budget: compare them, do not add stages.',
+    limits: 'Limits of these figures',
+    limitList: [
+      'No totals are given. The lines are not a sum of what Iloilo receives.',
+      'Years are not comparable.',
+      'Only records naming "Iloilo" are included.',
+    ],
+    filters: 'Filter the lines',
+    area: 'Area',
+    allAreas: 'All areas',
+    areas: { 'iloilo-province': 'Iloilo Province', 'iloilo-city': 'City of Iloilo', none: 'Not assigned' },
+    search: 'Search item, agency or office',
+    results: (shown: number, total: number): string => `Showing ${shown} of ${total} lines`,
+    noScript: 'Filtering is off without JavaScript. Every line is in the table below.',
+    table: (year: string): string => `Budget lines, ${year}`,
+    item: 'Item',
+    agency: 'Agency and office',
+    absent: 'Not in this version',
+    covers: (lines: number): string => `covers ${lines} lines`,
+  },
   story: {
     skip: 'Skip the story: open the map',
     chapters: 'Chapters',
