@@ -1,6 +1,6 @@
 # Data pipeline
 
-Downloads a pinned source, validates it and writes a versioned release under `data/`. Nothing is published to the site yet.
+Downloads a pinned source, validates it and writes a versioned release under `data/`. `yarn build` puts the live release on the site.
 
 ## Commands
 
@@ -25,12 +25,24 @@ A dataset ends as `published`, `unchanged`, `quarantined` (the data was refused)
 
 Publish only `public/`. `data/` is not committed and has no backup.
 
+## Site export
+
+`yarn build` reads the live release from `data/`, or from the directory in `BILO_DATA_DIR`.
+
+- `/data/` lists each dataset of the release with its source, period, retrieval date, coverage, rights, known gaps and download links.
+- After `next build`, `pipeline/export.ts` checks every file in the manifest against its hash and copies the files to `out/data/public/`, and the manifest to `out/data/release.json`. A mismatch fails the build. `private/` is never read.
+- Without a release the page says so and nothing is copied.
+
+`yarn test` builds twice: first with a synthetic release into `.fixture-out/`, then normally, so `out/` holds no synthetic data.
+
 ## Datasets
 
 | dataset | rights | released files |
 |---|---|---|
-| `boundaries` | permitted | `boundaries.json` and layers `iloilo-province`, `iloilo-city`, `municipalities`, `barangays` |
+| `boundaries` | permitted | `boundaries.json`, layers `iloilo-province`, `iloilo-city`, `municipalities`, `barangays`, and `areas.csv` |
 | `population-2024` | unverified | none |
+
+`areas.csv` is derived from the areas of a permitted dataset. It carries no credit: that is on the `/data/` page and in the manifest.
 
 See [boundaries](data-sources/boundaries.md) and [population](data-sources/population.md) for credits and limits.
 

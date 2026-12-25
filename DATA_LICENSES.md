@@ -19,4 +19,6 @@ The [MIT licence](LICENSE) covers the code. It does not cover data. Each item of
 
 Each layer file carries the credit, licence, MIT notice and disclaimer. Keep them when reusing a file.
 
+The areas CSV (`areas.csv`) has no credit inside the file. Its credit and licence are on the `/data/` page and in the release manifest (`/data/release.json`); keep them with the file when reusing it.
+
 Research on other sources: [feasibility report](docs/data-sources/feasibility.md).

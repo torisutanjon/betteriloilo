@@ -26,10 +26,11 @@ Next.js collects telemetry by default. To turn it off, set `NEXT_TELEMETRY_DISAB
 | --- | --- |
 | Lint | `yarn lint` |
 | Typecheck | `yarn typecheck` |
-| Build | `yarn test` (its `pretest` runs `yarn build`) |
+| Build | `yarn test` (its `pretest` builds twice: synthetic data into `.fixture-out/`, then the normal build into `out/`) |
 | Schema validation | `test/schemas.test.ts` |
 | Data quality | `test/run.test.ts` (drift, quarantine, rights), `test/store.test.ts` (hashes, rollback); these exercise the pipeline on fixtures |
-| Accessibility smoke | `test/a11y.test.ts` (static checks on the exported homepage, not a full audit) |
+| Accessibility smoke | `test/a11y.test.ts` (static checks on the exported home and catalog pages, not a full audit) |
+| Catalog and export | `test/catalog.test.ts` (page content, hashes, unverified data stays out of the site) |
 | Workflow hardening | `test/ci.test.ts` |
 | Prototype | `yarn install --frozen-lockfile && yarn test && yarn lint` in `prototype/` |
 | Dependency review | the `dependencies` job, pull requests only, fails on high severity or above |

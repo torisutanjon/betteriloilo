@@ -6,7 +6,7 @@ This is not an official government website. It is not endorsed by BetterGov.
 
 ## Status
 
-In development. No data is published yet. The site is one placeholder page.
+In development. The site has a home page and a data catalog at `/data/`, with search and downloads for a release built into it. A build without `data/` says no release is included.
 
 ## Scope
 
@@ -26,8 +26,9 @@ Iloilo Province and the City of Iloilo, reported separately. Guimaras is not inc
 | `yarn dev` | development server |
 | `yarn lint` | lint |
 | `yarn typecheck` | type check |
-| `yarn test` | build, then run tests |
-| `yarn build` | static export to `out/` |
+| `yarn test` | build twice (synthetic data into `.fixture-out/`, then the normal `out/`), then run tests |
+| `yarn build` | static export to `out/`, then copy the release files to `out/data/` |
+| `yarn data:ingest` | build a data release under `data/` ([pipeline](docs/data-pipeline.md)) |
 | `yarn start` | serve `out/` at http://127.0.0.1:3000 (build first) |
 
 ## Layout
@@ -35,6 +36,8 @@ Iloilo Province and the City of Iloilo, reported separately. Guimaras is not inc
 | path | holds |
 |---|---|
 | `app/` | Next.js pages |
+| `lib/` | schemas and catalog search |
+| `pipeline/` | data pipeline and release export |
 | `test/` | tests |
 | `docs/` | decisions, data source research |
 | `prototype/` | 3D population prototype, with its own commands |
