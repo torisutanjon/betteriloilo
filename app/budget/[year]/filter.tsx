@@ -15,6 +15,7 @@ export type Row = {
   agency: string;
   office: string | null;
   merged: number;
+  expenseClass: string | null;
   cells: Cell[];
 };
 
@@ -69,6 +70,12 @@ export function Lines({ year, stages, rows }: { year: string; stages: string[]; 
                 <th scope="row">
                   {r.title}
                   {r.merged > 1 && <small> ({en.budget.covers(r.merged)})</small>}
+                  {r.expenseClass && (
+                    <>
+                      <br />
+                      <small>{en.budget.expenseClass(r.expenseClass)}</small>
+                    </>
+                  )}
                 </th>
                 <td>{en.budget.areas[r.area]}</td>
                 <td>{[r.agency, r.office].filter(Boolean).join(', ')}</td>

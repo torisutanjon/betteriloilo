@@ -75,6 +75,7 @@ export default async function BudgetYearPage(props: Props): Promise<ReactElement
     agency: l.agency,
     office: l.office,
     merged: l.mergedLines,
+    expenseClass: l.expenseClass,
     cells: stages.map((s) => cell(l, s)),
   }));
   return (

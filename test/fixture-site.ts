@@ -186,7 +186,7 @@ const enacted = budget('budget-gaa', [
 ]);
 
 const nextYear = budget('budget-2027-proposed', [
-  line('2027', 1, 'Synthetic proposed bridge', 'iloilo-province', proposed(null)),
+  { ...line('2027', 1, 'Synthetic proposed bridge', 'iloilo-province', proposed(null)), expenseClass: 'PS' },
   line('2027', 2, 'Synthetic proposed school', 'iloilo-city', proposed(500000)),
   line('2027', 3, 'Synthetic proposed clinic', null, proposed(500000)),
 ]);

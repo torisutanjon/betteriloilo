@@ -21,7 +21,7 @@ const row = (html: string, title: string): string => {
 const PROPOSED = [
   "Proposed: President's budget (NEP)",
   'Proposed: House bill, third reading',
-  'Proposed: Senate, third reading',
+  'Proposed: Senate version, committee report',
   'Proposed: bicameral report, ratified by Congress, not shown as enacted',
 ];
 const attribution = ['BetterGov.ph Budget API', 'CC BY 4.0'];
@@ -63,7 +63,7 @@ test('a proposed year shows every stage, never as enacted', () => {
   for (const text of [...PROPOSED, ...attribution]) assert.ok(html.includes(text), text);
   assert.equal(rows(html).length, 3);
   const province = row(html, 'Synthetic proposed bridge');
-  for (const text of ['Iloilo Province', 'Not in this version', 'href="https://example.org/nep.pdf#page=1"', '₱5,000.00'])
+  for (const text of ['Iloilo Province', 'Not in this version', 'href="https://example.org/nep.pdf#page=1"', '₱5,000.00', 'Expense class: PS'])
     assert.ok(province.includes(text), text);
   assert.ok(!province.includes('City of Iloilo'));
   assert.ok(row(html, 'Synthetic proposed school').includes('City of Iloilo'));

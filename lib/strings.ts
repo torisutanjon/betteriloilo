@@ -50,7 +50,7 @@ export const en = {
       gaa: 'Enacted: General Appropriations Act',
       nep: "Proposed: President's budget (NEP)",
       house: 'Proposed: House bill, third reading',
-      senate: 'Proposed: Senate, third reading',
+      senate: 'Proposed: Senate version, committee report',
       bicam: 'Proposed: bicameral report, ratified by Congress, not shown as enacted',
     } satisfies Record<Stage, string>,
     stagesNote: 'The stages of one year are versions of one budget: compare them, do not add stages.',
@@ -72,6 +72,7 @@ export const en = {
     agency: 'Agency and office',
     absent: 'Not in this version',
     covers: (lines: number): string => `covers ${lines} lines`,
+    expenseClass: (code: string): string => `Expense class: ${code}`,
   },
   story: {
     skip: 'Skip the story: open the map',
