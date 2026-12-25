@@ -1,0 +1,50 @@
+# Data pipeline
+
+Downloads a pinned source, validates it and writes a versioned release under `data/`. Nothing is published to the site yet.
+
+## Commands
+
+| command | does |
+|---|---|
+| `yarn data:ingest` | run every adapter and print the report. Exits 1 if any dataset is `failed` or `quarantined` |
+| `yarn data:ingest --accept <sha256>` | publish the quarantined bundle with that fingerprint |
+| `yarn data:rollback` | point `current` back at the previous release and print its version |
+
+A dataset ends as `published`, `unchanged`, `quarantined` (the data was refused) or `failed` (it could not be fetched, or the run broke). A dataset that is refused or fails keeps its previous release.
+
+## Layout
+
+| path under `data/` | holds |
+|---|---|
+| `raw/<source>/<sha256>/` | downloaded bytes and how they were retrieved |
+| `releases/<version>/public/` | `release.json`, plus data files for datasets whose rights are `permitted` |
+| `releases/<version>/private/` | every bundle, whatever its rights |
+| `current` | the live version |
+| `quarantine/<dataset>/<fingerprint>.json` | refused bundles and the reasons |
+| `report.json` | the last run |
+
+Publish only `public/`. `data/` is not committed and has no backup.
+
+## Adding a source
+
+1. Read the host's `robots.txt` and terms. Record what you found and the date.
+2. Check the rights. Leave `rights.status` as `unverified` unless reuse is clearly allowed; then no data file is released.
+3. Write an adapter in `pipeline/adapters/`, with a test that uses a small fixture. List the fixture in [DATA_LICENSES.md](../DATA_LICENSES.md).
+4. Add the adapter and its URL prefix to `pipeline/sources.ts`. Only listed `https` prefixes are requested.
+
+## Reviewing quarantine
+
+1. Read the reasons in the report, then the file under `quarantine/`. Compare it with the current bundle in `releases/<version>/private/`.
+2. If the change is correct, run `yarn data:ingest --accept <fingerprint>`.
+
+`--accept` overrides drift, a missing area, an unreadable previous bundle and a rolled-back bundle. It never overrides a pinned-hash mismatch, a schema error or an empty result. A new upstream file needs its pin updated in the adapter first.
+
+## Rollback
+
+`yarn data:rollback` returns to the previous release. The bundle you left is quarantined if a later run produces it again.
+
+## Known limits
+
+- If a dataset's rights are downgraded while its fetch fails, the previous files are carried forward. Roll back or delete them by hand.
+- `data/` has no backup.
+- One run at a time: there is no lock.
