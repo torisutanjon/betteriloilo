@@ -1,0 +1,17 @@
+{
+  "name": "betteriloilo-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/prep-data.mjs",
+    "start": "python3 -m http.server 5173 --bind 127.0.0.1",
+    "test": "node --test",
+    "lint": "oxlint --deny-warnings src scripts test"
+  },
+  "dependencies": {
+    "maplibre-gl": "6.23.1"
+  },
+  "devDependencies": {
+    "oxlint": "1.99.0"
+  }
+}
