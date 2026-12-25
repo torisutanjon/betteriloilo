@@ -102,3 +102,9 @@ test('search needs every word, ignores case and filters by download', () => {
   assert.equal(matches({ ...item, downloadable: false }, '', 'yes'), false);
   assert.equal(matches({ ...item, downloadable: false }, '', 'no'), true);
 });
+
+test('search ignores accents in both the text and the query', () => {
+  const item = { id: 'a', text: 'Dueñas', downloadable: false };
+  assert.equal(matches(item, 'duenas', 'all'), true);
+  assert.equal(matches(item, 'Dueñas', 'all'), true);
+});
