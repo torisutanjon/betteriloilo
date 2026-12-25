@@ -9,4 +9,5 @@ export const allow: Allowed[] = [
   { prefix: 'https://raw.githubusercontent.com/faeldon/philippines-json-maps/', intervalMs: 1000 },
 ];
 
-export const adapters: Adapter[] = [psgcMirror, boundaries];
+// Registry first: an adapter with areasFrom needs that dataset.
+export const adapters: Adapter[] = [boundaries, psgcMirror];

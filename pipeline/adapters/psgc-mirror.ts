@@ -1,15 +1,10 @@
-import type { Area, Bundle } from '../../lib/schemas.ts';
+import type { Bundle } from '../../lib/schemas.ts';
 import type { Adapter } from '../types.ts';
 
 export type Row = { code: string; name: string; population: string };
 
 const REVISION = '958e44cf67532cc687adaab37c71a1f7d27ae153';
 const URL = `https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/${REVISION}/data/psgc/2026-3q/psgc.csv`;
-
-const AREAS: { code: string; id: string; name: string; type: Area['type'] }[] = [
-  { code: '0603000000', id: 'iloilo-province', name: 'Iloilo Province', type: 'province' },
-  { code: '0631000000', id: 'iloilo-city', name: 'City of Iloilo', type: 'highly_urbanized_city' },
-];
 
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -57,8 +52,15 @@ export const psgcMirror: Adapter<Row> = {
     note: 'PSA population terms not verified',
   },
   period: '2024-07-01',
-  coverage: 'Iloilo Province and the City of Iloilo, reported separately',
-  gaps: ['No municipality or barangay figures', 'Guimaras is not included'],
+  areasFrom: 'boundaries',
+  coverage:
+    'Iloilo Province, its municipalities, component city and barangays; the City of Iloilo and its barangays, reported separately',
+  gaps: [
+    'PSA terms not verified',
+    'Values not yet checked against the PSA publication',
+    'Fuentes (Banate) is listed as "Fuentes*" with 0; the mark is not explained',
+    'Guimaras is not included',
+  ],
   maxDrift: 0,
 
   discover: () => [
@@ -86,52 +88,66 @@ export const psgcMirror: Adapter<Row> = {
     return body.map((r) => ({ code: r[code] ?? '', name: r[name] ?? '', population: r[population] ?? '' }));
   },
 
-  normalize(rows, [snapshot]) {
-    const found = AREAS.map((area) => {
-      const matches = rows.filter((r) => r.code === area.code);
-      if (matches.length !== 1) throw new Error(`expected exactly one row for ${area.code}, got ${matches.length}`);
-      return { area, raw: matches[0].population };
+  normalize(rows, [snapshot], registry = []) {
+    const byCode = new Map<string, Row[]>();
+    for (const row of rows) {
+      const same = byCode.get(row.code);
+      if (same) same.push(row);
+      else byCode.set(row.code, [row]);
+    }
+    const found = registry.map((area) => {
+      const { code } = area.psgc;
+      const matches = byCode.get(code) ?? [];
+      if (matches.length !== 1) throw new Error(`expected exactly one row for ${code}, got ${matches.length}`);
+      const raw = matches[0].population;
+      const text = raw.trim();
+      const missing = text === '' || text === '#N/A';
+      if (!missing && !/^\d+$/.test(text)) throw new Error(`population for ${code} is not a whole number`);
+      return { area, raw, value: missing ? null : Number(text) };
     });
-    const evidence = (recordId: string, field: string, code: string, value: string): Bundle['evidence'][number] => ({
-      recordId,
-      field,
-      snapshotId: snapshot.id,
-      url: snapshot.url,
-      locator: `row ${code}`,
-      originalId: null,
-      originalValue: value.trim() ? value : null,
-      verification: 'unverified',
-    });
+
+    const children = new Map<string, (number | null)[]>();
+    for (const { area, value } of found) {
+      if (area.parentId === null) continue;
+      const siblings = children.get(area.parentId);
+      if (siblings) siblings.push(value);
+      else children.set(area.parentId, [value]);
+    }
+    const unreconciled = new Set<string>();
+    for (const { area, value } of found) {
+      const parts = children.get(area.id);
+      if (!parts) continue;
+      if (parts.includes(null)) unreconciled.add(area.id);
+      else if (parts.reduce<number>((sum, part) => sum + (part ?? 0), 0) !== value)
+        throw new Error(`total of ${area.id} differs from the sum of its ${parts.length} areas`);
+    }
+
     const observationId = (id: string): string => `${id}-population-2024`;
     return {
-      areas: found.map(({ area: { code, id, name, type } }) => ({
-        id,
-        name,
-        type,
-        parentId: null,
-        psgc: { code, version: '2026-Q3', validFrom: null, validTo: null },
+      areas: [],
+      observations: found.map(({ area, value }) => ({
+        id: observationId(area.id),
+        areaId: area.id,
+        metric: 'population',
+        period: '2024-07-01',
+        measure:
+          value === null ? { state: 'unavailable', unit: 'persons' } : { state: 'reported', unit: 'persons', value },
+        snapshotId: snapshot.id,
+        method: 'census',
+        flags: unreconciled.has(area.id) ? ['total-not-reconciled'] : [],
       })),
-      observations: found.map(({ area, raw }) => {
-        const value = raw.trim();
-        const missing = value === '' || value === '#N/A';
-        if (!missing && !/^\d+$/.test(value)) throw new Error(`population for ${area.code} is not a whole number`);
-        return {
-          id: observationId(area.id),
-          areaId: area.id,
-          metric: 'population',
-          period: '2024-07-01',
-          measure: missing
-            ? { state: 'unavailable', unit: 'persons' }
-            : { state: 'reported', unit: 'persons', value: Number(value) },
+      evidence: found.map(
+        ({ area, raw }): Bundle['evidence'][number] => ({
+          recordId: observationId(area.id),
+          field: '2024 Population',
           snapshotId: snapshot.id,
-          method: 'census',
-          flags: [],
-        };
-      }),
-      evidence: [
-        ...found.map(({ area }) => evidence(area.id, '10-digit PSGC', area.code, area.code)),
-        ...found.map(({ area, raw }) => evidence(observationId(area.id), '2024 Population', area.code, raw)),
-      ],
+          url: snapshot.url,
+          locator: `row ${area.psgc.code}`,
+          originalId: null,
+          originalValue: raw.trim() ? raw : null,
+          verification: 'unverified',
+        }),
+      ),
     };
   },
 };

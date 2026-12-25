@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
+import { Bundle } from '../lib/schemas.ts';
 import { psgcMirror } from '../pipeline/adapters/psgc-mirror.ts';
 import type { Net } from '../pipeline/fetch.ts';
 import { drift, ingest } from '../pipeline/run.ts';
@@ -20,8 +21,28 @@ const sha = (text: string): string => createHash('sha256').update(text).digest('
 
 const [target] = psgcMirror.discover();
 // The fixture is two rows of the pinned file, so the pin is overridden.
+// The registry is another dataset, so here the adapter is given the fixture's areas and emits them itself.
+const { areas } = Bundle.parse(
+  JSON.parse(readFileSync(new URL('fixtures/population-2024.json', import.meta.url), 'utf8')),
+);
+const normalize: Adapter['normalize'] = (rows, snapshots) => {
+  const got = (psgcMirror as Adapter).normalize(rows, snapshots, areas);
+  const named = areas.map((a) => ({
+    recordId: a.id,
+    field: '10-digit PSGC',
+    snapshotId: snapshots[0].id,
+    url: snapshots[0].url,
+    locator: `row ${a.psgc.code}`,
+    originalId: null,
+    originalValue: a.psgc.code,
+    verification: 'unverified' as const,
+  }));
+  return { ...got, areas, evidence: [...named, ...got.evidence] };
+};
 const pinned = (body: string, over: Partial<Adapter> = {}): Adapter => ({
   ...psgcMirror,
+  areasFrom: undefined,
+  normalize,
   discover: () => [{ ...target, sha256: sha(body) }],
   ...over,
 });
