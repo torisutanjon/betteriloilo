@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-25T09:28:36.736Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1426,
+    "height": 806
+  },
+  "devicePixelRatio": 1.5,
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "hardwareConcurrency": 24,
+  "deviceMemory": 32,
+  "effectiveType": "4g",
+  "reducedMotion": false,
+  "warnings": [],
+  "usedJSHeapSize": 22928711,
+  "phases": [
+    {
+      "name": "flight-0",
+      "pop": false,
+      "frames": 407,
+      "medianMs": 5.600000000000364,
+      "p95Ms": 10,
+      "fps": 162.6,
+      "longFrames": 0
+    },
+    {
+      "name": "flight-1",
+      "pop": false,
+      "frames": 349,
+      "medianMs": 5.700000000000728,
+      "p95Ms": 12.100000000000364,
+      "fps": 139.6,
+      "longFrames": 0
+    },
+    {
+      "name": "flight-2",
+      "pop": true,
+      "frames": 290,
+      "medianMs": 8.449999999999818,
+      "p95Ms": 12.300000000001091,
+      "fps": 115.6,
+      "longFrames": 0
+    },
+    {
+      "name": "sustained-rotation",
+      "pop": true,
+      "frames": 504,
+      "medianMs": 9.800000000000182,
+      "p95Ms": 16.299999999999272,
+      "fps": 100.6,
+      "longFrames": 0
+    }
+  ],
+  "network": {
+    "resources": 10,
+    "transferSize": 1961518,
+    "decodedBodySize": 1958518,
+    "areasDecodedBytes": 149508
+  }
+}

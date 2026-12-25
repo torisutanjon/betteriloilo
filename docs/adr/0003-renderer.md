@@ -36,9 +36,11 @@ Targets from the spec (provisional): 60 FPS on desktop, 30 FPS on a lower-tier d
 
 | device | hardware / renderer | browser | viewport @ DPR | flight p95 ms (0, 1, 2) | sustained FPS | sustained p95 ms | long frames | JS heap | network |
 |---|---|---|---|---|---|---|---|---|---|
-| desktop | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured |
+| desktop | Intel Core i7-13700HX, 31.7 GB RAM, 165 Hz display; ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11) | Chrome 159.0.8154.113, Windows, headed | 1426x806 @ 1.5 | 10.0, 12.1, 12.3 | 100.6 | 16.3 | 0 | 22,928,711 bytes | 1,961,518 bytes transferred, 10 resources (local server, no compression) |
 | lower-tier device | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured | not yet measured |
+
+Desktop: 2026-12-25, median of 3 runs by sustained FPS (100.6, 99.3, 110.6), cache disabled, no warnings; JSON in `../benchmarks/desktop.json`. The display's refresh rate (165 Hz) caps FPS.
 
 Dataset: `areas.geojson`, 149,508 bytes, 44 areas, plus 4 region features.
 
-Confidence: 75% until the table is filled.
+Confidence: 75% until the lower-tier row is filled.
