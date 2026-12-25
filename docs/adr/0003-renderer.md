@@ -27,7 +27,9 @@ Boundaries need attribution: NAMRIA and PSA via OCHA COD-AB (CC BY 3.0 IGO), PSG
 
 ## Known limitations
 - No terrain.
-- No map labels.
+- The benchmark does not cover the globe projection.
+- Map labels use the visitor's local fonts.
+- Labels can repeat on units with several parts.
 - Needs WebGL2; without it only the flat map and table are shown.
 - PSGC codes are provisional and PSA population terms are not verified.
 

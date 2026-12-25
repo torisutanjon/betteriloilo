@@ -6,7 +6,7 @@ This is not an official government website. It is not endorsed by BetterGov.
 
 ## Status
 
-In development. The site has a home page, place pages at `/places/` (with search over every area), a map of municipalities and cities at `/map/`, and a data catalog at `/data/` with search and downloads for a release built into it. Population figures are not published. A build without `data/` says no release is included.
+In development. The site has a home page that tells the story of Iloilo on a 3D map ([screenshots](docs/story/)), place pages at `/places/` (with search over every area), a map of municipalities and cities at `/map/`, and a data catalog at `/data/` with search and downloads for a release built into it. Population figures are not published. A build without `data/` says no release is included.
 
 ## Scope
 
@@ -23,7 +23,7 @@ Iloilo Province and the City of Iloilo, reported separately. Guimaras is not inc
 | command | does |
 |---|---|
 | `yarn install` | install dependencies |
-| `yarn dev` | development server |
+| `yarn dev` | development server; the story and map stay flat, because only `yarn build` copies the release files |
 | `yarn lint` | lint |
 | `yarn typecheck` | type check |
 | `yarn test` | build twice (synthetic data into `.fixture-out/`, then the normal `out/`), then run tests |
@@ -39,7 +39,7 @@ Iloilo Province and the City of Iloilo, reported separately. Guimaras is not inc
 | `lib/` | schemas, search, place data and UI strings |
 | `pipeline/` | data pipeline and release export |
 | `test/` | tests |
-| `docs/` | decisions, data source research |
+| `docs/` | decisions, data source research, screenshots |
 | `prototype/` | 3D population prototype, with its own commands |
 
 ## Links
