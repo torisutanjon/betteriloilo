@@ -9,6 +9,8 @@ import type { Raw, Retrieval, Target } from './types.ts';
 export type Dataset = { entry: Release['datasets'][number]; bundle: string; layers?: Record<string, string> };
 export type Current = { release: Release; datasets: Map<string, Dataset> };
 
+export const dataDir = process.env.BILO_DATA_DIR ?? 'data';
+
 const VERSION = /^\d{4}-\d{2}-\d{2}\.\d+$/;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SHA256 = /^[a-f0-9]{64}$/;
@@ -129,6 +131,12 @@ function readVersion(dir: string, version: string): Current {
     datasets.set(entry.id, { entry, bundle, ...(Object.keys(layers).length > 0 && { layers }) });
   }
   return { release, datasets };
+}
+
+// The live release from its public manifest only; never reads private/.
+export function readLive(dir: string): Release | null {
+  const version = readPointer(dir);
+  return version === null ? null : readRelease(dir, version);
 }
 
 export function readCurrent(dir: string): Current | null {
