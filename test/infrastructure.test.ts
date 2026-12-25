@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { agencyOf, placesIn, readInfrastructure, toProjects } from '../lib/infrastructure.ts';
+import { agencyOf, enactedCounts, lineCounts, placesIn, readInfrastructure, toProjects } from '../lib/infrastructure.ts';
 import type { Area, BudgetLine } from '../lib/schemas.ts';
 
 const DPWH = 'Department of Public Works and Highways (DPWH)';
@@ -114,4 +114,29 @@ test('nothing is read without a release', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'bilo-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   assert.equal(readInfrastructure(dir), null);
+});
+
+test('enacted records are counted once for each place they name', () => {
+  const code = (a: Area, psgc: string): Area => ({ ...a, psgc: { ...a.psgc, code: psgc } });
+  const given = [code(areas[0], '1'), code(areas[1], '2'), code(areas[2], '3')];
+  const projects = toProjects(
+    [line({ title: DIVERSION }), line(), line({ title: DIVERSION, year: '2027', stage: 'nep' }), line({ stage: 'nep' })],
+    given,
+  );
+  assert.deepEqual(enactedCounts(projects, given), { byPlace: { '1': 1, '2': 1, '3': 0 }, notPlaced: 1 });
+});
+
+test('lines are counted by year and stage, newest first, never merged', () => {
+  const lines = [
+    line({ areaId: 'iloilo-province' }),
+    line({ areaId: 'iloilo-city' }),
+    line(),
+    line({ stage: 'nep', areaId: 'iloilo-city' }),
+    line({ year: '2027', stage: 'nep', areaId: 'iloilo-province' }),
+  ];
+  assert.deepEqual(lineCounts(lines), [
+    { year: '2027', enacted: false, province: 1, city: 0, none: 0 },
+    { year: '2026', enacted: true, province: 1, city: 1, none: 1 },
+    { year: '2026', enacted: false, province: 0, city: 1, none: 0 },
+  ]);
 });

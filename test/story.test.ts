@@ -44,11 +44,11 @@ test('scenes say what can be shown and where it comes from', async () => {
   const missing = resolveScenes(places(null));
   assert.deepEqual(
     missing.map((s) => s.id),
-    ['where', 'discover', 'people'],
+    ['where', 'discover', 'people', 'money', 'building', 'contracts'],
   );
   assert.deepEqual(
     missing.map((s) => s.status),
-    ['available', 'available', 'missing'],
+    ['available', 'available', 'missing', 'missing', 'missing', 'missing'],
   );
 
   const closed = resolveScenes(places(dataset('population-2024', 'unverified', 'Synthetic restriction')));
@@ -68,6 +68,32 @@ test('scenes say what can be shown and where it comes from', async () => {
   assert.deepEqual(open[0].sources, [source('boundaries')]);
   assert.deepEqual(open[1].sources, [source('boundaries')]);
   assert.deepEqual(open[2].sources, [source('boundaries'), source('population-2024')]);
+
+  const gaa = dataset('budget-gaa', 'permitted', null);
+  const proposed = dataset('budget-2027-proposed', 'permitted', null);
+  const full = resolveScenes(places(null), [gaa, proposed]);
+  assert.deepEqual(
+    full.slice(3).map((s) => s.status),
+    ['available', 'available', 'missing'],
+  );
+  assert.deepEqual(full[3].sources, [source('boundaries'), source('budget-gaa'), source('budget-2027-proposed')]);
+  assert.deepEqual(full[4].sources, [source('boundaries'), source('budget-gaa')]);
+  assert.deepEqual(full[5].sources, []);
+  assert.ok(full[4].layers.includes('records'));
+  assert.deepEqual(
+    resolveScenes(places(null), [gaa]).slice(3, 5).map((s) => s.status),
+    ['missing', 'available'],
+  );
+});
+
+test('record counts fall into five classes', async () => {
+  const { CLASSES, colorOf } = await import('../lib/story.ts');
+  assert.equal(CLASSES.length, 5);
+  const [none, low, mid, high, most] = CLASSES.map((c) => c.color);
+  assert.deepEqual(
+    [0, 1, 49, 50, 99, 100, 199, 200].map(colorOf),
+    [none, low, low, mid, mid, high, high, most],
+  );
 });
 
 // .fixture-out/ is built from synthetic data by test/fixture-site.ts.
@@ -77,9 +103,9 @@ test('the homepage tells the story without JavaScript or WebGL', () => {
   const html = readFileSync(new URL('index.html', site), 'utf8')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
     .replaceAll('<!-- -->', '');
-  const section = (id: string): string => new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`).exec(html)?.[0] ?? '';
+  const section = (id: string): string => new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</div></section>`).exec(html)?.[0] ?? '';
   const nav = /<nav\b[^>]*aria-label="Chapters"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
-  for (const id of ['where', 'discover', 'people']) {
+  for (const id of ['where', 'discover', 'people', 'money', 'building', 'contracts']) {
     assert.ok(section(id), `section ${id}`);
     assert.ok(nav.includes(`href="#${id}"`), `nav ${id}`);
   }
@@ -88,6 +114,24 @@ test('the homepage tells the story without JavaScript or WebGL', () => {
   assert.doesNotMatch(html, /<canvas\b/);
   assert.ok(section('people').includes('Not published: PSA population terms not verified'));
   assert.ok(section('where').includes('Synthetic credit for boundaries'));
+
+  for (const id of ['money', 'building', 'contracts']) assert.doesNotMatch(section(id), /₱/);
+  assert.ok(section('money').includes('number of records, not pesos'));
+  assert.ok(section('money').includes('2027 lines are proposed, not enacted'));
+  assert.match(section('money'), /<caption>/);
+  assert.match(section('money'), /<th scope="col"/);
+  for (const year of ['2027', '2026', '2025']) assert.ok(section('money').includes(`href="/budget/${year}/"`), year);
+  const building = section('building');
+  assert.ok(building.includes('placed on the whole municipality or city, not at its site'));
+  for (const [href, label] of [
+    ['0990100000', 'Synthetic Municipality'],
+    ['0991000000', 'Synthetic City'],
+    ['not-placed', en.infrastructure.notPlaced],
+  ])
+    assert.match(building, new RegExp(`<a[^>]*href="/infrastructure/${href}/"[^>]*>${label}</a>: 1 record<`));
+  assert.ok(section('contracts').includes(en.story.status.missing));
+  assert.ok(section('contracts').includes('No procurement source with clear reuse rights is in this release.'));
+  assert.doesNotMatch(section('contracts'), new RegExp(`<h3>${en.source}</h3>`));
 });
 
 test('the map worker ships unchanged with the site', () => {
