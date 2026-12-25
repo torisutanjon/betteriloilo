@@ -5,8 +5,8 @@ const REGION = [[121.28, 10.38], [123.38, 12.21]]
 const ILOILO = [[122.01, 10.46], [123.38, 11.64]]
 const CHAPTERS = [
   { id: 'region', bounds: REGION, pitch: 0, bearing: 0, pop: false },
-  { id: 'iloilo', bounds: ILOILO, pitch: 30, bearing: 0, pop: false },
-  { id: 'people', bounds: ILOILO, pitch: 55, bearing: -20, pop: true },
+  { id: 'iloilo', bounds: ILOILO, pitch: 30, bearing: 0, pop: false, zoomBy: -0.3 },
+  { id: 'people', bounds: ILOILO, pitch: 55, bearing: -20, pop: true, zoomBy: -0.3 },
 ]
 const SELECTED = '#e6550d'
 const GREY = '#c9c9c9'
@@ -122,7 +122,7 @@ function setPop(on) {
 }
 
 function goTo(i) {
-  const { bounds, pitch, bearing, pop } = CHAPTERS[i]
+  const { bounds, pitch, bearing, pop, zoomBy = 0 } = CHAPTERS[i]
   // keep the area clear of the panel: bottom sheet on narrow screens, right column otherwise
   const panel = $('.panel')
   const narrow = window.innerWidth < 700
@@ -132,7 +132,9 @@ function goTo(i) {
     bottom: narrow ? panel.offsetHeight + 20 : 20,
     right: narrow ? 20 : panel.offsetWidth + 20,
   }
-  map.fitBounds(bounds, { pitch, bearing, padding, duration: 2500 })
+  // cameraForBounds ignores pitch (near side magnifies), so pitched chapters zoom out by zoomBy
+  const camera = map.cameraForBounds(bounds, { bearing, padding })
+  map.flyTo({ ...camera, zoom: camera.zoom + zoomBy, pitch, duration: 2500 })
   if (!userPop) setPop(pop)
 }
 
@@ -200,9 +202,22 @@ function startMap(region) {
     $('#status').textContent = ''
     $('#map').hidden = false
   })
-  $('#resume').addEventListener('click', () => {
+  const resume = () => {
     suspended = false
     $('#resume').hidden = true
+    goTo(current)
+  }
+  $('#resume').addEventListener('click', resume)
+  document.querySelectorAll('.panel nav a').forEach((link, i) => {
+    link.addEventListener('click', () => {
+      if (!ready) return
+      current = i
+      resume()
+    })
+  })
+  window.addEventListener('resize', () => {
+    if (!ready || suspended) return
+    map.resize()
     goTo(current)
   })
 
