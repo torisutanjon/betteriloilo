@@ -20,6 +20,28 @@ Next.js collects telemetry by default. To turn it off, set `NEXT_TELEMETRY_DISAB
 3. Branch `BILO-###-slug`. Commit `type: BILO-### - description`.
 4. Open a pull request that links the issue. CI must pass.
 
+## CI gates
+
+| Gate | Covered by |
+| --- | --- |
+| Lint | `yarn lint` |
+| Typecheck | `yarn typecheck` |
+| Build | `yarn test` (its `pretest` runs `yarn build`) |
+| Schema validation | `test/schemas.test.ts` |
+| Data quality | `test/run.test.ts` (drift, quarantine, rights), `test/store.test.ts` (hashes, rollback); these exercise the pipeline on fixtures |
+| Accessibility smoke | `test/a11y.test.ts` (static checks on the exported homepage, not a full audit) |
+| Workflow hardening | `test/ci.test.ts` |
+| Prototype | `yarn install --frozen-lockfile && yarn test && yarn lint` in `prototype/` |
+| Dependency review | the `dependencies` job, pull requests only, fails on high severity or above |
+
+### Branch protection for `main` (maintainer)
+
+- Require a pull request before merging, with 1 approval.
+- Require the status checks `verify` and `dependencies`.
+- Do not allow force pushes.
+
+GitHub does not let authors approve their own pull requests, so a solo maintainer cannot meet the approval rule alone. Add a second reviewer, or set required approvals to 0 until there is one.
+
 ## Hive (optional)
 
 The maintainers track tickets with [Hive](https://github.com/torisutanjon/hive) 1.2.0. The shared context repository is private; a maintainer grants access.
