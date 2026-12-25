@@ -1,4 +1,5 @@
-// Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts and test/places.test.ts.
+// Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts, test/places.test.ts
+// and test/budget-page.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, renameSync, rmSync } from 'node:fs';
@@ -137,6 +138,59 @@ const population = dataset(
   'PSA population terms not verified',
 );
 
+// Synthetic budget lines: amounts in centavos, example.org links.
+const line = (
+  year: string,
+  n: number,
+  title: string,
+  areaId: string | null,
+  amounts: [string, number | null][],
+  mergedLines = 1,
+): object => ({
+  id: `line-${year}-${n}`,
+  year,
+  title,
+  agency: 'Synthetic Department',
+  program: null,
+  office: 'Synthetic District Office',
+  expenseClass: null,
+  areaId,
+  mergedLines,
+  snapshotId: 'snap',
+  url: 'https://example.org/api/gaa?q=Iloilo&limit=500',
+  originalId: `original-${year}-${n}`,
+  amounts: amounts.map(([stage, value]) => ({
+    stage,
+    measure: value === null ? { state: 'not_applicable', unit: 'centavos' } : { state: 'reported', unit: 'centavos', value },
+    url: stage === 'gaa' || value === null ? null : `https://example.org/${stage}.pdf#page=1`,
+  })),
+});
+
+const budget = (id: string, budgetLines: object[]): Dataset => {
+  const made = dataset(id, 'permitted', { areas: [], observations: [], budgetLines, areasFrom: 'boundaries' });
+  made.entry.rights = { status: 'permitted', licence: 'CC BY 4.0', attribution: 'BetterGov.ph Budget API', note: null };
+  return made;
+};
+
+const proposed = (senate: number | null): [string, number | null][] => [
+  ['nep', 500000],
+  ['house', 500000],
+  ['senate', senate],
+  ['bicam', 500000],
+];
+
+const enacted = budget('budget-gaa', [
+  line('2026', 1, 'Synthetic enacted road', 'iloilo-province', [['gaa', 100000]], 2),
+  line('2026', 2, 'Synthetic enacted hall', 'iloilo-city', [['gaa', 200000]]),
+  line('2026', 3, 'Synthetic enacted program', null, [['gaa', 300000]]),
+]);
+
+const nextYear = budget('budget-2027-proposed', [
+  line('2027', 1, 'Synthetic proposed bridge', 'iloilo-province', proposed(null)),
+  line('2027', 2, 'Synthetic proposed school', 'iloilo-city', proposed(500000)),
+  line('2027', 3, 'Synthetic proposed clinic', null, proposed(500000)),
+]);
+
 const dir = mkdtempSync(join(tmpdir(), 'bilo-site-'));
 try {
   publish(
@@ -146,6 +200,8 @@ try {
       dataset('closed', 'unverified', { observations: [{ value: 918273645546 }] }),
       { ...places, layers },
       population,
+      enacted,
+      nextYear,
     ],
     new Date('2026-01-05T00:00:00Z'),
   );

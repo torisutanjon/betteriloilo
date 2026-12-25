@@ -7,6 +7,7 @@ const pages = [
   'out/data/index.html',
   'out/places/index.html',
   'out/map/index.html',
+  'out/budget/index.html',
   '.fixture-out/index.html',
   '.fixture-out/data/index.html',
   '.fixture-out/places/index.html',
@@ -15,6 +16,9 @@ const pages = [
   '.fixture-out/places/0990100001/index.html',
   '.fixture-out/places/0991000000/index.html',
   '.fixture-out/map/index.html',
+  '.fixture-out/budget/index.html',
+  '.fixture-out/budget/2026/index.html',
+  '.fixture-out/budget/2027/index.html',
 ];
 
 // ponytail: static regex smoke test of the exported pages; use a DOM-based checker when pages multiply.
