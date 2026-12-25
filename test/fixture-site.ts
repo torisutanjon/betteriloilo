@@ -1,5 +1,6 @@
 // Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts, test/places.test.ts
-// and test/budget-page.test.ts.
+// test/budget-page.test.ts
+// and test/infrastructure-page.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, renameSync, rmSync } from 'node:fs';
@@ -179,10 +180,19 @@ const proposed = (senate: number | null): [string, number | null][] => [
   ['bicam', 500000],
 ];
 
+// DPWH lines for the infrastructure pages: one in a municipality, one in the City, one unplaced.
+const project = (n: number, title: string, areaId: string, mergedLines = 1): object => ({
+  ...line('2025', n, title, areaId, [['gaa', 400000]], mergedLines),
+  url: `https://example.org/gaa/departments/18/programs?n=${n}`,
+});
+
 const enacted = budget('budget-gaa', [
   line('2026', 1, 'Synthetic enacted road', 'iloilo-province', [['gaa', 100000]], 2),
   line('2026', 2, 'Synthetic enacted hall', 'iloilo-city', [['gaa', 200000]]),
   line('2026', 3, 'Synthetic enacted program', null, [['gaa', 300000]]),
+  project(1, 'Synthetic road, Synthetic Municipality, Iloilo', 'iloilo-province', 2),
+  project(2, 'Synthetic city drainage', 'iloilo-city'),
+  project(3, 'Synthetic unnamed bridge', 'iloilo-province'),
 ]);
 
 const nextYear = budget('budget-2027-proposed', [
