@@ -135,6 +135,10 @@ html {
   border: 1px solid #33475b;
   background: #fff;
   pointer-events: auto;
+  /* A card fits the viewport below the sticky controls. */
+  box-sizing: border-box;
+  max-height: calc(100svh - 7rem);
+  overflow-y: auto;
 }
 
 @media (max-width: 699px) {
@@ -158,6 +162,8 @@ html {
   .chapter {
     align-items: center;
     padding-top: 1rem;
+    /* The controls are one line here, so a tall card needs less room above it. */
+    scroll-margin-top: 2.5rem;
   }
 
   .stage > svg {
@@ -194,4 +200,35 @@ html {
 .scroll tbody th {
   min-width: 12rem;
   font-weight: normal;
+}
+
+/* Long tables and lists scroll inside their card, so a card fits the viewport. */
+.card .scroll {
+  max-height: 30svh;
+  overflow: auto;
+}
+
+.card .scroll th,
+.card .scroll td,
+.card .scroll tbody th {
+  min-width: 0;
+  padding-inline: 0.2rem;
+}
+
+.card .scroll table {
+  font-size: 0.8125rem;
+}
+
+.classes {
+  padding: 0;
+  list-style: none;
+}
+
+.classes span {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.5rem;
+  border: 1px solid #33475b;
+  vertical-align: middle;
 }

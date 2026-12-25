@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+import type { ExpressionSpecification, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { DURATION } from '../lib/story.ts';
+import { colorOf, DURATION } from '../lib/story.ts';
 import type { LayerId, Scene } from '../lib/story.ts';
 import { en } from '../lib/strings.ts';
 
@@ -15,12 +15,26 @@ const STYLE_LAYERS: Record<LayerId, string[]> = {
   grid: ['grid'],
   units: ['units'],
   city: ['city'],
+  records: ['records', 'records-city'],
   'unit-lines': ['unit-lines'],
   'city-line': ['city-line'],
   labels: ['labels', 'city-labels'],
 };
 
-function style(): MapOptions['style'] {
+type Counts = Record<string, number> | null;
+
+// Fill layers for record counts; none without counts.
+function recordLayers(counts: Counts): Extract<MapOptions['style'], object>['layers'] {
+  const pairs = Object.entries(counts ?? {}).flatMap(([psgc, n]) => [psgc, colorOf(n)]);
+  if (pairs.length === 0) return [];
+  const color = ['match', ['get', 'psgc'], ...pairs, colorOf(0)] as unknown as ExpressionSpecification;
+  return [
+    { id: 'records', type: 'fill', source: 'units', paint: { 'fill-color': color } },
+    { id: 'records-city', type: 'fill', source: 'city', paint: { 'fill-color': color } },
+  ];
+}
+
+function style(counts: Counts): MapOptions['style'] {
   const steps = (from: number, to: number): number[] =>
     Array.from({ length: (to - from) / 15 + 1 }, (_, i) => from + i * 15);
   const lines = [
@@ -45,6 +59,7 @@ function style(): MapOptions['style'] {
       { id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': '#8aa0b8', 'line-width': 0.5 } },
       { id: 'units', type: 'fill', source: 'units', paint: { 'fill-color': '#f4efe4' } },
       { id: 'city', type: 'fill', source: 'city', paint: { 'fill-color': '#ffd9a8' } },
+      ...recordLayers(counts),
       { id: 'unit-lines', type: 'line', source: 'units', paint: { 'line-color': '#33475b', 'line-width': 1 } },
       {
         id: 'city-line',
@@ -61,7 +76,7 @@ function style(): MapOptions['style'] {
 function show(map: MapLibreMap, view: View, animate: boolean): void {
   for (const [layer, ids] of Object.entries(STYLE_LAYERS)) {
     const visibility = view.layers.includes(layer as LayerId) ? 'visible' : 'none';
-    for (const id of ids) map.setLayoutProperty(id, 'visibility', visibility);
+    for (const id of ids) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility);
   }
   const { bounds, zoomBy, pitch, bearing } = view.camera;
   const { clientWidth, clientHeight } = map.getContainer();
@@ -77,7 +92,15 @@ function show(map: MapLibreMap, view: View, animate: boolean): void {
   else map.jumpTo(target);
 }
 
-export function StoryMap({ scenes, children }: { scenes: View[]; children: ReactNode }): ReactElement {
+export function StoryMap({
+  scenes,
+  counts,
+  children,
+}: {
+  scenes: View[];
+  counts: Counts;
+  children: ReactNode;
+}): ReactElement {
   const [mode, setMode] = useState<'static' | 'live' | 'lost'>('static');
   const [paused, setPaused] = useState(false);
   const [current, setCurrent] = useState(0);
@@ -97,7 +120,7 @@ export function StoryMap({ scenes, children }: { scenes: View[]; children: React
         );
         const created = new maplibre.Map({
           container: box.current,
-          style: style(),
+          style: style(counts),
           cooperativeGestures: true,
           attributionControl: false,
         });
@@ -126,7 +149,7 @@ export function StoryMap({ scenes, children }: { scenes: View[]; children: React
       map.current?.remove();
       map.current = null;
     };
-  }, []);
+  }, [counts]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(

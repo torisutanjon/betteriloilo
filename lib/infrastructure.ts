@@ -86,3 +86,40 @@ export function readInfrastructure(
   if (!budget || !places) return null;
   return { projects: toProjects(budget.lines, places.areas), places, datasets: budget.datasets };
 }
+
+// Enacted records only. A project naming two places counts once in each.
+export function enactedCounts(projects: Project[], areas: Area[]): { byPlace: Record<string, number>; notPlaced: number } {
+  const codes = new Map(
+    areas
+      .filter((a) => ['municipality', 'component_city', 'highly_urbanized_city'].includes(a.type))
+      .map((a) => [a.id, a.psgc.code]),
+  );
+  const byPlace = Object.fromEntries([...codes.values()].map((code) => [code, 0]));
+  let notPlaced = 0;
+  for (const { placeIds, lines } of projects) {
+    if (!enacted(lines[0])) continue;
+    if (placeIds.length === 0) notPlaced++;
+    for (const id of placeIds) {
+      const code = codes.get(id);
+      if (code === undefined) throw new Error(`unknown place: ${id}`);
+      byPlace[code]++;
+    }
+  }
+  return { byPlace, notPlaced };
+}
+
+export function lineCounts(
+  lines: BudgetLine[],
+): { year: string; enacted: boolean; province: number; city: number; none: number }[] {
+  const rows = new Map<string, ReturnType<typeof lineCounts>[number]>();
+  for (const line of lines) {
+    const key = `${line.year} ${enacted(line)}`;
+    const row = rows.get(key) ?? { year: line.year, enacted: enacted(line), province: 0, city: 0, none: 0 };
+    rows.set(key, row);
+    if (line.areaId === null) row.none++;
+    else if (line.areaId === 'iloilo-province') row.province++;
+    else if (line.areaId === 'iloilo-city') row.city++;
+    else throw new Error(`unexpected budget area: ${line.areaId}`);
+  }
+  return [...rows.values()].sort((a, b) => b.year.localeCompare(a.year) || Number(b.enacted) - Number(a.enacted));
+}

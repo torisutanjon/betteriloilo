@@ -1,16 +1,109 @@
+import Link from 'next/link';
 import type { ReactElement } from 'react';
+import type { enactedCounts, lineCounts } from '../lib/infrastructure.ts';
 import { mapPaths } from '../lib/places.ts';
 import type { Places } from '../lib/places.ts';
-import { resolveScenes } from '../lib/story.ts';
+import type { Release } from '../lib/schemas.ts';
+import { CLASSES, resolveScenes } from '../lib/story.ts';
 import { en } from '../lib/strings.ts';
 import { StoryMap } from './story-map.tsx';
 
-export function Story({ places }: { places: Places }): ReactElement {
-  const resolved = resolveScenes(places);
+type Counts = ReturnType<typeof enactedCounts>;
+type Lines = ReturnType<typeof lineCounts>;
+
+function Money({ rows }: { rows: Lines }): ReactElement {
+  const t = en.story.money;
+  return (
+    // A scrollable region must be reachable by keyboard.
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    <section className="scroll" aria-label={t.caption} tabIndex={0}>
+      <table>
+        <caption>{t.caption}</caption>
+        <thead>
+          <tr>
+            {[t.year, t.stage, ...Object.values(en.budget.areas)].map((name) => (
+              <th key={name} scope="col">
+                {name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={`${row.year} ${row.enacted}`}>
+              <th scope="row">
+                <Link href={`/budget/${row.year}/`} prefetch={false}>
+                  {row.year}
+                </Link>
+              </th>
+              <td>{row.enacted ? t.enacted : t.proposed}</td>
+              <td>{row.province}</td>
+              <td>{row.city}</td>
+              <td>{row.none}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function Building({ places, counts }: { places: Places; counts: Counts }): ReactElement {
+  const t = en.story.building;
+  const rows = [
+    ...places.units
+      .map(({ properties: { psgc, name } }) => ({ href: psgc, name, count: counts.byPlace[psgc] ?? 0 }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    { href: 'not-placed', name: en.infrastructure.notPlaced, count: counts.notPlaced },
+  ];
+  return (
+    // A scrollable region must be reachable by keyboard.
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    <section className="scroll" aria-label={t.list} tabIndex={0}>
+      <h3>{t.classes}</h3>
+      <ul className="classes">
+        {CLASSES.map((c) => (
+          <li key={c.label}>
+            <span style={{ background: c.color }} />
+            {c.label}
+          </li>
+        ))}
+      </ul>
+      <h3>{t.list}</h3>
+      <ul>
+        {rows.map((row) => (
+          <li key={row.href}>
+            <Link href={`/infrastructure/${row.href}/`} prefetch={false}>
+              {row.name}
+            </Link>
+            : {en.infrastructure.records(row.count)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function Story({
+  places,
+  datasets,
+  counts,
+  lines,
+}: {
+  places: Places;
+  datasets: Release['datasets'] | undefined;
+  counts: Counts | null;
+  lines: Lines | null;
+}): ReactElement {
+  const resolved = resolveScenes(places, datasets);
+  const shown = (id: string): boolean => resolved.some((s) => s.id === id && s.status === 'available');
   const map = mapPaths(places.units);
   return (
     <div className="story">
-      <StoryMap scenes={resolved.map(({ id, camera, layers }) => ({ id, camera, layers }))}>
+      <StoryMap
+        scenes={resolved.map(({ id, camera, layers }) => ({ id, camera, layers }))}
+        counts={counts && shown('building') ? counts.byPlace : null}
+      >
         <svg className="map" viewBox={map.viewBox} role="img" aria-label={en.story.overview}>
           {map.paths.map((p) => (
             <path key={p.psgc} d={p.d} className={p.type === 'highly_urbanized_city' ? 'city' : undefined} />
@@ -29,14 +122,21 @@ export function Story({ places }: { places: Places }): ReactElement {
               {status !== 'available' && (
                 <p>{status === 'unpublished' ? en.notPublished(note) : en.story.status[status]}</p>
               )}
-              <h3>{en.source}</h3>
-              <ul>
-                {sources.map((s) => (
-                  <li key={`${s.title} ${s.url}`}>
-                    {s.title}. {en.period}: {s.period}. <a href={s.url}>{s.organization}</a>. {en.credit}: {s.credit}
-                  </li>
-                ))}
-              </ul>
+              {id === 'money' && lines && shown(id) && <Money rows={lines} />}
+              {id === 'building' && counts && shown(id) && <Building places={places} counts={counts} />}
+              {sources.length > 0 && (
+                <>
+                  <h3>{en.source}</h3>
+                  <ul>
+                    {sources.map((s) => (
+                      <li key={`${s.title} ${s.url}`}>
+                        {s.title}. {en.period}: {s.period}. <a href={s.url}>{s.organization}</a>. {en.credit}:{' '}
+                        {s.credit}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </div>
           </section>
         );

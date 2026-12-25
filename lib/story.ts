@@ -1,13 +1,15 @@
 import type { Places } from './places.ts';
+import type { Release } from './schemas.ts';
 
-export type LayerId = 'grid' | 'units' | 'city' | 'unit-lines' | 'city-line' | 'labels';
-export type SceneId = 'where' | 'discover' | 'people';
+export type LayerId = 'grid' | 'units' | 'city' | 'records' | 'unit-lines' | 'city-line' | 'labels';
+export type SceneId = 'where' | 'discover' | 'people' | 'money' | 'building' | 'contracts';
+type DatasetId = 'boundaries' | 'population-2024' | 'budget-gaa' | 'budget-2027-proposed';
 export type Scene = {
   id: SceneId;
-  datasetIds: ('boundaries' | 'population-2024')[];
+  datasetIds: DatasetId[];
   camera: { bounds: [[number, number], [number, number]]; zoomBy: number; pitch: number; bearing: number };
   layers: LayerId[];
-  metric: 'population' | null;
+  metric: 'population' | 'lines' | 'records' | 'awards' | null;
 };
 export type Status = 'available' | 'unpublished' | 'missing' | 'pending';
 
@@ -17,6 +19,18 @@ const ILOILO: Scene['camera']['bounds'] = [
 ];
 export const DURATION = 2500;
 const CLOSE: LayerId[] = ['units', 'city', 'unit-lines', 'city-line', 'labels'];
+const CLOSE_CAMERA: Scene['camera'] = { bounds: ILOILO, zoomBy: -0.3, pitch: 45, bearing: 0 };
+
+// Map classes for record counts, lowest first.
+export const CLASSES: { min: number; label: string; color: string }[] = [
+  { min: 0, label: '0', color: '#ffffff' },
+  { min: 1, label: '1-49', color: '#d9e8f5' },
+  { min: 50, label: '50-99', color: '#a6c8e4' },
+  { min: 100, label: '100-199', color: '#6a9fce' },
+  { min: 200, label: '200+', color: '#3a75ad' },
+];
+
+export const colorOf = (n: number): string => CLASSES.reduce((color, c) => (n >= c.min ? c.color : color), '');
 
 export const scenes: Scene[] = [
   {
@@ -29,7 +43,7 @@ export const scenes: Scene[] = [
   {
     id: 'discover',
     datasetIds: ['boundaries'],
-    camera: { bounds: ILOILO, zoomBy: -0.3, pitch: 45, bearing: 0 },
+    camera: CLOSE_CAMERA,
     layers: CLOSE,
     metric: null,
   },
@@ -40,6 +54,27 @@ export const scenes: Scene[] = [
     layers: CLOSE,
     metric: 'population',
   },
+  {
+    id: 'money',
+    datasetIds: ['boundaries', 'budget-gaa', 'budget-2027-proposed'],
+    camera: CLOSE_CAMERA,
+    layers: CLOSE,
+    metric: 'lines',
+  },
+  {
+    id: 'building',
+    datasetIds: ['boundaries', 'budget-gaa'],
+    camera: CLOSE_CAMERA,
+    layers: [...CLOSE, 'records'],
+    metric: 'records',
+  },
+  {
+    id: 'contracts',
+    datasetIds: [],
+    camera: CLOSE_CAMERA,
+    layers: CLOSE,
+    metric: 'awards',
+  },
 ];
 
 export type ResolvedScene = Scene & {
@@ -48,14 +83,19 @@ export type ResolvedScene = Scene & {
   sources: { title: string; period: string; organization: string; url: string; credit: string }[];
 };
 
-export function resolveScenes(places: Places): ResolvedScene[] {
-  const byId = { boundaries: places.dataset, 'population-2024': places.population };
+export function resolveScenes(places: Places, budget?: Release['datasets']): ResolvedScene[] {
+  const find = (id: DatasetId): Places['population'] => {
+    if (id === 'boundaries') return places.dataset;
+    if (id === 'population-2024') return places.population;
+    return budget?.find((d) => d.id === id) ?? null;
+  };
   return scenes.map((scene) => {
-    const datasets = scene.datasetIds.map((id) => byId[id]);
+    const datasets = scene.datasetIds.map(find);
     const present = datasets.filter((d) => d !== null);
     const closed = present.find((d) => d.rights.status !== 'permitted');
-    let status: Status = scene.metric === null ? 'available' : 'pending';
-    if (present.length < datasets.length) status = 'missing';
+    let status: Status = scene.metric === 'population' ? 'pending' : 'available';
+    // No procurement dataset exists, so awards are always missing.
+    if (present.length < datasets.length || scene.metric === 'awards') status = 'missing';
     else if (closed) status = 'unpublished';
     return {
       ...scene,

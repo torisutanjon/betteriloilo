@@ -131,6 +131,34 @@ export const en = {
         legend: 'The outlines are the same places as in the previous chapter. No values are drawn on them.',
         limits: 'The map carries no population shading or heights.',
       },
+      money: {
+        title: 'Money',
+        text: 'National budget lines that name Iloilo, counted by year and area. These are a number of records, not pesos.',
+        legend: 'The outlines are the same places as before. No values are drawn on them.',
+        limits:
+          '2027 lines are proposed, not enacted. Years are not comparable, and only records naming "Iloilo" are included.',
+      },
+      building: {
+        title: 'Building',
+        text: 'Enacted infrastructure budget records by municipality and city. These are a number of records, not pesos.',
+        legend: 'On the 3D map, each municipality and city is shaded by its number of records.',
+        limits:
+          'A record is placed on the whole municipality or city, not at its site. A record naming two places counts in both. A record does not show that work started or finished.',
+      },
+      contracts: {
+        title: 'Contracts',
+        text: 'Contract awards would show who was hired to do the work.',
+        legend: 'No values are drawn on the map.',
+        limits: 'No procurement source with clear reuse rights is in this release.',
+      },
     } satisfies Record<SceneId, { title: string; text: string; legend: string; limits: string }>,
+    money: {
+      caption: 'Budget lines naming Iloilo: number of records, not pesos',
+      year: 'Year',
+      stage: 'Stage',
+      enacted: 'Enacted',
+      proposed: 'Proposed',
+    },
+    building: { list: 'Enacted records by place', classes: 'Map classes (records)' },
   },
 };
