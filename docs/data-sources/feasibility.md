@@ -1,6 +1,6 @@
 # BILO-006 feasibility report
 
-Status: Proposed, awaiting maintainer review
+Status: Approved 2026-12-25
 
 Based on [registry.md](registry.md) and [boundaries.md](boundaries.md), probed 2026-12-25. Anything not in them is "not verified".
 
@@ -90,7 +90,7 @@ Population (2024 POPCEN): Iloilo 2,082,616 (excludes City of Iloilo); City of Il
 - FOI, CHED, TESDA, LTFRB, MGB, NHCP, NEA, LWUA, DICT, BAFE: manual browser visit by a person, or written request.
 - betteririga (402) and iPOP (DNS): no fallback recorded.
 
-## Open maintainer decisions
-- (a) Iloilo disclosure PDFs: ask permission or file FOI, or ingest anyway. Recommendation: ask.
-- (b) Agent probing of hosts whose robots.txt disallows AI crawlers. Recommendation: treat as blocked for agents.
-- (c) Accept the secondary PSGC mirror, or have a person download the PSA 3Q 2026 datafile.
+## Maintainer decisions (2026-12-25)
+- (a) Iloilo disclosure PDFs: ask permission or file FOI. Do not ingest until answered.
+- (b) Hosts whose robots.txt disallows AI crawlers: agents treat them as blocked.
+- (c) A person downloads the PSA 3Q 2026 datafile. Mirror PSGC codes are provisional until then.

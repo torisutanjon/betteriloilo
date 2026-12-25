@@ -1,6 +1,6 @@
 # ADR 0001: New app, reuse BetterGov parts
 
-Status: Proposed
+Status: Accepted (2026-12-25)
 
 ## Decision
 Build a new app; do not fork a whole portal. Port the budget client, scope, gaa, match and data rules from bettergovph/transparency-portal @15e1a750 (MIT, keep the notice). Consider @bettergov/kapwa.
