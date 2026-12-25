@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
+import { areasCsv } from '../pipeline/csv.ts';
 import { findRaw, publish, readCurrent, rollback, rolledBack, saveRaw } from '../pipeline/store.ts';
 import type { Dataset } from '../pipeline/store.ts';
+import type { Area } from '../lib/schemas.ts';
 import type { Target } from '../pipeline/types.ts';
 
 // Everything here is synthetic (made up for the tests).
@@ -65,6 +67,16 @@ const dataset = (bundle: string, status: 'permitted' | 'unverified' = 'permitted
   bundle,
 });
 const day = new Date('2026-01-02T03:04:05Z');
+
+const area: Area = {
+  id: 'town',
+  name: 'Synthetic, "Do\u00f1a"\nTown',
+  type: 'municipality',
+  parentId: 'prov',
+  psgc: { code: '0630000000', version: '2026-Q3', validFrom: null, validTo: null },
+};
+const withAreas = (status: 'permitted' | 'unverified' = 'permitted'): Dataset =>
+  dataset(JSON.stringify({ areas: [area] }), status);
 
 const geo = '{"type":"FeatureCollection","features":[]}';
 const layered = (status: 'permitted' | 'unverified' = 'permitted', name = 'shapes'): Dataset => ({
@@ -233,11 +245,49 @@ test('publish refuses a missing, extra or altered layer text and a path-like nam
 
 test('publish refuses an observation outside its area registry', (t) => {
   const dir = temp(t);
-  const registry = dataset(JSON.stringify({ areas: [{ id: 'town' }] }));
+  const registry = dataset(JSON.stringify({ areas: [area] }));
   registry.entry.id = 'registry';
   const using = (areaId: string): Dataset => dataset(JSON.stringify({ areasFrom: 'registry', observations: [{ areaId }] }));
   const version = publish(dir, [registry, using('town')], day);
   assert.throws(() => publish(dir, [registry, using('nope')], day), { message: 'set: area nope is not in registry' });
   assert.throws(() => publish(dir, [using('town')], day), { message: 'set: area town is not in registry' });
   assert.equal(readCurrent(dir)?.release.version, version);
+});
+
+test('areasCsv quotes every field and defuses formulas', () => {
+  const header = '"id","name","type","parent_id","psgc","psgc_version"\r\n';
+  assert.equal(
+    areasCsv([area]),
+    `${header}"town","Synthetic, ""Do\u00f1a""\nTown","municipality","prov","0630000000","2026-Q3"\r\n`,
+  );
+  assert.match(areasCsv([{ ...area, parentId: null }]), /"municipality","","0630000000"/);
+  for (const start of ['=', '+', '-', '@'])
+    assert.ok(areasCsv([{ ...area, name: `${start}1` }]).includes(`"'${start}1"`), start);
+});
+
+test('permitted areas are also released as a hashed CSV, in public only', (t) => {
+  const dir = temp(t);
+  const version = publish(dir, [withAreas()], day);
+  const root = join(dir, 'releases', version);
+  const csv = areasCsv([area]);
+  const [, file] = readCurrent(dir)!.release.datasets[0].files;
+  assert.deepEqual(file, {
+    path: 'public/set/areas.csv',
+    mime: 'text/csv',
+    bytes: Buffer.byteLength(csv),
+    sha256: sha(csv),
+  });
+  assert.equal(readFileSync(join(root, file.path), 'utf8'), csv);
+  assert.deepEqual(readdirSync(join(root, 'private')), ['set.json']);
+  writeFileSync(join(root, file.path), 'x');
+  assert.throws(() => readCurrent(dir), /hash/);
+});
+
+test('unverified rights or no areas give no CSV', (t) => {
+  for (const set of [withAreas('unverified'), dataset(JSON.stringify({ areas: [] }))]) {
+    const dir = temp(t);
+    const version = publish(dir, [set], day);
+    assert.equal(existsSync(join(dir, 'releases', version, 'public/set/areas.csv')), false);
+    assert.ok(readCurrent(dir)?.release.datasets[0].files.every((f) => f.mime !== 'text/csv'));
+  }
 });

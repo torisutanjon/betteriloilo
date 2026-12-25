@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { Layer, Release } from '../lib/schemas.ts';
+import { areasCsv } from './csv.ts';
 import type { Raw, Retrieval, Target } from './types.ts';
 
 export type Dataset = { entry: Release['datasets'][number]; bundle: string; layers?: Record<string, string> };
@@ -118,11 +119,12 @@ function readVersion(dir: string, version: string): Current {
     }
     for (const file of entry.files) {
       const copy = copies.get(file.path);
-      if (copy === undefined) throw new Error(`unexpected file path: ${file.path}`);
+      // The CSV is derived at publish and has no private copy.
+      if (copy === undefined && file.path !== `public/${entry.id}/areas.csv`) throw new Error(`unexpected file path: ${file.path}`);
       if (sha256(readFileSync(join(root, file.path))) !== file.sha256)
         throw new Error(`public file does not match its hash: ${version}/${file.path}`);
       // publish() writes the same bytes to both, and republishes the private copy.
-      if (sha256(copy) !== file.sha256) throw new Error(`private copy does not match its hash: ${version}/${file.path}`);
+      if (copy !== undefined && sha256(copy) !== file.sha256) throw new Error(`private copy does not match its hash: ${version}/${file.path}`);
     }
     datasets.set(entry.id, { entry, bundle, ...(Object.keys(layers).length > 0 && { layers }) });
   }
@@ -178,6 +180,10 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
       throw new Error(`layer texts do not match the bundle: ${entry.id}`);
     return declared.map(({ name, mime }) => ({ name, mime, text: layers[name] }));
   });
+  const csvs = datasets.map(({ entry }) => {
+    const areas = bundles.get(entry.id).areas;
+    return entry.rights.status === 'permitted' && areas?.length ? areasCsv(areas) : null;
+  });
   const release = Release.parse({
     version,
     publishedAt: now.toISOString(),
@@ -189,6 +195,7 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
           ? [
               file(`public/${entry.id}.json`, 'application/json', bundle),
               ...layered[i].map((l) => file(`public/${entry.id}/${l.name}.geojson`, l.mime, l.text)),
+              ...(csvs[i] === null ? [] : [file(`public/${entry.id}/areas.csv`, 'text/csv', csvs[i])]),
             ]
           : [],
     })),
@@ -209,6 +216,7 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
       if (files.length === 0) return;
       write(`public/${id}.json`, bundle);
       for (const { name, text } of layered[i]) write(`public/${id}/${name}.geojson`, text);
+      if (csvs[i] !== null) write(`public/${id}/areas.csv`, csvs[i]);
     });
     renameSync(temp, join(releases, version));
     writeAtomic(join(dir, 'current'), version);
