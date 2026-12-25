@@ -23,7 +23,6 @@ const SOURCES = {
     licence: 'MIT',
   },
 }
-const PROVINCE_PSGC = 603000000
 const root = new URL('../', import.meta.url)
 
 const files = {}
@@ -37,13 +36,12 @@ for (const [key, { url, sha256 }] of Object.entries(SOURCES)) {
 }
 
 const dir = mkdtempSync(join(tmpdir(), 'betteriloilo-'))
-let municities, provdists
+let municities
 try {
   const zip = join(dir, 'medres.zip')
   writeFileSync(zip, files.zip)
   const read = (entry) => JSON.parse(execFileSync('unzip', ['-p', zip, entry], { maxBuffer: 64 << 20 })).features
   municities = read('geojson/provdists/medres/municities-provdist-603000000.0.01.json')
-  provdists = read('geojson/regions/medres/provdists-region-600000000.0.01.json')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }
@@ -59,22 +57,16 @@ assert.equal(cities[0].properties.psgc, CITY)
 assert.equal(cities[0].properties.population, 473728)
 assert.equal(provinceTotal, 2082616)
 
-const region = provdists
-  .filter((f) => f.properties.adm2_psgc !== PROVINCE_PSGC)
-  .map((f) => ({ type: 'Feature', geometry: f.geometry, properties: {} }))
-assert.equal(region.length, 4)
-
 const collection = (features) => JSON.stringify({ type: 'FeatureCollection', features })
 mkdirSync(new URL('data/', root), { recursive: true })
 writeFileSync(new URL('data/areas.geojson', root), collection(areas))
-writeFileSync(new URL('data/region.geojson', root), collection(region))
 writeFileSync(new URL('data/LICENSE-faeldon.txt', root), files.license)
 
 const retrieved = new Date().toISOString().slice(0, 10)
 const manifest = {
   sources: Object.values(SOURCES).map((s) => ({ ...s, retrieved })),
   censusDate: '2024-07-01',
-  counts: { areas: areas.length, cities: cities.length, region: region.length },
+  counts: { areas: areas.length, cities: cities.length },
   totals: { province: provinceTotal, city: cities[0].properties.population },
   credits: [
     'Boundaries: NAMRIA and PSA via OCHA COD-AB (CC BY 3.0 IGO); PSGC matching and simplification by James Faeldon (MIT). Modified.',

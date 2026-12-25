@@ -9,7 +9,6 @@ const CHAPTERS = [
   { id: 'people', bounds: ILOILO, pitch: 55, bearing: -20, pop: true, zoomBy: -0.3 },
 ]
 const SELECTED = '#e6550d'
-const GREY = '#c9c9c9'
 const TYPES = { Mun: 'Municipality', City: 'City' }
 const SCOPES = { city: 'Iloilo City', province: 'Iloilo Province' }
 
@@ -38,7 +37,7 @@ let current = 0
 let suspended = false
 let userPop = false
 
-function renderStandard(region, manifest) {
+function renderStandard(manifest) {
   censusDate = new Date(manifest.censusDate).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
   const sorted = areas.features.map((f) => f.properties).sort((a, b) => a.name.localeCompare(b.name))
 
@@ -60,7 +59,6 @@ function renderStandard(region, manifest) {
   })
   const path = (geometry, fill) =>
     flat.append(svg('path', { d: svgPath(geometry, ILOILO, width), fill, 'fill-rule': 'evenodd', stroke: '#555', 'stroke-width': 0.5 }))
-  for (const f of region.features) path(f.geometry, GREY)
   for (const f of areas.features) path(f.geometry, COLORS[popClass(f.properties.population)])
   $('#flat').append(flat)
 
@@ -80,7 +78,6 @@ function renderStandard(region, manifest) {
     list,
     el('p', `2024 Census, as of ${censusDate}`),
     el('p', `Height: 1,000 people = ${METRES_PER_PERSON * 1000} m on the map. Not terrain; no terrain data is shown.`),
-    el('p', 'Grey areas are neighbouring provinces, not covered.'),
     el('p', `Iloilo Province total: ${number(manifest.totals.province)}`),
     el('p', `Iloilo City total: ${number(manifest.totals.city)}`),
   )
@@ -138,18 +135,16 @@ function goTo(i) {
   if (!userPop) setPop(pop)
 }
 
-function style(region) {
+function style() {
   const byPopulation = ['step', ['get', 'population'], COLORS[0], ...BREAKS.flatMap((b, i) => [b, COLORS[i + 1]])]
   const color = ['case', ['boolean', ['feature-state', 'selected'], false], SELECTED, byPopulation]
   return {
     version: 8,
     sources: {
       areas: { type: 'geojson', data: areas, promoteId: 'psgc' },
-      region: { type: 'geojson', data: region },
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': '#eef3f6' } },
-      { id: 'region-fill', type: 'fill', source: 'region', paint: { 'fill-color': GREY } },
       { id: 'area-fill', type: 'fill', source: 'areas', paint: { 'fill-color': color } },
       { id: 'area-line', type: 'line', source: 'areas', paint: { 'line-color': '#333', 'line-width': 0.7 } },
       {
@@ -169,12 +164,12 @@ function noMap() {
   $('#pop').disabled = true
 }
 
-function startMap(region) {
+function startMap() {
   if (!document.createElement('canvas').getContext('webgl2')) return noMap()
   try {
     map = new MapLibreMap({
       container: 'map',
-      style: style(region),
+      style: style(),
       bounds: REGION,
       attributionControl: false,
       scrollZoom: false,
@@ -257,21 +252,20 @@ async function getJson(url) {
 }
 
 async function main() {
-  let region
   let manifest
   try {
-    ;[areas, region, manifest] = await Promise.all(['./data/areas.geojson', './data/region.geojson', './manifest.json'].map(getJson))
+    ;[areas, manifest] = await Promise.all(['./data/areas.geojson', './manifest.json'].map(getJson))
   } catch {
     $('#status').textContent = 'Data missing: run yarn data'
     return
   }
-  renderStandard(region, manifest)
+  renderStandard(manifest)
   $('#pick').addEventListener('change', (e) => select(e.target.value))
   $('#pop').addEventListener('change', (e) => {
     userPop = true
     setPop(e.target.checked)
   })
-  startMap(region)
+  startMap()
 }
 
 main()

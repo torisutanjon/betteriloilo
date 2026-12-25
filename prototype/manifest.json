@@ -22,8 +22,7 @@
   "censusDate": "2024-07-01",
   "counts": {
     "areas": 44,
-    "cities": 1,
-    "region": 4
+    "cities": 1
   },
   "totals": {
     "province": 2082616,
