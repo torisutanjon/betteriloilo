@@ -167,7 +167,7 @@ export type TownMoney = {
   buckets: Record<Bucket, Sum>;
   // 'one' lines only in centavos/lines; `shared` counts 'several' lines naming it. Largest first, then name.
   barangays: (Sum & { code: string; name: string; shared: number })[]; // only barangays with a line
-  unnamed: number; // barangays of the town with no line
+  unnamed: number; // barangays no line names, two-town lines included
   lines: TownLine[]; // newest year first, then largest
   twoTowns: TownLine[]; // in neither total nor buckets nor barangays
 };
@@ -234,6 +234,7 @@ export function townMoney(lines: BudgetLine[], town: Area, areas: Area[]): TownM
   money.barangays = [...own.values()]
     .filter((b) => b.lines > 0 || b.shared > 0)
     .sort((a, b) => b.centavos - a.centavos || a.name.localeCompare(b.name));
-  money.unnamed = own.size - money.barangays.length;
+  const named = new Set([...money.barangays, ...money.twoTowns.flatMap((l) => l.barangays)].map((b) => b.code));
+  money.unnamed = own.size - named.size;
   return money;
 }

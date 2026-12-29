@@ -70,54 +70,44 @@ export function Money({ name, money }: { name: string; money: TownMoney }): Reac
   return (
     <>
       <h2>{t.title(name)}</h2>
-      {total.lines === 0 && twoTowns.length === 0 ? (
-        <p>{t.none(name)}</p>
-      ) : (
+      {total.lines > 0 ? (
         <>
-          {total.lines > 0 && (
-            <>
-              <p>
-                <strong>{peso(total.centavos)}</strong>
-              </p>
-              <p>{t.addedUp(total.lines)}</p>
-            </>
-          )}
+          <p>
+            <strong>{peso(total.centavos)}</strong>
+          </p>
+          <p>{t.addedUp(total.lines)}</p>
           <p>{t.caution}</p>
           <p>{t.mix}</p>
-          {total.lines > 0 && (
+          <dl>
+            {BUCKETS.map((bucket) => (
+              <div key={bucket}>
+                <dt>{t.buckets[bucket]}</dt>
+                {/* An empty bucket shows no amount: nothing found is not zero pesos. */}
+                <dd>
+                  {buckets[bucket].lines > 0 && `${peso(buckets[bucket].centavos)}, `}
+                  {t.count(buckets[bucket].lines)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {barangays.length > 0 && (
             <>
-              <dl>
-                {BUCKETS.map((bucket) => (
-                  <div key={bucket}>
-                    <dt>{t.buckets[bucket]}</dt>
-                    {/* An empty bucket shows no amount: nothing found is not zero pesos. */}
-                    <dd>
-                      {buckets[bucket].lines > 0 && `${peso(buckets[bucket].centavos)}, `}
-                      {t.count(buckets[bucket].lines)}
-                    </dd>
-                  </div>
+              <h3>{t.ranking}</h3>
+              <Table label={t.ranking} head={[en.types.barangay, t.amount, t.sharedLines]}>
+                {barangays.map((b) => (
+                  <tr key={b.code}>
+                    <th scope="row">{link(b)}</th>
+                    <td>{b.lines > 0 ? peso(b.centavos) : t.noOwn}</td>
+                    <td>{b.shared > 0 && t.shared(b.shared)}</td>
+                  </tr>
                 ))}
-              </dl>
-              {barangays.length > 0 && (
-                <>
-                  <h3>{t.ranking}</h3>
-                  <Table label={t.ranking} head={[en.types.barangay, t.amount, t.sharedLines]}>
-                    {barangays.map((b) => (
-                      <tr key={b.code}>
-                        <th scope="row">{link(b)}</th>
-                        <td>{b.lines > 0 ? peso(b.centavos) : t.noOwn}</td>
-                        <td>{b.shared > 0 && t.shared(b.shared)}</td>
-                      </tr>
-                    ))}
-                  </Table>
-                </>
-              )}
-              {unnamed > 0 && <p>{t.unnamed(unnamed)}</p>}
-              <p>{t.matching}</p>
-              <h3>{t.table}</h3>
-              <Lines label={t.table} lines={lines} />
+              </Table>
             </>
           )}
+          {unnamed > 0 && <p>{t.unnamed(unnamed, barangays.length > 0)}</p>}
+          <p>{t.matching}</p>
+          <h3>{t.table}</h3>
+          <Lines label={t.table} lines={lines} />
           {twoTowns.length > 0 && (
             <>
               <p>{t.twoTowns}</p>
@@ -125,6 +115,13 @@ export function Money({ name, money }: { name: string; money: TownMoney }): Reac
             </>
           )}
         </>
+      ) : twoTowns.length > 0 ? (
+        <>
+          <p>{t.twoTownsOnly}</p>
+          <Lines label={t.twoTownsOnly} lines={twoTowns} />
+        </>
+      ) : (
+        <p>{t.none(name)}</p>
       )}
     </>
   );

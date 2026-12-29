@@ -90,8 +90,8 @@ test('no page calls this the budget of the town', () => {
   assert.doesNotMatch(town, /Proposed/);
 });
 
-test('a town with no line does not show zero pesos', async () => {
-  // Node strips types but not JSX. Nothing is linked without a line, so next/link only has to resolve.
+async function render(money: Partial<TownMoney>): Promise<string> {
+  // Node strips types but not JSX. No row here links a barangay, so next/link only has to resolve.
   registerHooks({
     resolve: (specifier, context, next) => next(specifier === 'next/link' ? 'next/link.js' : specifier, context),
     load: (url, context, next) => {
@@ -105,7 +105,7 @@ test('a town with no line does not show zero pesos', async () => {
   const file = '../app/places/[psgc]/money.tsx';
   const { Money } = (await import(file)) as { Money: FunctionComponent<{ name: string; money: TownMoney }> };
   const none = { centavos: 0, lines: 0 };
-  const money: TownMoney = {
+  const empty: TownMoney = {
     total: none,
     buckets: { one: none, several: none, town: none },
     barangays: [],
@@ -113,7 +113,42 @@ test('a town with no line does not show zero pesos', async () => {
     lines: [],
     twoTowns: [],
   };
-  const html = renderToStaticMarkup(createElement(Money, { name: 'Nowhere', money }));
-  assert.ok(html.includes('No enacted line naming Nowhere was found, 2022 to 2026. That does not mean it received nothing.'));
+  return renderToStaticMarkup(createElement(Money, { name: 'Nowhere', money: { ...empty, ...money } })).replaceAll(
+    '&#x27;',
+    "'",
+  );
+}
+
+const NONE = 'No enacted line naming Nowhere was found, 2022 to 2026. That does not mean it received nothing.';
+const row2: TownMoney['lines'][number] = {
+  id: 'x',
+  title: 'Synthetic road',
+  agency: 'DPWH',
+  year: '2025',
+  centavos: 100,
+  mergedLines: 1,
+  url: 'https://example.org/x',
+  bucket: 'town',
+  barangays: [],
+};
+
+test('a town with no line does not show zero pesos', async () => {
+  const html = await render({});
+  assert.ok(html.includes(NONE));
   assert.doesNotMatch(html, /₱/);
+});
+
+test('with no barangay listed, the unnamed ones are not called the other ones', async () => {
+  const one = { centavos: 100, lines: 1 };
+  const html = await render({ total: one, lines: [row2] });
+  assert.ok(html.includes('No line was found for 3 barangays. That does not mean they received nothing.'));
+});
+
+test('a town with only two-town lines lists them and gives no total', async () => {
+  const html = await render({ twoTowns: [row2] });
+  assert.ok(html.includes('National budget lines naming Nowhere'));
+  assert.ok(html.includes('The only lines found also name another town, so no total is given.'));
+  assert.ok(html.includes('Synthetic road'));
+  assert.ok(!html.includes(NONE));
+  assert.doesNotMatch(html, /₱0|not in the total above/);
 });

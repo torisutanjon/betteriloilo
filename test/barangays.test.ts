@@ -273,6 +273,18 @@ test('a line naming two towns is listed in both and added to neither', () => {
   }
 });
 
+test('a barangay a two-town line names is not counted as unnamed, and gets no money', () => {
+  const town = area('Dumangas', 'municipality', 'iloilo-province', 'dumangas');
+  const other = area('Barotac Nuevo', 'municipality', 'iloilo-province', 'barotac-nuevo');
+  const own = ['Bolilao', 'Paloc'].map((name) => area(name, 'barangay', town.id));
+  const title = 'Road, Barangay Bolilao and Barangay Paloc, Dumangas, Iloilo - Barotac Nuevo, Iloilo';
+  const money = townMoney([line(title, 100)], town, [...areas, town, other, ...own, area('Tabucan', 'barangay', town.id)]);
+  assert.equal(money.twoTowns.length, 1);
+  assert.equal(money.unnamed, 1);
+  assert.deepEqual(money.barangays, []);
+  assert.deepEqual(money.total, { centavos: 0, lines: 0 });
+});
+
 test('an enacted amount that is not reported is an error', () => {
   const missing = line(oneLine, 100);
   missing.amounts[0].measure = { state: 'unavailable', unit: 'centavos' };

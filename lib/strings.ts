@@ -150,11 +150,12 @@ export const en = {
     countedAs: 'Counted as',
     shared: (n: number): string => `named in ${n} shared ${n === 1 ? 'line' : 'lines'}`,
     noOwn: 'No line of its own',
-    unnamed: (n: number): string =>
-      `No line was found for the other ${n} ${n === 1 ? 'barangay' : 'barangays'}. That does not mean ${n === 1 ? 'it' : 'they'} received nothing.`,
+    unnamed: (n: number, other: boolean): string =>
+      `No line was found for ${other ? 'the other ' : ''}${n} ${n === 1 ? 'barangay' : 'barangays'}. That does not mean ${n === 1 ? 'it' : 'they'} received nothing.`,
     matching:
       "Barangays are read from the line's title by a program. A name it does not recognise is counted as not clearly stated.",
     twoTowns: 'Lines that also name another town. They are not in the total above.',
+    twoTownsOnly: 'The only lines found also name another town, so no total is given.',
     table: 'Every budget line in this total',
   },
   infrastructure: {
