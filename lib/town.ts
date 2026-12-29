@@ -6,6 +6,10 @@ export const LATEST = YEARS[YEARS.length - 1];
 export const METRICS = ['money', 'lines'] as const;
 export type Metric = (typeof METRICS)[number];
 
+export type Irrigation = {
+  credit: string;
+  projects: { id: string; title: string; status: string; allotment: number; accomplishment: number | null }[];
+};
 export type TownFile = {
   psgc: string;
   name: string;
@@ -14,6 +18,7 @@ export type TownFile = {
   barangays: { code: string; name: string }[]; // all of them, by name
   lines: TownLine[];
   twoTowns: TownLine[];
+  irrigation?: Irrigation;
 };
 export type Added = Omit<TownMoney, 'lines' | 'twoTowns'>;
 

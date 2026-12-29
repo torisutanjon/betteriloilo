@@ -116,3 +116,19 @@ test('the number of lines on the map agrees in number', () => {
   assert.equal(en.atlas.onMapLines(1, '1 budget line'), `1 of 1 budget line names one barangay and stands ${rest}`);
   assert.ok(render({ metric: 'lines' }).includes(en.atlas.onMapLines(1, '3 budget lines')));
 });
+
+test('irrigation projects show in every year, and only for a town that has them', () => {
+  const withOne: TownFile = {
+    ...file,
+    irrigation: {
+      credit: 'Synthetic NIA credit',
+      projects: [{ id: 'a', title: 'Synthetic canal', status: 'Synthetic status', allotment: 9_000_000, accomplishment: null }],
+    },
+  };
+  for (const year of ['all', '2023']) {
+    const html = render({ year }, withOne);
+    for (const text of ['Synthetic canal', 'Synthetic status', en.unavailable, en.agriculture.notes[1], 'Synthetic NIA credit'])
+      assert.ok(html.includes(text), text);
+  }
+  assert.ok(!render().includes(en.agriculture.table));
+});

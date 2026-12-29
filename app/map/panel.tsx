@@ -7,7 +7,7 @@ import type { State } from '../../lib/explorer.ts';
 import { peso, pesoShort } from '../../lib/format.ts';
 import { en } from '../../lib/strings.ts';
 import { addUp, byYear, inYear, METRICS, YEARS } from '../../lib/town.ts';
-import type { Metric, TownFile } from '../../lib/town.ts';
+import type { Irrigation, Metric, TownFile } from '../../lib/town.ts';
 import { Dots, Ranking, Split, Years } from './charts.tsx';
 
 type Go = (next: Partial<State>) => void;
@@ -143,6 +143,40 @@ function Town({ file, state, go }: { file: TownFile; state: State; go: Go }): Re
   );
 }
 
+function IrrigationList({ irrigation }: { irrigation: Irrigation }): ReactElement {
+  const t = en.agriculture;
+  return (
+    <section aria-label={t.table}>
+      <h3>{t.table}</h3>
+      {t.notes.map((note) => (
+        <p key={note} className="atlas-note">
+          {note}
+        </p>
+      ))}
+      <ul className="atlas-lines">
+        {irrigation.projects.map((p) => (
+          <li key={p.id}>
+            <span className="atlas-line-title">{p.title}</span>
+            <span className="atlas-line-meta">{p.status}</span>
+            <span className="atlas-line-meta">
+              {t.allotment}: {peso(p.allotment)}
+            </span>
+            <span className="atlas-line-meta">
+              {t.accomplishment}: {p.accomplishment === null ? en.unavailable : `${p.accomplishment}%`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="atlas-note">
+        {en.credit}: {irrigation.credit}
+      </p>
+      <Link className="atlas-link" href="/agriculture/" prefetch={false}>
+        {en.story.economy.link}
+      </Link>
+    </section>
+  );
+}
+
 export function Panel({ state, go, units, totals, town, children }: Props): ReactElement {
   const { atlas: a, townMoney: t } = en;
   const { place, year, metric } = state;
@@ -212,7 +246,10 @@ export function Panel({ state, go, units, totals, town, children }: Props): Reac
       ) : (
         <>
           {file ? (
-            <Town file={file} state={state} go={go} />
+            <>
+              <Town file={file} state={state} go={go} />
+              {file.irrigation && <IrrigationList irrigation={file.irrigation} />}
+            </>
           ) : town === 'failed' ? (
             <>
               <p className="atlas-empty">{a.failed}</p>

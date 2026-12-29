@@ -74,4 +74,8 @@ test('the build writes one file of lines per town', () => {
   assert.equal(town.barangays.length, 3);
   assert.ok(town.credit.includes('CC BY 4.0'));
   assert.ok(!existsSync(new URL('0990000000.json', towns)));
+  assert.equal(town.irrigation?.projects.length, 2);
+  assert.ok(town.irrigation.credit.includes('Synthetic credit for irrigation'));
+  const other = JSON.parse(readFileSync(new URL('0991000000.json', towns), 'utf8')) as TownFile;
+  assert.equal(other.irrigation, undefined);
 });
