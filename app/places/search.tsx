@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import type { ReactElement } from 'react';
 import { matches } from '../../lib/catalog.ts';
 import { en } from '../../lib/strings.ts';
@@ -9,7 +9,14 @@ import { en } from '../../lib/strings.ts';
 const MAX = 50;
 
 export function Search({ areas }: { areas: { psgc: string; name: string; detail: string }[] }): ReactElement {
-  const [query, setQuery] = useState('');
+  // The header search sends the query here; a static page only reads it in the browser.
+  const asked = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get('q') ?? '',
+    () => '',
+  );
+  const [typed, setQuery] = useState<string | null>(null);
+  const query = typed ?? asked;
   const found = query.trim()
     ? areas.filter((a) =>
         matches({ id: a.psgc, text: `${a.name} ${a.detail} ${a.psgc}`, downloadable: false }, query.trim(), 'all'),

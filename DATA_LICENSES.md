@@ -7,10 +7,17 @@ The [MIT licence](LICENSE) covers the code. It does not cover data. Each item of
 | [Budget sample](docs/data-sources/samples/budget-hgab2027-sample.json), two records | BetterGov.ph Budget API, retrieved 2026-12-25 | CC BY 4.0, with attribution | FY2027 House bill HB 10858: proposed, not enacted. See the [samples note](docs/data-sources/samples/README.md). |
 | Boundaries in the [prototype screenshots](docs/prototype/) | [philippines-json-maps v1.1.1](https://github.com/faeldon/philippines-json-maps/releases/tag/v1.1.1) | CC BY 3.0 IGO (boundaries); MIT (matching and simplification) | Boundaries: NAMRIA and PSA via OCHA COD-AB (CC BY 3.0 IGO); PSGC matching and simplification by James Faeldon (MIT). Modified. |
 | Boundaries and budget record counts in the [story screenshots](docs/story/) | [philippines-json-maps](https://github.com/faeldon/philippines-json-maps) at c723de5; BetterGov.ph Budget API (record counts) | CC BY 3.0 IGO (boundaries); MIT (matching and simplification); CC BY 4.0 (record counts) | Boundaries: NAMRIA and PSA via OCHA COD-AB (CC BY 3.0 IGO); PSGC matching and simplification by James Faeldon (MIT). Modified. Record counts: BetterGov.ph Budget API, CC BY 4.0. |
+| Boundaries and budget lines in the town view screenshots: [town view](docs/story/town-view.png), [phone](docs/story/town-view-phone.png), [without WebGL](docs/story/town-view-no-webgl.png) | [philippines-json-maps](https://github.com/faeldon/philippines-json-maps) at c723de5; BetterGov.ph Budget API (amounts, counts and titles) | CC BY 3.0 IGO (boundaries); MIT (matching and simplification); CC BY 4.0 (budget lines) | Boundaries: NAMRIA and PSA via OCHA COD-AB (CC BY 3.0 IGO); PSGC matching and simplification by James Faeldon (MIT). Modified. Budget lines: BetterGov.ph Budget API, CC BY 4.0, added up by BetterIloilo. |
 | Population counts in the [prototype screenshots](docs/prototype/) and [manifest](prototype/manifest.json) | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. |
 | Population fixture [population-2024.json](test/fixtures/population-2024.json), two areas | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. |
 | Population fixture [psgc-mirror.csv](test/fixtures/psgc-mirror.csv), header and two rows | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. |
 | Budget fixtures [budget-gaa.json](test/fixtures/budget-gaa.json) and [budget-2027.json](test/fixtures/budget-2027.json), a few rows | BetterGov.ph Budget API, retrieved 2026-12-25 | CC BY 4.0, with attribution | Trimmed: see [budget](docs/data-sources/budget.md). |
+
+## Downloaded at build, not committed
+
+| item | source | licence | notes |
+|---|---|---|---|
+| Archivo typeface, used on `/map/` | [Omnibus-Type/Archivo](https://github.com/Omnibus-Type/Archivo), through [Google Fonts](https://fonts.google.com/specimen/Archivo) by `next/font` | SIL Open Font License 1.1 | Copyright 2020 The Archivo Project Authors. Served from this site. |
 
 ## Downloaded by the pipeline, not committed
 

@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import type { ExpressionSpecification, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { labels } from '../lib/shapes.ts';
 import { colorOf, DURATION } from '../lib/story.ts';
 import type { LayerId, Scene } from '../lib/story.ts';
 import { en } from '../lib/strings.ts';
-import { loadMapLibre } from './maplibre.ts';
+import { loadMapLibre, shapesIn } from './maplibre.ts';
 
 type View = Pick<Scene, 'id' | 'camera' | 'layers'>;
 
@@ -19,13 +20,13 @@ const STYLE_LAYERS: Record<LayerId, string[]> = {
   records: ['records', 'records-city'],
   'unit-lines': ['unit-lines'],
   'city-line': ['city-line'],
-  labels: ['labels', 'city-labels'],
+  labels: ['labels'],
 };
 
 type Counts = Record<string, number> | null;
 
 // Fill layers for record counts; none without counts.
-export function recordLayers(counts: Counts): Extract<MapOptions['style'], object>['layers'] {
+function recordLayers(counts: Counts): Extract<MapOptions['style'], object>['layers'] {
   const pairs = Object.entries(counts ?? {}).flatMap(([psgc, n]) => [psgc, colorOf(n)]);
   if (pairs.length === 0) return [];
   const color = ['match', ['get', 'psgc'], ...pairs, colorOf(0)] as unknown as ExpressionSpecification;
@@ -35,41 +36,43 @@ export function recordLayers(counts: Counts): Extract<MapOptions['style'], objec
   ];
 }
 
-function style(counts: Counts): MapOptions['style'] {
+export function style(counts: Counts): MapOptions['style'] {
   const steps = (from: number, to: number): number[] =>
     Array.from({ length: (to - from) / 15 + 1 }, (_, i) => from + i * 15);
   const lines = [
     ...steps(-180, 165).map((lon) => steps(-75, 75).map((lat) => [lon, lat])),
     ...steps(-75, 75).map((lat) => steps(-180, 180).map((lon) => [lon, lat])),
   ];
-  const label = {
-    type: 'symbol' as const,
-    layout: { 'text-field': ['get', 'name'] as ['get', string], 'text-size': 12 },
-    paint: { 'text-color': '#1a1a1a', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
-  };
   return {
     version: 8,
     projection: { type: 'globe' },
     sources: {
       units: { type: 'geojson', data: '/data/public/boundaries/municipalities.geojson' },
       city: { type: 'geojson', data: '/data/public/boundaries/iloilo-city.geojson' },
+      // Filled from labels() once the shapes arrive.
+      names: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       grid: { type: 'geojson', data: { type: 'MultiLineString', coordinates: lines } },
     },
     layers: [
-      { id: 'background', type: 'background', paint: { 'background-color': '#dbe7f3' } },
-      { id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': '#8aa0b8', 'line-width': 0.5 } },
-      { id: 'units', type: 'fill', source: 'units', paint: { 'fill-color': '#f4efe4' } },
-      { id: 'city', type: 'fill', source: 'city', paint: { 'fill-color': '#ffd9a8' } },
+      { id: 'background', type: 'background', paint: { 'background-color': '#0E1B2A' } },
+      { id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': '#2B4358', 'line-width': 0.5 } },
+      { id: 'units', type: 'fill', source: 'units', paint: { 'fill-color': '#1F3347' } },
+      { id: 'city', type: 'fill', source: 'city', paint: { 'fill-color': '#2B4A63' } },
       ...recordLayers(counts),
-      { id: 'unit-lines', type: 'line', source: 'units', paint: { 'line-color': '#33475b', 'line-width': 1 } },
+      { id: 'unit-lines', type: 'line', source: 'units', paint: { 'line-color': '#6F8AA3', 'line-width': 1 } },
       {
         id: 'city-line',
         type: 'line',
         source: 'city',
-        paint: { 'line-color': '#7a3000', 'line-width': 2, 'line-dasharray': [2, 1.5] },
+        paint: { 'line-color': '#4FB3BF', 'line-width': 2, 'line-dasharray': [2, 1.5] },
       },
-      { id: 'labels', source: 'units', ...label },
-      { id: 'city-labels', source: 'city', ...label },
+      {
+        id: 'labels',
+        type: 'symbol',
+        source: 'names',
+        layout: { 'text-field': ['get', 'name'], 'text-size': 12 },
+        paint: { 'text-color': '#F4F1EA', 'text-halo-color': '#0E1B2A', 'text-halo-width': 1.5 },
+      },
     ],
   };
 }
@@ -106,6 +109,7 @@ export function StoryMap({
   const [paused, setPaused] = useState(false);
   const [current, setCurrent] = useState(0);
   const box = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
 
   useEffect(() => {
@@ -128,6 +132,14 @@ export function StoryMap({
           setMode('static');
         });
         created.on('load', () => {
+          Promise.all(['municipalities', 'iloilo-city'].map(shapesIn))
+            .then((shapes) => {
+              if (!cancelled) created.getSource<GeoJSONSource>('names')?.setData(labels(shapes.flat()));
+            })
+            .catch(() => {
+              failed = true;
+              setMode('static');
+            });
           if (!failed) setMode('live');
         });
         created.on('webglcontextlost', () => setMode('lost'));
@@ -164,6 +176,13 @@ export function StoryMap({
     return () => observer.disconnect();
   }, [scenes]);
 
+  // Keeps the current chapter in view where the row is wider than the screen.
+  useEffect(() => {
+    const row = bar.current;
+    const link = row?.querySelector<HTMLElement>('[aria-current]');
+    if (row && link && current > 0) row.scrollTo({ left: link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2 });
+  }, [current]);
+
   useEffect(() => {
     if (mode === 'live' && !paused && map.current) show(map.current, scenes[current], true);
   }, [mode, paused, current, scenes]);
@@ -180,7 +199,7 @@ export function StoryMap({
 
   return (
     <>
-      <div className="controls">
+      <div className="controls" ref={bar}>
         <Link href="/map/" prefetch={false}>
           {en.story.skip}
         </Link>

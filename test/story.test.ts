@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import type { Places } from '../lib/places.ts';
 import { en } from '../lib/strings.ts';
+import { load } from './render.ts';
 
 const dataset = (id: string, status: 'permitted' | 'unverified', note: string | null): Places['dataset'] => ({
   id,
@@ -184,4 +185,19 @@ test('the pause button holds its place before the map is live', () => {
   // Adding it later wraps the controls and shifts the story.
   const html = readFileSync(new URL('index.html', site), 'utf8');
   assert.match(html, new RegExp(`<button[^>]*style="visibility:hidden"[^>]*>${en.story.pause}</button>`));
+});
+
+test('the story map writes one name per town, not one per island', async () => {
+  type Style = { sources: Record<string, unknown>; layers: { type: string; source?: string }[] };
+  const { style } = await load<{ style: (counts: null) => Style }>('../app/story-map.tsx');
+  const { layers, sources } = style(null);
+  // Point labels, filled from labels() once the shapes arrive.
+  assert.deepEqual(layers.filter((l) => l.type === 'symbol').map((l) => l.source), ['names']);
+  assert.ok(sources.names);
+});
+
+test('a missing page is styled like the rest of the site', () => {
+  const html = readFileSync(new URL('404.html', site), 'utf8');
+  assert.match(html, /<main[^>]*><h1>Page not found<\/h1>/);
+  assert.match(html, /<main[\s\S]*<a[^>]*href="\/"/);
 });

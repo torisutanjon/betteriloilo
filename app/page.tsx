@@ -3,11 +3,14 @@ import type { ReactElement } from 'react';
 import { readBudget } from '../lib/budget.ts';
 import { enactedCounts, lineCounts, readInfrastructure } from '../lib/infrastructure.ts';
 import { readLayers } from '../lib/layers.ts';
-import { readPlaces } from '../lib/places.ts';
+import { mapPaths, readPlaces } from '../lib/places.ts';
 import { en } from '../lib/strings.ts';
+import { LATEST } from '../lib/town.ts';
+import { townTotals } from '../lib/totals.ts';
 import { Project } from '../pipeline/adapters/irrigation.ts';
 import { dataDir, readLive } from '../pipeline/store.ts';
 import { Provenance } from './provenance.tsx';
+import { Relief } from './relief.tsx';
 import { Story } from './story.tsx';
 
 export default function Home(): ReactElement {
@@ -18,12 +21,28 @@ export default function Home(): ReactElement {
   const byMunicipality = new Map<string, number>();
   for (const { properties } of irrigation?.layers['irrigation-projects'] ?? [])
     byMunicipality.set(properties.municipality, (byMunicipality.get(properties.municipality) ?? 0) + 1);
+  // Without budget data the hero draws the land alone.
+  const totals =
+    places && budget?.datasets.some((d) => d.id === 'budget-gaa') ? townTotals(places, budget.lines) : {};
+  const latest = Object.fromEntries(Object.entries(totals).map(([psgc, years]) => [psgc, years[LATEST]]));
   return (
     <main>
-      <h1>BetterIloilo</h1>
-      <p>Making public data about Iloilo Province and Iloilo City easier to find and check.</p>
-      <p>This site is in development.</p>
-      <p>This is not an official government website. It is not endorsed by BetterGov.</p>
+      <div className="hero">
+        <div className="hero-text">
+          <h1>BetterIloilo</h1>
+          <p className="hero-lead">{en.hero.lead}</p>
+          {places && mapPaths(places.units).paths.length > 0 && (
+            <p>
+              <Link href="/map/" className="hero-button">
+                {en.homeMap}
+              </Link>
+            </p>
+          )}
+          <p className="hero-fine">{en.hero.development}</p>
+          <p className="hero-fine">{en.hero.unofficial}</p>
+        </div>
+        {places && <Relief places={places} totals={latest} />}
+      </div>
       {places && (
         <Story
           places={places}
@@ -34,17 +53,12 @@ export default function Home(): ReactElement {
             irrigation &&
             [...byMunicipality]
               .map(([name, count]) => ({ name, count }))
-              .sort((a, b) => a.name.localeCompare(b.name))
+              .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
           }
         />
       )}
-      <p>
+      <p className="home-links">
         <Link href="/places/">{en.homePlaces}</Link>
-      </p>
-      <p>
-        <Link href="/map/">{en.homeMap}</Link>
-      </p>
-      <p>
         <Link href="/data/">Browse the data catalog and downloads</Link>
       </p>
       <Provenance places={places} />

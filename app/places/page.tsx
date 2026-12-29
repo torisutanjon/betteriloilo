@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Places - BetterIloilo' };
 
 function List({ areas }: { areas: Area[] }): ReactElement {
   return (
-    <ul>
+    <ul className="columns">
       {areas
         .toSorted((a, b) => a.name.localeCompare(b.name))
         .map((a) => (

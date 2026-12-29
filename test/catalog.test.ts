@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { matches } from '../lib/catalog.ts';
 import type { Release } from '../lib/schemas.ts';
-import { exportRelease } from '../pipeline/export.ts';
+import config from '../next.config.ts';
+import { exportRelease, readPublic } from '../pipeline/export.ts';
 import { publish } from '../pipeline/store.ts';
 
 // .fixture-out/ is built from synthetic data by test/fixture-site.ts.
@@ -108,6 +110,57 @@ test('export refuses a tampered file and writes nothing', (t) => {
   writeFileSync(join(dir, 'releases', version, 'public/set.json'), '{"a":9}');
   assert.throws(() => exportRelease(dir, out), /hash/);
   assert.equal(existsSync(join(out, 'data')), false);
+});
+
+const publishOne = (dir: string, id: string, status: 'permitted' | 'unverified', day: string): string => {
+  const [{ sources, snapshots }] = release().datasets;
+  const entry = {
+    id,
+    title: 'Synthetic',
+    schemaVersion: '1',
+    sources,
+    snapshots,
+    period: '2024',
+    coverage: 'Synthetic',
+    gaps: [],
+    records: 1,
+    rights: { status, licence: 'CC0', attribution: 'Synthetic', note: 'Synthetic note' },
+    validation: 'passed' as const,
+    files: [],
+  };
+  return publish(dir, [{ entry, bundle: '{"a":1}' }], new Date(`${day}T00:00:00Z`));
+};
+
+test('dev serves only the files listed by the live release', (t) => {
+  const dir = temp(t);
+  assert.equal(readPublic(dir, 'public/set.json'), null);
+
+  publishOne(dir, 'old', 'permitted', '2026-01-01');
+  const version = publishOne(dir, 'set', 'permitted', '2026-01-02');
+  writeFileSync(join(dir, 'releases', version, 'public/extra.json'), '{}');
+  assert.deepEqual(readPublic(dir, 'public/set.json'), { body: Buffer.from('{"a":1}'), mime: 'application/json' });
+  for (const path of ['public/../private/set.json', 'public/extra.json', 'public/old.json'])
+    assert.equal(readPublic(dir, path), null, path);
+
+  writeFileSync(join(dir, 'releases', version, 'public/set.json'), '{"a":9}');
+  assert.throws(() => readPublic(dir, 'public/set.json'), /hash/);
+
+  publishOne(dir, 'closed', 'unverified', '2026-01-03');
+  assert.equal(readPublic(dir, 'public/closed.json'), null);
+});
+
+test('the exported public files are exactly the ones the manifest lists', () => {
+  const found = readdirSync(new URL('data/public/', site), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(fileURLToPath(new URL('data/', site)), join(entry.parentPath, entry.name)));
+  const listed = release().datasets.flatMap((d) => d.files.map((f) => f.path));
+  assert.deepEqual(found.sort(), listed.sort());
+});
+
+test('the production build stays a static export and cannot see dev routes', () => {
+  const built = config('phase-production-build');
+  assert.equal(built.output, 'export');
+  assert.equal(built.pageExtensions, undefined);
 });
 
 test('search needs every word, ignores case and filters by download', () => {

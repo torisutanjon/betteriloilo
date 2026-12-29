@@ -4,8 +4,10 @@ import type { enactedCounts, lineCounts } from '../lib/infrastructure.ts';
 import { mapPaths } from '../lib/places.ts';
 import type { Places } from '../lib/places.ts';
 import type { Release } from '../lib/schemas.ts';
-import { CLASSES, resolveScenes } from '../lib/story.ts';
+import { CLASSES, colorOf, resolveScenes } from '../lib/story.ts';
 import { en } from '../lib/strings.ts';
+import { Bars } from './bars.tsx';
+import type { Bar } from './bars.tsx';
 import { StoryMap } from './story-map.tsx';
 
 type Counts = ReturnType<typeof enactedCounts>;
@@ -14,9 +16,23 @@ type Lines = ReturnType<typeof lineCounts>;
 function Money({ rows }: { rows: Lines }): ReactElement {
   const t = en.story.money;
   return (
-    // A scrollable region must be reachable by keyboard.
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <section className="scroll" aria-label={t.caption} tabIndex={0}>
+    <>
+      <Bars
+        caption={t.chart}
+        limit={rows.length}
+        rows={rows.map((row) => {
+          const total = row.province + row.city + row.none;
+          return {
+            label: `${row.year}, ${row.enacted ? t.enacted : t.proposed}`,
+            value: total,
+            text: en.townMoney.count(total),
+            colour: row.enacted ? undefined : 'var(--line)',
+          };
+        })}
+      />
+      {/* A scrollable region must be reachable by keyboard. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+      <section className="scroll" aria-label={t.caption} tabIndex={0}>
       <table>
         <caption>{t.caption}</caption>
         <thead>
@@ -44,22 +60,28 @@ function Money({ rows }: { rows: Lines }): ReactElement {
           ))}
         </tbody>
       </table>
-    </section>
+      </section>
+    </>
   );
 }
 
 function Building({ places, counts }: { places: Places; counts: Counts }): ReactElement {
   const t = en.story.building;
+  const bar = (href: string, label: string, count: number): Bar => ({
+    href: `/infrastructure/${href}/`,
+    label,
+    value: count,
+    text: en.infrastructure.records(count),
+    colour: colorOf(count),
+  });
   const rows = [
     ...places.units
-      .map(({ properties: { psgc, name } }) => ({ href: psgc, name, count: counts.byPlace[psgc] ?? 0 }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
-    { href: 'not-placed', name: en.infrastructure.notPlaced, count: counts.notPlaced },
+      .map(({ properties: { psgc, name } }) => bar(psgc, name, counts.byPlace[psgc] ?? 0))
+      .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label)),
+    bar('not-placed', en.infrastructure.notPlaced, counts.notPlaced),
   ];
   return (
-    // A scrollable region must be reachable by keyboard.
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <section className="scroll" aria-label={t.list} tabIndex={0}>
+    <>
       <h3>{t.classes}</h3>
       <ul className="classes">
         {CLASSES.map((c) => (
@@ -69,18 +91,8 @@ function Building({ places, counts }: { places: Places; counts: Counts }): React
           </li>
         ))}
       </ul>
-      <h3>{t.list}</h3>
-      <ul>
-        {rows.map((row) => (
-          <li key={row.href}>
-            <Link href={`/infrastructure/${row.href}/`} prefetch={false}>
-              {row.name}
-            </Link>
-            : {en.infrastructure.records(row.count)}
-          </li>
-        ))}
-      </ul>
-    </section>
+      <Bars caption={t.list} rows={rows} />
+    </>
   );
 }
 
@@ -88,14 +100,7 @@ function Irrigation({ rows }: { rows: { name: string; count: number }[] }): Reac
   const t = en.story.economy;
   return (
     <>
-      <h3>{t.list}</h3>
-      <ul>
-        {rows.map((row) => (
-          <li key={row.name}>
-            {row.name}: {t.projects(row.count)}
-          </li>
-        ))}
-      </ul>
+      <Bars caption={t.list} rows={rows.map((r) => ({ label: r.name, value: r.count, text: t.projects(r.count) }))} />
       <p>
         <Link href="/agriculture/" prefetch={false}>
           {t.link}
@@ -182,8 +187,8 @@ export function Story({
             <div className="card">
               <h2 id={`${id}-title`}>{title}</h2>
               <p>{text}</p>
-              <p>{legend}</p>
-              <p>{limits}</p>
+              <p className="fine">{legend}</p>
+              <p className="fine">{limits}</p>
               {status !== 'available' && (
                 <p>{status === 'unpublished' ? en.notPublished(note) : en.story.status[status]}</p>
               )}
@@ -193,8 +198,10 @@ export function Story({
               {id === 'risk' && shown(id) && <Risk />}
               {id === 'explore' && shown(id) && <Explore />}
               {sources.length > 0 && (
-                <>
-                  <h3>{en.source}</h3>
+                <details className="sources">
+                  <summary>
+                    <h3>{en.source}</h3>
+                  </summary>
                   <ul>
                     {sources.map((s) => (
                       <li key={`${s.title} ${s.url}`}>
@@ -203,7 +210,7 @@ export function Story({
                       </li>
                     ))}
                   </ul>
-                </>
+                </details>
               )}
             </div>
           </section>

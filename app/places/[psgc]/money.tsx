@@ -3,6 +3,8 @@ import type { ReactElement } from 'react';
 import type { Bucket, TownLine, TownMoney } from '../../../lib/barangays.ts';
 import { peso } from '../../../lib/format.ts';
 import { en } from '../../../lib/strings.ts';
+import { byYear } from '../../../lib/town.ts';
+import { Bars } from '../../bars.tsx';
 
 const BUCKETS: readonly Bucket[] = ['one', 'several', 'town'];
 
@@ -71,12 +73,22 @@ export function Money({ name, money, byTitle }: Props): ReactElement {
   const { total, buckets, barangays, unnamed, lines, twoTowns } = money;
   // The City's lines are placed by area, so none is missed for how its title is written.
   const notCounted = byTitle && <p>{t.notCounted(name)}</p>;
+  const years = byYear(lines).map(({ year, buckets: of }) => {
+    const found = BUCKETS.reduce((n, b) => n + of[b].lines, 0);
+    const value = BUCKETS.reduce((n, b) => n + of[b].centavos, 0);
+    // A year without a line is not a year of zero pesos.
+    return { label: year, value, text: found > 0 ? peso(value) : en.atlas.noLine };
+  });
+  const own = barangays
+    .filter((b) => b.lines > 0)
+    .slice(0, 10)
+    .map((b) => ({ label: b.name, value: b.centavos, text: peso(b.centavos), href: `/places/${b.code}/` }));
   return (
     <>
       <h2>{t.title(name)}</h2>
       {total.lines > 0 ? (
         <>
-          <p>
+          <p className="atlas-total">
             <strong>{peso(total.centavos)}</strong>
           </p>
           <p>{t.neighbour}</p>
@@ -96,6 +108,8 @@ export function Money({ name, money, byTitle }: Props): ReactElement {
               </div>
             ))}
           </dl>
+          <Bars caption={t.perYear(name)} rows={years} />
+          <Bars caption={t.perBarangay} rows={own} />
           {barangays.length > 0 && (
             <>
               <h3>{t.ranking}</h3>

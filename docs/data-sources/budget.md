@@ -59,6 +59,8 @@ Real rows recorded from the URLs above on 2026-12-25, trimmed.
 
 BILO-018 and BILO-022 set a rule of no totals, because lines can be merged or nested. On 2026-12-29 Tristan approved one exception (BILO-044): enacted lines, 2022 to 2026, may be added up per town and per barangay, labelled as added up by BetterIloilo. Everything else keeps the rule: no provincial total, no proposed amounts, no FY2027 stages, no infrastructure or irrigation totals.
 
+The map at `/map/` and the files `/map/towns/<code>.json` use the same sums. The province view shows each town's own total and no sum across towns.
+
 A line is placed by the barangay names in its title, in one of three buckets:
 
 - **One barangay:** the title names one of the town's barangays and no other place. Only these add to a barangay's amount.

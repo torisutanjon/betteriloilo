@@ -256,3 +256,15 @@ test('the transport page maps and lists terminals and named roads, with the lice
     assert.match(html, text);
   assert.match(page('index.html'), /<nav\b[\s\S]*href="\/transport\/"[\s\S]*<\/nav>/);
 });
+
+test('the culture and transport pages graph the mapped points per area', () => {
+  for (const [path, caption, unit] of [
+    ['culture/index.html', 'Mapped places per area', '1 place'],
+    ['transport/index.html', 'Mapped terminals per area', '1 terminal'],
+  ]) {
+    const graph = /<figure class="bars">[\s\S]*?<\/figure>/.exec(page(path))?.[0] ?? '';
+    assert.ok(graph.includes(caption), path);
+    assert.ok(graph.includes('Coverage is uneven: a low count may mean unmapped.'), path);
+    assert.ok(graph.includes(`Synthetic City: ${unit}<span`), path);
+  }
+});

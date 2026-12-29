@@ -6,6 +6,7 @@ import { mapPaths, readPlaces } from '../../lib/places.ts';
 import { en } from '../../lib/strings.ts';
 import { Place } from '../../pipeline/adapters/osm.ts';
 import { dataDir } from '../../pipeline/store.ts';
+import { Bars } from '../bars.tsx';
 import { Provenance } from '../provenance.tsx';
 import { Search } from './search.tsx';
 
@@ -46,6 +47,10 @@ export default function CulturePage(): ReactElement {
     .filter((g) => g.places.length > 0)
     .toSorted((a, b) => a.area.localeCompare(b.area));
 
+  const counts = groups
+    .map((g) => ({ label: g.area, value: g.places.length, text: t.count(g.places.length) }))
+    .toSorted((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+
   return (
     <main>
       <h1>{t.title}</h1>
@@ -63,7 +68,7 @@ export default function CulturePage(): ReactElement {
         {spots.map((s) => {
           const [cx, cy] = map.point(s.coordinates).split(' ');
           return (
-            <circle key={s.osmId} cx={cx} cy={cy} r={4} fill="#7a3000" stroke="#fff">
+            <circle key={s.osmId} cx={cx} cy={cy} r={4} fill="#F2A93B" stroke="#0E1B2A">
               <title>{s.name}</title>
             </circle>
           );
@@ -72,6 +77,7 @@ export default function CulturePage(): ReactElement {
       <p>
         <a href="https://www.openstreetmap.org/copyright">{t.attribution}</a> {t.licence}
       </p>
+      <Bars caption={t.chart} rows={counts} />
       <Search groups={groups} />
       <Provenance places={{ dataset: data.dataset, disclaimer: places.disclaimer }} />
     </main>

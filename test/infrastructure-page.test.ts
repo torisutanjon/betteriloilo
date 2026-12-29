@@ -21,7 +21,8 @@ const CAVEATS = [
 const places = { '0990100000': 'Synthetic road', '0991000000': 'Synthetic city drainage', 'not-placed': 'Synthetic unnamed bridge' };
 
 test('the index links every place, in the drawing and in a list with its record count', () => {
-  const html = page('infrastructure/index.html');
+  // <main> only: the header brand is an svg too.
+  const html = page('infrastructure/index.html').split('<main')[1] ?? '';
   const [, list = ''] = html.split('</svg>');
   const svg = /<svg\b[\s\S]*<\/svg>/.exec(html)?.[0] ?? '';
   for (const code of ['0990100000', '0991000000']) {
@@ -56,4 +57,11 @@ test('only places and not-placed have pages', () => {
 
 test('the navigation links to infrastructure', () => {
   assert.match(page('index.html'), /<nav\b[\s\S]*href="\/infrastructure\/"[\s\S]*<\/nav>/);
+});
+
+test('the index graphs records per place and shades the map by them', () => {
+  const html = page('infrastructure/index.html').split('<main')[1] ?? '';
+  assert.ok(html.includes('<figcaption>Records per place: number of records, not pesos.</figcaption>'));
+  assert.match(html, /<path[^>]*style="fill:#C9574F"/);
+  assert.match(html, /<ul class="classes">[\s\S]*200\+/);
 });

@@ -6,6 +6,7 @@ import { mapPaths, readPlaces } from '../../lib/places.ts';
 import { en } from '../../lib/strings.ts';
 import { Place, Road } from '../../pipeline/adapters/osm.ts';
 import { dataDir } from '../../pipeline/store.ts';
+import { Bars } from '../bars.tsx';
 import { Provenance } from '../provenance.tsx';
 
 export const metadata: Metadata = { title: 'Transport - BetterIloilo' };
@@ -54,6 +55,10 @@ export default function TransportPage(): ReactElement {
     .filter((g) => g.stops.length > 0)
     .toSorted((a, b) => a.area.localeCompare(b.area));
 
+  const counts = groups
+    .map((g) => ({ label: g.area, value: g.stops.length, text: t.count(g.stops.length) }))
+    .toSorted((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+
   return (
     <main>
       <h1>{t.title}</h1>
@@ -70,12 +75,12 @@ export default function TransportPage(): ReactElement {
         ))}
         {classes.map((c) => (
           // A style, not an attribute: the stylesheet fills and strokes map paths.
-          <path key={c.highway} className="road" d={c.d} style={{ fill: 'none', stroke: '#555', strokeWidth: 1 }} />
+          <path key={c.highway} className="road" d={c.d} style={{ fill: 'none', stroke: '#D9D4C7', strokeWidth: 1 }} />
         ))}
         {stops.map((s) => {
           const [cx, cy] = map.point(s.coordinates).split(' ');
           return (
-            <circle key={s.osmId} cx={cx} cy={cy} r={4} fill="#7a3000" stroke="#fff">
+            <circle key={s.osmId} cx={cx} cy={cy} r={4} fill="#F2A93B" stroke="#0E1B2A">
               <title>{s.name}</title>
             </circle>
           );
@@ -85,6 +90,7 @@ export default function TransportPage(): ReactElement {
         <a href="https://www.openstreetmap.org/copyright">{en.culture.attribution}</a> {en.culture.licence}
       </p>
       <h2>{t.terminals}</h2>
+      <Bars caption={t.chart} rows={counts} />
       {groups.map(({ area, stops: of }) => (
         <section key={area}>
           <h3>{area}</h3>

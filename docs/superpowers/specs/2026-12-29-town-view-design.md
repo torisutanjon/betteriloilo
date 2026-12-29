@@ -182,3 +182,12 @@ Not verified: phone performance, Archivo's licence and figures, and the final ma
 1. **May the site add up pesos?** This reverses the recorded "No totals" rule (BILO-018, BILO-022). I recommend yes, for enacted lines per town and barangay only, with the label in section 6. Without a yes, the map can only show line counts. Approved by Tristan, 2026-12-29.
 2. **Is "dark map, light panel" the look you want?** I would show one static mock-up before slice 2. Approved by Tristan, 2026-12-29.
 3. **Which Android phone can you test on?** The 30 FPS target has never been measured.
+
+## Changed in slice 2 (2026-12-29)
+
+- The town view opens on 2026. "2022 to 2026 together" is one choice away.
+- The tallest spike is the largest area in the current view, still linear. The legend gives that amount and says heights are not comparable between years or towns.
+- Spikes are built now and are the default, with a Blocks switch.
+- There are two metrics: money and number of budget lines.
+- In the province view, towns stand by their own total. No provincial sum is shown.
+- There are four graphs: split bar, year columns, ranked bars and a dot plot of every line.

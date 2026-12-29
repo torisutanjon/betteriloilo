@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
-import { enactedCounts, readInfrastructure } from '../../lib/infrastructure.ts';
+import { readBudget } from '../../lib/budget.ts';
 import { mapPaths, readPlaces, unitShapes } from '../../lib/places.ts';
 import { en } from '../../lib/strings.ts';
 import { tileNames } from '../../lib/tiles.ts';
+import { townTotals } from '../../lib/totals.ts';
 import { dataDir, readLive } from '../../pipeline/store.ts';
 import { Provenance } from '../provenance.tsx';
 import { Explorer } from './explorer.tsx';
@@ -16,25 +17,17 @@ export default function MapPage(): ReactElement {
   const map = places && mapPaths(places.units);
   const shapes = places && unitShapes(places.units);
   const tiles = tileNames(readLive(dataDir)?.datasets.find((d) => d.id === 'hazards')?.files ?? []);
-  const infrastructure = readInfrastructure(dataDir);
-  // Enacted record counts by place, for all years and for each year.
-  const counts: Record<string, Record<string, number>> = {};
-  if (infrastructure) {
-    const { projects, places: at } = infrastructure;
-    counts.all = enactedCounts(projects, at.areas).byPlace;
-    const years = projects.filter((p) => p.lines[0].amounts.some((a) => a.stage === 'gaa')).flatMap((p) => p.lines);
-    for (const year of new Set(years.map((l) => l.year)))
-      counts[year] = enactedCounts(
-        projects.filter((p) => p.lines.some((l) => l.year === year)),
-        at.areas,
-      ).byPlace;
-  }
+  const budget = places && readBudget(dataDir);
+  const dataset = budget?.datasets.find((d) => d.id === 'budget-gaa');
+  const totals = places && budget && dataset ? townTotals(places, budget.lines) : {};
   return (
     <main>
-      <h1 id="map-heading">{en.map}</h1>
-      {map && shapes && (
-        <>
-          <Explorer units={shapes.units} holes={shapes.holes} counts={counts} tiles={tiles}>
+      <div className="atlas-frame">
+        <h1 id="map-heading" className="hidden-text">
+          {en.mapHeading}
+        </h1>
+        {map && shapes && (
+          <Explorer units={shapes.units} holes={shapes.holes} totals={totals} tiles={tiles}>
             <p>{en.legend}</p>
             <svg className="map" viewBox={map.viewBox} aria-labelledby="map-heading">
               {map.paths.map((p) => (
@@ -45,6 +38,10 @@ export default function MapPage(): ReactElement {
               ))}
             </svg>
           </Explorer>
+        )}
+      </div>
+      {map && shapes && (
+        <>
           <p>
             {en.explorer.notOnMap} <Link href="/budget/">{en.explorer.budgetLink}</Link>,{' '}
             <Link href="/agriculture/">{en.explorer.irrigationLink}</Link>.
@@ -70,6 +67,7 @@ export default function MapPage(): ReactElement {
         </>
       )}
       <Provenance places={places} />
+      {dataset && <Provenance places={{ dataset, disclaimer: null }} />}
     </main>
   );
 }
