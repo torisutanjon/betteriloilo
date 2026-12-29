@@ -213,6 +213,49 @@ test('a shared line gives a barangay no money', () => {
   assert.equal(money.unnamed, barangays['Santa Barbara'].length - 2);
 });
 
+const inBarangay = (name: string): string => `Building, Barangay ${name}, Santa Barbara, Iloilo`;
+
+test('a one-barangay line credits its barangay', () => {
+  const money = townMoney(
+    [
+      line(inBarangay('Cafe'), 100),
+      line(inBarangay('Balabag'), 200),
+      line(inBarangay('Pungsod'), 500),
+      line(inBarangay('Balabag'), 300),
+      line(inBarangay('Buayahon'), 100),
+    ],
+    santaBarbaraTown,
+    areas,
+  );
+  assert.deepEqual(
+    money.barangays.map(({ name, centavos, lines, shared }) => ({ name, centavos, lines, shared })),
+    [
+      { name: 'Balabag', centavos: 500, lines: 2, shared: 0 },
+      { name: 'Pungsod', centavos: 500, lines: 1, shared: 0 },
+      { name: 'Buayahon', centavos: 100, lines: 1, shared: 0 },
+      { name: 'Cafe', centavos: 100, lines: 1, shared: 0 },
+    ],
+  );
+  assert.equal(money.unnamed, barangays['Santa Barbara'].length - 4);
+});
+
+test('lines are newest then largest, with their merged count and source', () => {
+  const merged = line(oneLine, 100, { year: '2025' });
+  merged.mergedLines = 3;
+  merged.amounts[0].url = 'https://example.test/amount';
+  const old = line(oneLine, 900, { year: '2023' });
+  const large = line(oneLine, 500, { year: '2025' });
+  const money = townMoney([old, merged, large], santaBarbaraTown, areas);
+  assert.deepEqual(
+    money.lines.map(({ id, mergedLines, url }) => ({ id, mergedLines, url })),
+    [
+      { id: large.id, mergedLines: 1, url: large.url },
+      { id: merged.id, mergedLines: 3, url: 'https://example.test/amount' },
+      { id: old.id, mergedLines: 1, url: old.url },
+    ],
+  );
+});
+
 test('a line naming two towns is listed in both and added to neither', () => {
   const DIVERSION =
     'Dumangas-Barotac Nuevo Diversion Road, Barangay Agcuyawan Calsada - Barangay Agcuyawan Pulo, Barotac Nuevo, Iloilo - Barangay Bolilao, Dumangas, Iloilo - Sta. 0 + 000 - Sta. 1 + 140';
@@ -224,6 +267,9 @@ test('a line naming two towns is listed in both and added to neither', () => {
     assert.equal(money.twoTowns.length, 1);
     assert.deepEqual(money.total, { centavos: 0, lines: 0 });
     assert.deepEqual(money.lines, []);
+    assert.deepEqual(money.barangays, []);
+    const empty = { centavos: 0, lines: 0 };
+    assert.deepEqual(money.buckets, { one: empty, several: empty, town: empty });
   }
 });
 
