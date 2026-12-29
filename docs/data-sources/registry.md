@@ -157,6 +157,13 @@ Updates the `nia` row above; see [agriculture.md](agriculture.md).
 
 - `https://flow.nia.gov.ph/api/projects`: official JSON, no auth, undocumented. Used. Read 2026-12-29: the site states "All content is in the public domain unless otherwise stated"; no robots.txt (app HTML).
 
+## Culture and heritage (BILO-031)
+
+See [culture.md](culture.md).
+
+- `https://huggingface.co/datasets/bettergovph/ph-osm-pmtiles` (OpenStreetMap, HOT export, ODbL 1.0): used, byte ranges only, pinned revision and sha256. Read 2026-12-29.
+- `dot`, `nhcp`: not used.
+
 ## Blockers and fallbacks
 
 - DPWH challenged -> bg-data #19 / transparency JSON; or FOI/written request.
