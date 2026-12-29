@@ -59,7 +59,9 @@ The maintainers track tickets with [Hive](https://github.com/torisutanjon/hive) 
 
 ## Data submissions and corrections
 
-Open an issue with the source URL, what it shows, and what is wrong or missing. A claim without a source is not published.
+Use an [issue form](https://github.com/torisutanjon/betteriloilo/issues/new/choose): data correction, broken link or missing dataset. Give the source URL, what it shows, and what is wrong or missing. A claim without a source is not published. Issues are public: include no personal data.
+
+A maintainer checks the report against its source and edits or deletes any that holds personal data. An accepted correction ships in a new release and is added to the top of `corrections` in `lib/corrections.ts` (append-only, shown at `/feedback/`).
 
 ## Data rules
 
