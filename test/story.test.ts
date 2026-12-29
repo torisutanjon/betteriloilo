@@ -44,11 +44,11 @@ test('scenes say what can be shown and where it comes from', async () => {
   const missing = resolveScenes(places(null));
   assert.deepEqual(
     missing.map((s) => s.id),
-    ['where', 'discover', 'people', 'money', 'building', 'contracts'],
+    ['where', 'discover', 'people', 'money', 'building', 'contracts', 'services', 'economy', 'risk', 'explore'],
   );
   assert.deepEqual(
     missing.map((s) => s.status),
-    ['available', 'available', 'missing', 'missing', 'missing', 'missing'],
+    ['available', 'available', 'missing', 'missing', 'missing', 'missing', 'missing', 'missing', 'missing', 'available'],
   );
 
   const closed = resolveScenes(places(dataset('population-2024', 'unverified', 'Synthetic restriction')));
@@ -73,7 +73,7 @@ test('scenes say what can be shown and where it comes from', async () => {
   const proposed = dataset('budget-2027-proposed', 'permitted', null);
   const full = resolveScenes(places(null), [gaa, proposed]);
   assert.deepEqual(
-    full.slice(3).map((s) => s.status),
+    full.slice(3, 6).map((s) => s.status),
     ['available', 'available', 'missing'],
   );
   assert.deepEqual(full[3].sources, [source('boundaries'), source('budget-gaa'), source('budget-2027-proposed')]);
@@ -83,6 +83,26 @@ test('scenes say what can be shown and where it comes from', async () => {
   assert.deepEqual(
     resolveScenes(places(null), [gaa]).slice(3, 5).map((s) => s.status),
     ['missing', 'available'],
+  );
+});
+
+test('the last chapters need their datasets and leave the map still', async () => {
+  const { resolveScenes } = await import('../lib/story.ts');
+  const statuses = (...ids: string[]): string[] =>
+    resolveScenes(places(null), ids.map((id) => dataset(id, 'permitted', null)))
+      .slice(6)
+      .map((s) => s.status);
+  assert.deepEqual(statuses(), ['missing', 'missing', 'missing', 'available']);
+  assert.deepEqual(statuses('irrigation'), ['missing', 'available', 'missing', 'available']);
+  assert.deepEqual(statuses('hazards'), ['missing', 'missing', 'available', 'available']);
+  assert.deepEqual(statuses('facilities'), ['available', 'missing', 'missing', 'available']);
+  const closed = resolveScenes(places(null), [dataset('hazards', 'unverified', 'Synthetic restriction')]);
+  assert.equal(closed[8].status, 'unpublished');
+  const last = resolveScenes(places(null)).slice(6);
+  for (const s of last) assert.deepEqual([s.camera, s.layers], [last[0].camera, last[0].layers]);
+  assert.deepEqual(
+    last.map((s) => s.metric),
+    [null, 'projects', null, null],
   );
 });
 
@@ -105,7 +125,7 @@ test('the homepage tells the story without JavaScript or WebGL', () => {
     .replaceAll('<!-- -->', '');
   const section = (id: string): string => new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</div></section>`).exec(html)?.[0] ?? '';
   const nav = /<nav\b[^>]*aria-label="Chapters"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
-  for (const id of ['where', 'discover', 'people', 'money', 'building', 'contracts']) {
+  for (const id of ['where', 'discover', 'people', 'money', 'building', 'contracts', 'services', 'economy', 'risk', 'explore']) {
     assert.ok(section(id), `section ${id}`);
     assert.ok(nav.includes(`href="#${id}"`), `nav ${id}`);
   }
@@ -132,6 +152,19 @@ test('the homepage tells the story without JavaScript or WebGL', () => {
   assert.ok(section('contracts').includes(en.story.status.missing));
   assert.ok(section('contracts').includes('No procurement source with clear reuse rights is in this release.'));
   assert.doesNotMatch(section('contracts'), new RegExp(`<h3>${en.source}</h3>`));
+
+  assert.ok(section('services').includes(en.story.status.missing));
+  assert.ok(section('services').includes('No facility source with clear reuse rights is in this release.'));
+  const economy = section('economy');
+  assert.match(economy, /Synthetic Municipality: 2 projects</);
+  assert.match(economy, /<a[^>]*href="\/agriculture\/"/);
+  assert.doesNotMatch(economy, /₱/);
+  const risk = section('risk');
+  for (const { name } of Object.values(en.hazards.layers)) assert.ok(risk.includes(name), name);
+  for (const note of en.hazards.notes) assert.ok(risk.includes(note), note);
+  assert.match(risk, /<a[^>]*href="\/hazards\/"/);
+  for (const href of ['map', 'places', 'data'])
+    assert.match(section('explore'), new RegExp(`<a[^>]*href="/${href}/"`), href);
 });
 
 test('the map worker ships unchanged with the site', () => {
