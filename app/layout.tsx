@@ -48,6 +48,9 @@ export default function RootLayout({ children }: { children: ReactNode }): React
             <li>
               <Link href="/data/">{en.nav.data}</Link>
             </li>
+            <li>
+              <Link href="/feedback/">{en.nav.feedback}</Link>
+            </li>
           </ul>
         </nav>
         <div id="main" tabIndex={-1}>

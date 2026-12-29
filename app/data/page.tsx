@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { day } from '../../lib/format.ts';
 import type { Release } from '../../lib/schemas.ts';
+import { en } from '../../lib/strings.ts';
 import { dataDir, readChecks, readLive } from '../../pipeline/store.ts';
 import type { Check } from '../../pipeline/store.ts';
 import { Checked } from '../provenance.tsx';
@@ -86,6 +88,9 @@ export default function DataCatalog(): ReactElement {
   return (
     <main>
       <h1>Data catalog</h1>
+      <p>
+        <Link href="/feedback/">{en.report}</Link>
+      </p>
       {release === null ? (
         <p>No data release is included in this build.</p>
       ) : (

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { day } from '../lib/format.ts';
 import type { Places } from '../lib/places.ts';
@@ -52,6 +53,9 @@ export function Provenance({ places }: { places: Pick<Places, 'dataset' | 'discl
         <dd>{rights.attribution}</dd>
       </dl>
       <Checked check={readChecks(dataDir)[places.dataset.id]} />
+      <p>
+        <Link href="/feedback/">{en.report}</Link>
+      </p>
     </section>
   );
 }

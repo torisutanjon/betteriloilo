@@ -1,0 +1,33 @@
+name: Broken link
+description: A link does not work or goes to the wrong place.
+title: "Broken link: "
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Do not include personal data.
+  - type: input
+    id: subject
+    attributes:
+      label: Page or dataset
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source URL
+      description: The broken link, or where it should point.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I included no personal data.
+          required: true
