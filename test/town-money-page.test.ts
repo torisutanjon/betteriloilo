@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import test from 'node:test';
+import { createElement } from 'react';
+import type { FunctionComponent } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ts from 'typescript';
+import type { TownMoney } from '../lib/barangays.ts';
+
+// .fixture-out/ is built from synthetic data by test/fixture-site.ts.
+const page = (path: string): string =>
+  readFileSync(new URL(`../.fixture-out/${path}`, import.meta.url), 'utf8')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+    .replaceAll('<!-- -->', '')
+    .replaceAll('&#x27;', "'")
+    .replaceAll('&quot;', '"')
+    .replaceAll('&amp;', '&');
+const place = (code: string): string => page(`places/${code}/index.html`);
+
+const town = place('0990100000');
+const tables = [...town.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)].map((m) => m[1].split('</tr>').filter(Boolean));
+const row = (rows: string[] | undefined, text: string): string => {
+  const found = rows?.find((r) => r.includes(text));
+  assert.ok(found, text);
+  return found;
+};
+
+const CAUTION =
+  "Money set aside in the national budget. Not the town's own budget, not proof it was spent or built. Only lines naming Iloilo are included.";
+
+test('a town page adds up its enacted lines and says who added them', () => {
+  for (const text of [
+    'National budget lines naming Synthetic Municipality',
+    '₱7,000.00',
+    'Added up by BetterIloilo from 3 budget lines',
+    '2022 to 2026',
+    CAUTION,
+    'Most enacted lines naming Iloilo are public works. Coverage differs by year.',
+    'BetterGov.ph Budget API',
+  ])
+    assert.ok(town.includes(text), text);
+});
+
+test('all three buckets are shown with their amounts', () => {
+  for (const [label, amount] of [
+    ['Names one barangay', '₱1,000.00'],
+    ['Names several barangays (shared, not split)', '₱2,000.00'],
+    ['Town-wide, or barangay not clearly stated', '₱4,000.00'],
+  ])
+    assert.ok(town.includes(`<div><dt>${label}</dt><dd>${amount}, 1 budget line</dd></div>`), label);
+});
+
+test('barangays are ranked, and one without its own line shows no amount', () => {
+  assert.equal(tables[0]?.length, 2);
+  assert.ok(tables[0][0].includes('Second Village'));
+  assert.ok(row(tables[0], 'Second Village').includes('₱1,000.00'));
+  assert.ok(row(tables[0], 'Second Village').includes('href="/places/0990100002/"'));
+  const third = row(tables[0], 'Third Village');
+  assert.ok(third.includes('No line of its own'));
+  assert.ok(third.includes('named in 1 shared line'));
+  assert.doesNotMatch(third, /₱/);
+  assert.ok(town.includes('No line was found for the other 1 barangay. That does not mean it received nothing.'));
+  assert.ok(town.includes('A name it does not recognise is counted as not clearly stated.'));
+});
+
+test('every line has its year, bucket and source link', () => {
+  const lines = tables[1];
+  assert.equal(lines?.length, 3);
+  for (const r of lines) {
+    assert.match(r, /href="https:\/\/example\.org\//);
+    assert.match(r, /2025/);
+    assert.match(r, /Names one barangay|Names several barangays|Town-wide/);
+  }
+  assert.ok(row(lines, 'Synthetic hall').includes('covers 2 lines'));
+});
+
+test('the City page is separate', () => {
+  const city = place('0991000000');
+  for (const text of ['₱6,000.00', 'from 2 budget lines']) assert.ok(city.includes(text), text);
+});
+
+test('province and barangay pages have no money', () => {
+  for (const code of ['0990000000', '0990100001', '0990100002']) assert.doesNotMatch(place(code), /₱|Added up by/, code);
+});
+
+test('no page calls this the budget of the town', () => {
+  // The caution says it is not the town's own budget.
+  assert.doesNotMatch(town.replaceAll(CAUTION, ''), /town's budget|municipal budget/i);
+  assert.doesNotMatch(town, /Proposed/);
+});
+
+test('a town with no line does not show zero pesos', async () => {
+  // Node strips types but not JSX. Nothing is linked without a line, so next/link only has to resolve.
+  registerHooks({
+    resolve: (specifier, context, next) => next(specifier === 'next/link' ? 'next/link.js' : specifier, context),
+    load: (url, context, next) => {
+      if (!url.endsWith('.tsx')) return next(url, context);
+      const { outputText } = ts.transpileModule(readFileSync(new URL(url), 'utf8'), {
+        compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext },
+      });
+      return { format: 'module', source: outputText, shortCircuit: true };
+    },
+  });
+  const file = '../app/places/[psgc]/money.tsx';
+  const { Money } = (await import(file)) as { Money: FunctionComponent<{ name: string; money: TownMoney }> };
+  const none = { centavos: 0, lines: 0 };
+  const money: TownMoney = {
+    total: none,
+    buckets: { one: none, several: none, town: none },
+    barangays: [],
+    unnamed: 3,
+    lines: [],
+    twoTowns: [],
+  };
+  const html = renderToStaticMarkup(createElement(Money, { name: 'Nowhere', money }));
+  assert.ok(html.includes('No enacted line naming Nowhere was found, 2022 to 2026. That does not mean it received nothing.'));
+  assert.doesNotMatch(html, /₱/);
+});

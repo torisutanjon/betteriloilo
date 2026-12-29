@@ -63,7 +63,7 @@ function read(text: string, at: number, names: Name[]): Found | null {
   return null;
 }
 
-const isTown = ({ type }: Area): boolean =>
+export const isTown = ({ type }: Area): boolean =>
   type === 'municipality' || type === 'component_city' || type === 'highly_urbanized_city';
 
 export function matchBarangays(title: string, town: Area, areas: Area[]): Match {

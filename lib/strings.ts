@@ -1,3 +1,4 @@
+import type { Bucket } from './barangays.ts';
 import type { Area, Stage } from './schemas.ts';
 import type { SceneId } from './story.ts';
 
@@ -127,6 +128,34 @@ export const en = {
     absent: 'Not in this version',
     covers: (lines: number): string => `covers ${lines} lines`,
     expenseClass: (code: string): string => `Expense class: ${code}`,
+  },
+  townMoney: {
+    title: (name: string): string => `National budget lines naming ${name}`,
+    addedUp: (n: number): string =>
+      `Added up by BetterIloilo from ${n} budget ${n === 1 ? 'line' : 'lines'}, enacted budgets 2022 to 2026.`,
+    caution:
+      "Money set aside in the national budget. Not the town's own budget, not proof it was spent or built. Only lines naming Iloilo are included.",
+    mix: 'Most enacted lines naming Iloilo are public works. Coverage differs by year.',
+    none: (name: string): string =>
+      `No enacted line naming ${name} was found, 2022 to 2026. That does not mean it received nothing.`,
+    buckets: {
+      one: 'Names one barangay',
+      several: 'Names several barangays (shared, not split)',
+      town: 'Town-wide, or barangay not clearly stated',
+    } satisfies Record<Bucket, string>,
+    count: (n: number): string => `${n} budget ${n === 1 ? 'line' : 'lines'}`,
+    ranking: 'Barangays named in budget lines',
+    amount: 'Amount',
+    sharedLines: 'Shared lines',
+    countedAs: 'Counted as',
+    shared: (n: number): string => `named in ${n} shared ${n === 1 ? 'line' : 'lines'}`,
+    noOwn: 'No line of its own',
+    unnamed: (n: number): string =>
+      `No line was found for the other ${n} ${n === 1 ? 'barangay' : 'barangays'}. That does not mean ${n === 1 ? 'it' : 'they'} received nothing.`,
+    matching:
+      "Barangays are read from the line's title by a program. A name it does not recognise is counted as not clearly stated.",
+    twoTowns: 'Lines that also name another town. They are not in the total above.',
+    table: 'Every budget line in this total',
   },
   infrastructure: {
     title: 'Infrastructure records naming Iloilo',

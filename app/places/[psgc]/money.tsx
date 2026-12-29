@@ -1,0 +1,131 @@
+import Link from 'next/link';
+import type { ReactElement } from 'react';
+import type { Bucket, TownLine, TownMoney } from '../../../lib/barangays.ts';
+import { peso } from '../../../lib/format.ts';
+import { en } from '../../../lib/strings.ts';
+
+const BUCKETS: readonly Bucket[] = ['one', 'several', 'town'];
+
+const link = ({ code, name }: { code: string; name: string }): ReactElement => (
+  <Link href={`/places/${code}/`} prefetch={false}>
+    {name}
+  </Link>
+);
+
+function Table({ label, head, children }: { label: string; head: string[]; children: ReactElement[] }): ReactElement {
+  return (
+    // A scrollable region must be reachable by keyboard.
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    <section className="scroll" aria-label={label} tabIndex={0}>
+      <table>
+        <thead>
+          <tr>
+            {head.map((name) => (
+              <th key={name} scope="col">
+                {name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </section>
+  );
+}
+
+function Lines({ label, lines }: { label: string; lines: TownLine[] }): ReactElement {
+  const { townMoney: t } = en;
+  const head = [en.story.money.year, en.budget.item, en.infrastructure.agency, t.countedAs, t.amount];
+  return (
+    <Table label={label} head={head}>
+      {lines.map((l) => (
+        <tr key={l.id}>
+          <td>{l.year}</td>
+          <th scope="row">
+            {l.title}
+            {l.mergedLines > 1 && <small> ({en.budget.covers(l.mergedLines)})</small>}
+          </th>
+          <td>{l.agency}</td>
+          <td>
+            {t.buckets[l.bucket]}
+            {l.barangays.map((b, n) => (
+              <span key={b.code}>
+                {n > 0 ? ', ' : ': '}
+                {link(b)}
+              </span>
+            ))}
+          </td>
+          <td>
+            <a href={l.url}>{peso(l.centavos)}</a>
+          </td>
+        </tr>
+      ))}
+    </Table>
+  );
+}
+
+export function Money({ name, money }: { name: string; money: TownMoney }): ReactElement {
+  const { townMoney: t } = en;
+  const { total, buckets, barangays, unnamed, lines, twoTowns } = money;
+  return (
+    <>
+      <h2>{t.title(name)}</h2>
+      {total.lines === 0 && twoTowns.length === 0 ? (
+        <p>{t.none(name)}</p>
+      ) : (
+        <>
+          {total.lines > 0 && (
+            <>
+              <p>
+                <strong>{peso(total.centavos)}</strong>
+              </p>
+              <p>{t.addedUp(total.lines)}</p>
+            </>
+          )}
+          <p>{t.caution}</p>
+          <p>{t.mix}</p>
+          {total.lines > 0 && (
+            <>
+              <dl>
+                {BUCKETS.map((bucket) => (
+                  <div key={bucket}>
+                    <dt>{t.buckets[bucket]}</dt>
+                    {/* An empty bucket shows no amount: nothing found is not zero pesos. */}
+                    <dd>
+                      {buckets[bucket].lines > 0 && `${peso(buckets[bucket].centavos)}, `}
+                      {t.count(buckets[bucket].lines)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {barangays.length > 0 && (
+                <>
+                  <h3>{t.ranking}</h3>
+                  <Table label={t.ranking} head={[en.types.barangay, t.amount, t.sharedLines]}>
+                    {barangays.map((b) => (
+                      <tr key={b.code}>
+                        <th scope="row">{link(b)}</th>
+                        <td>{b.lines > 0 ? peso(b.centavos) : t.noOwn}</td>
+                        <td>{b.shared > 0 && t.shared(b.shared)}</td>
+                      </tr>
+                    ))}
+                  </Table>
+                </>
+              )}
+              {unnamed > 0 && <p>{t.unnamed(unnamed)}</p>}
+              <p>{t.matching}</p>
+              <h3>{t.table}</h3>
+              <Lines label={t.table} lines={lines} />
+            </>
+          )}
+          {twoTowns.length > 0 && (
+            <>
+              <p>{t.twoTowns}</p>
+              <Lines label={t.twoTowns} lines={twoTowns} />
+            </>
+          )}
+        </>
+      )}
+    </>
+  );
+}
