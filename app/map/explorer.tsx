@@ -67,6 +67,7 @@ const OVERLAYS: Record<Overlay, { path: string; colour: string; layer: AddLayerO
   },
 };
 const POINTS = ['culture', 'terminals'];
+const TURN = 'M4 4v5h5M4.6 14a8 8 0 1 0 1.7-7.6L4 9'; // rotate left; mirrored for right
 // Top-most first is what MapLibre returns, which is this order: something standing, its flat area, then a unit.
 const HITS = ['spikes', 'blocks', 'areas-hit', 'units-hit', 'city-hit'];
 const NONE: Sum = { centavos: 0, lines: 0 };
@@ -144,6 +145,7 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
   const stage = useRef<Stage | null>(null);
   const latest = useRef<State | null>(null);
   const shown = useRef<{ hazard: string | null }>({ hazard: null });
+  const outline = useMemo(() => holes.flat(), [holes]);
   const describe = useRef<(psgc: string, name: string) => string>((_, name) => name);
   const t = en.explorer;
   const a = en.atlas;
@@ -361,7 +363,7 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
     let stale = false;
     const done = (): void => setDrawn({ key: place ?? 'all' });
     const bounds = boundsOf(units, place);
-    fly(live, bounds, place !== null);
+    fly(live, place === null ? null : bounds, outline);
     // The place before must not stand, huge, during the flight.
     on.draw([], 0);
     const draw = async (): Promise<void> => {
@@ -381,7 +383,7 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
       stale = true;
       live.off('moveend', done);
     };
-  }, [mode, place, epoch, units]);
+  }, [mode, place, epoch, units, outline]);
 
   useEffect(() => {
     if (mode === 'live' && drawn?.key === (place ?? 'all')) stage.current?.raise(values);
@@ -430,7 +432,7 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
     if (buckets.one.lines === 0) return a.noneOnMap;
     return metric === 'money'
       ? a.onMap(peso(buckets.one.centavos), peso(total.centavos))
-      : a.onMap(String(buckets.one.lines), en.townMoney.count(total.lines));
+      : a.onMapLines(buckets.one.lines, en.townMoney.count(total.lines));
   };
   const standing = live && !hazard ? onMap() : null;
   const swatch = (colour: string, label: string): ReactElement => (
@@ -439,9 +441,17 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
       {label}
     </li>
   );
-  const button = (label: string, act: (on: MapLibreMap) => void): ReactElement => (
-    <button type="button" onClick={() => map.current && act(map.current)}>
-      {label}
+  const button = (label: string, path: string, act: (on: MapLibreMap) => void, mirrored = false): ReactElement => (
+    <button
+      type="button"
+      className="atlas-icon"
+      aria-label={label}
+      title={label}
+      onClick={() => map.current && act(map.current)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={path} transform={mirrored ? 'matrix(-1 0 0 1 24 0)' : undefined} />
+      </svg>
     </button>
   );
 
@@ -466,10 +476,12 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
                 </button>
               ))}
             </div>
-            {button(a.left, (on) => on.easeTo({ bearing: on.getBearing() - 30 }))}
-            {button(a.right, (on) => on.easeTo({ bearing: on.getBearing() + 30 }))}
-            {button(a.tilt, (on) => on.easeTo({ pitch: on.getPitch() > 0 ? 0 : 55 }))}
-            {button(a.reset, (on) => fly(on, boundsOf(units, place), place !== null))}
+            {button(a.left, TURN, (on) => on.easeTo({ bearing: on.getBearing() - 30 }))}
+            {button(a.right, TURN, (on) => on.easeTo({ bearing: on.getBearing() + 30 }), true)}
+            {button(a.tilt, 'M3 15l5-6h8l5 6zM12 2v4', (on) => on.easeTo({ pitch: on.getPitch() > 0 ? 0 : 55 }))}
+            {button(a.reset, 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', (on) =>
+              fly(on, place === null ? null : boundsOf(units, place), outline),
+            )}
           </div>
         )}
         {live && !hazard && (

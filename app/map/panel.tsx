@@ -95,7 +95,7 @@ function Town({ file, state, go }: { file: TownFile; state: State; go: Go }): Re
           ? a.noneOnMap
           : state.metric === 'money'
             ? a.onMap(peso(buckets.one.centavos), peso(total.centavos))
-            : a.onMap(String(buckets.one.lines), t.count(total.lines))}
+            : a.onMapLines(buckets.one.lines, t.count(total.lines))}
       </p>
       {picked && (
         <section className="atlas-pick" aria-label={picked.name}>
@@ -153,7 +153,9 @@ export function Panel({ state, go, units, totals, town, children }: Props): Reac
   useEffect(() => {
     if (last.current === place) return;
     last.current = place;
-    heading.current?.focus();
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.closest('.atlas-panel')?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }, [place]);
 
   // A file of the town shown before is not this town's.

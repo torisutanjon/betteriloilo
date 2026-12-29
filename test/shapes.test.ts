@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { areas, centre, diagonal, labels, spikes, TIERS, toShapes } from '../lib/shapes.ts';
+import { areas, centre, diagonal, fitView, labels, spikes, TIERS, toShapes } from '../lib/shapes.ts';
 import { inside } from '../pipeline/match-report.ts';
 
 type Ring = [number, number][];
@@ -72,4 +72,25 @@ test('one label point per shape, however many islands it has', () => {
   assert.equal(features.length, 1);
   assert.deepEqual(features[0].geometry, { type: 'Point', coordinates: [7, 7] });
   assert.deepEqual(features[0].properties, { psgc: '1', name: 'Carles' });
+});
+
+const even = { top: 0, right: 0, bottom: 0, left: 0 };
+
+test('fitView at pitch 0 zooms as worked out by hand', () => {
+  // 1 degree is 1/360 of the 512px world, so it fills 512px at zoom log2(360).
+  const { center, zoom, bearing } = fitView(square(-0.5, 0.5), 512, 1000, even, 0, [0]);
+  assert.ok(Math.abs(zoom - Math.log2(360)) < 1e-3, `${zoom}`);
+  assert.ok(Math.abs(center[0]) < 1e-6 && Math.abs(center[1]) < 1e-6, `${center}`);
+  assert.equal(bearing, 0);
+});
+
+test('fitView turns a diagonal strip upright in a tall frame', () => {
+  const strip: Ring = [[-1, -1], [-0.9, -1], [1, 0.9], [1, 1], [0.9, 1], [-1, -0.9]];
+  assert.equal(fitView(strip, 300, 900, even, 0, [0, -45, 45]).bearing, 45);
+});
+
+test('fitView moves the centre for uneven padding', () => {
+  // More room kept on the left and top: the shape sits right and low, so the centre goes west and north.
+  const { center } = fitView(square(-0.5, 0.5), 900, 900, { ...even, left: 100, top: 100 }, 0, [0]);
+  assert.ok(center[0] < -0.01 && center[1] > 0.01, `${center}`);
 });

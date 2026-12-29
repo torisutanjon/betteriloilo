@@ -75,6 +75,7 @@ export const en = {
   province: 'Iloilo Province: municipalities and component city',
   city: 'City of Iloilo',
   map: 'Map',
+  mapHeading: 'Map of Iloilo',
   legend: 'Solid outline: province municipalities and component city. Dashed outline: City of Iloilo, reported separately.',
   mapList: 'Places on the map',
   search: 'Search places, including barangays',
@@ -321,20 +322,25 @@ export const en = {
     choose: 'Choose a town on the map or in this list.',
     noSum: 'Each town is added up alone. No total for all of Iloilo is given.',
     metric: 'Show',
-    metrics: { money: 'Money', lines: 'Number of budget lines' },
+    metrics: { money: 'Money', lines: 'Budget lines' },
     year: 'Budget year',
-    all: '2022 to 2026 together',
+    all: '2022 to 2026',
     addedUp: (n: number, period: string): string =>
       `Added up by BetterIloilo from ${n} budget ${n === 1 ? 'line' : 'lines'}, enacted ${period.includes(' to ') ? 'budgets' : 'budget'} ${period}.`,
     onMap: (a: string, b: string): string =>
-      `${a} of ${b} names one barangay and stands on the map. The rest is counted here, not drawn.`,
+      `${a} of ${b} is in lines that name one barangay, and stands on the map. The rest is counted here, not drawn.`,
+    onMapLines: (n: number, total: string): string =>
+      `${n} of ${total} ${n === 1 ? 'names one barangay and stands' : 'name one barangay and stand'} on the map. The rest is counted here, not drawn.`,
     noneOnMap: 'No line in this view names one barangay, so nothing stands on the map.',
     noneYear: (name: string, year: string): string =>
       `No enacted line naming ${name} was found for ${year}. That does not mean it received nothing.`,
     scale: (v: string): string =>
       `Tallest: ${v}. Each colour is a quarter of it. Heights are not comparable between years or towns.`,
     flat: 'Flat: no line found',
-    split: (pct: number): string => `${pct}% names one barangay.`,
+    split: (pct: number, metric: 'money' | 'lines'): string =>
+      metric === 'money'
+        ? `${pct}% of the money is in lines that name one barangay.`
+        : `${pct}% of the lines name one barangay.`,
     years: (year: string, v: string): string => `Largest year: ${year}, ${v}. Coverage differs by year.`,
     top: (name: string, v: string): string => `${name} has the most: ${v}.`,
     dots: (v: string, year: string): string => `Each dot is one budget line. The largest is ${v}, in ${year}.`,

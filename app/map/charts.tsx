@@ -22,7 +22,7 @@ export function Split({ buckets, metric }: { buckets: Record<Bucket, Sum>; metri
   const share = (bucket: Bucket): number => (total > 0 ? valueOf(buckets[bucket], metric) / total : 0);
   return (
     <figure className="atlas-chart atlas-split">
-      <figcaption>{en.atlas.split(Math.round(share('one') * 100))}</figcaption>
+      <figcaption>{en.atlas.split(Math.round(share('one') * 100), metric)}</figcaption>
       <div className="atlas-split-bar" aria-hidden="true">
         {BUCKETS.map((bucket) => (
           <span key={bucket} style={fill(bucket, { width: percent(share(bucket)) })} />

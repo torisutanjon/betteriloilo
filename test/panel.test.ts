@@ -109,3 +109,10 @@ test('a failed load links to the place page', () => {
   assert.ok(html.includes(en.atlas.failed));
   assert.match(html, new RegExp(`href="/places/${TOWN}/?"`));
 });
+
+test('the number of lines on the map agrees in number', () => {
+  const rest = 'on the map. The rest is counted here, not drawn.';
+  assert.equal(en.atlas.onMapLines(37, '50 budget lines'), `37 of 50 budget lines name one barangay and stand ${rest}`);
+  assert.equal(en.atlas.onMapLines(1, '1 budget line'), `1 of 1 budget line names one barangay and stands ${rest}`);
+  assert.ok(render({ metric: 'lines' }).includes(en.atlas.onMapLines(1, '3 budget lines')));
+});

@@ -1,6 +1,6 @@
 // The 3D layers of /map/, on top of darkStyle().
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
-import { areas, labels, spikes } from '../../lib/shapes.ts';
+import { areas, fitView, labels, spikes } from '../../lib/shapes.ts';
 import type { Shape } from '../../lib/shapes.ts';
 
 type Bounds = [number, number, number, number];
@@ -44,7 +44,7 @@ export function darkStyle(holes: [number, number][][]): MapOptions['style'] {
         id: 'units-labels',
         type: 'symbol',
         source: 'names',
-        layout: { 'text-field': ['get', 'name'], 'text-size': 12 },
+        layout: { 'text-field': ['get', 'name'], 'text-size': 12, 'text-padding': 8 },
         paint: LABEL,
       },
     ],
@@ -217,15 +217,23 @@ export function createStage(map: MapLibreMap): Stage {
   };
 }
 
-// MapLibre itself skips the flight under reduced motion.
-export function fly(map: MapLibreMap, bounds: Bounds, town: boolean): void {
-  map.fitBounds(bounds, {
-    pitch: town ? 50 : 40,
-    bearing: town ? -15 : -20,
-    duration: 1600,
-    // The province lies on a diagonal: its bounding box has empty corners, so it needs no margin.
-    padding: town ? { top: 96, right: 32, bottom: 48, left: 32 } : { top: 48, right: 24, bottom: 0, left: 24 },
-  });
+const BEARINGS = [-30, -20, -10, 0, 10, 20, 30, 40];
+
+// MapLibre itself skips the flight under reduced motion. A town is its bounds; null is the province.
+export function fly(map: MapLibreMap, town: Bounds | null, outline: [number, number][]): void {
+  if (town) {
+    map.fitBounds(town, {
+      pitch: 50,
+      bearing: -15,
+      duration: 1600,
+      padding: { top: 96, right: 32, bottom: 48, left: 32 },
+    });
+    return;
+  }
+  const { clientWidth, clientHeight } = map.getContainer();
+  const pad =
+    clientWidth < 600 ? { top: 72, right: 16, bottom: 44, left: 16 } : { top: 88, right: 32, bottom: 40, left: 32 };
+  map.flyTo({ ...fitView(outline, clientWidth, clientHeight, pad, 40, BEARINGS), pitch: 40, duration: 1600 });
 }
 
 export const HEIGHT = { town: 0.35, province: 0.38 }; // tallest spike / diagonal: tuned by eye

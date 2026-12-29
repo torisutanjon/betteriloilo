@@ -36,7 +36,9 @@ export default function MapPage(): ReactElement {
   return (
     <main>
       <div className="atlas-frame">
-        <h1 id="map-heading">{en.map}</h1>
+        <h1 id="map-heading" className="hidden-text">
+          {en.mapHeading}
+        </h1>
         {map && shapes && (
           <Explorer units={shapes.units} holes={shapes.holes} totals={totals} tiles={tiles}>
             <p>{en.legend}</p>
