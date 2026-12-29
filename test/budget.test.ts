@@ -184,3 +184,27 @@ test('follows next_cursor over two pages, and a changed line is quarantined', as
   assert.equal(held.status, 'quarantined', held.reasons.join());
   assert.match(held.reasons.join(), /prior lines changed or missing/);
 });
+
+test('a budget document outside the pinned host is refused', () => {
+  for (const url of ['https://evil.example/a.pdf', 'https://budget-assets.bettergov.ph.evil.example/a.pdf']) {
+    const text = edit(bicamText, (j) => (j.data.rows[0].pdf_pages = { nep: url }));
+    assert.throws(() => budgetProposed.parse([raw(text)]), /pdf_pages/, url);
+  }
+});
+
+test('a changed agency, program or office is drift', async (t) => {
+  for (const field of ['agency', 'office', 'headings']) {
+    const dir = temp(t);
+    const adapter = one(budgetProposed as Adapter, URL_A);
+    const [, first] = (await run(dir, adapter, { [URL_A]: bicamText })).results;
+    assert.equal(first.status, 'published', first.reasons.join());
+    const moved = edit(bicamText, (j) => {
+      const row = j.data.rows[0];
+      if (field === 'headings') row.headings = ['Renamed', ...row.headings];
+      else row[field] = 'Renamed';
+    });
+    const [, held] = (await run(dir, adapter, { [URL_A]: moved })).results;
+    assert.equal(held.status, 'quarantined', `${field}: ${held.reasons.join()}`);
+    assert.match(held.reasons.join(), /prior lines changed or missing/, field);
+  }
+});

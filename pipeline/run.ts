@@ -70,6 +70,9 @@ export function drift(prev: Omit<Records, 'layers'>, next: Omit<Records, 'layers
   const compared = (l: BudgetLine): unknown => [
     l.year,
     l.title,
+    l.agency,
+    l.program,
+    l.office,
     l.areaId,
     l.amounts.map(({ stage, measure }) => ({ stage, measure })),
   ];
