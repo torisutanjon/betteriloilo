@@ -5,8 +5,35 @@ import type { SceneId } from './story.ts';
 export const en = {
   skip: 'Skip to content',
   navLabel: 'Main',
-  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', hazards: 'Hazards', data: 'Data', feedback: 'Feedback' },
+  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', hazards: 'Hazards', data: 'Data', about: 'About', feedback: 'Feedback' },
   report: 'Report a problem',
+  aboutPage: {
+    title: 'About BetterIloilo',
+    independence: [
+      'BetterIloilo is an independent civic project to make public data about Iloilo easier to find and check.',
+      'It is not an official government website. It is not endorsed by BetterGov or by any government.',
+    ],
+    scopeTitle: 'Scope',
+    scope:
+      'Iloilo Province and the City of Iloilo, reported separately. Guimaras is not included. Coverage differs by dataset, and a missing record is not evidence that something does not exist.',
+    methodTitle: 'Method',
+    method: [
+      'Data is published as versioned static releases, built from snapshots of each source.',
+      'A release states the source, retrieval date, period, coverage, known gaps and licence of each dataset.',
+      'A dataset is downloadable only when its source allows redistribution. Population figures are not published.',
+      'A fetch that fails, or a change held for review, keeps the previous version.',
+    ],
+    attributionTitle: 'Attribution',
+    attribution: [
+      'Boundaries: Philippines - Subnational Administrative Boundaries (COD-AB), NAMRIA and PSA via OCHA, CC BY 3.0 IGO; PSGC matching and simplification by James Faeldon (MIT). Modified. Boundaries are simplified and approximate: not a legal or survey reference, and they imply no endorsement by NAMRIA, PSA or OCHA.',
+      'Budget lines: BetterGov.ph Budget API, CC BY 4.0. Selected and reshaped.',
+      'Irrigation projects: National Irrigation Administration (NIA), NIA Flow. Selected and reshaped.',
+      'Attractions, heritage sites, terminals and roads: © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph. ODbL 1.0. Filtered and reduced.',
+      'Hazard maps: Project NOAH and contributors; PMTiles packaging by BetterGov.ph. ODbL 1.0.',
+    ],
+    codeLicence: 'The MIT licence covers the code, not the data.',
+    catalog: 'Data catalog: sources, licences and downloads',
+  },
   feedback: {
     title: 'Feedback and corrections',
     forms: {
