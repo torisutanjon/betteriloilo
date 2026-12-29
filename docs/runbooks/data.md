@@ -67,7 +67,7 @@ Download the newer assets before you delete them, then delete every asset newer 
 
 ## A dataset's rights are downgraded
 
-The next run, scheduled or not, publishes a release without its public files. That does not remove everything: older releases and the private copy stay in `data/`, so they are still in the public `data-state` assets. To remove them, disable the schedule, delete the `data-state` release and its assets, then bootstrap again. Rebuild and publish the site as well.
+The next run, scheduled or not, publishes a release without its public files. That does not remove everything: older releases and the private copy stay in `data/`, so they are still in the public `data-state` assets. To remove them, disable the schedule, delete the `data-state` release and its assets, then bootstrap again. Rebuild and publish the site as well. `Save state` then refuses to upload until the `data-state` release is deleted and bootstrapped again.
 
 ## Disable the schedule
 
