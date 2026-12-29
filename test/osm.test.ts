@@ -2,20 +2,20 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PbfWriter } from 'pbf';
-import { culture } from '../pipeline/adapters/osm.ts';
+import { culture, transport } from '../pipeline/adapters/osm.ts';
 import { checkUrl } from '../pipeline/fetch.ts';
 import { allow } from '../pipeline/sources.ts';
 import type { Area } from '../lib/schemas.ts';
 import { archive } from './pmtiles-fixture.ts';
 
 // Synthetic features, shaped like the cultural_places layer of the HOT export.
-type Synthetic = { tags: Record<string, string>; ring?: [number, number][] };
+type Synthetic = { tags: Record<string, string>; ring?: [number, number][]; line?: [number, number][] };
 
 const zigzag = (n: number): number => (n << 1) ^ (n >> 31);
 
 // A point at the tile centre, or a polygon of one ring; ClosePath (15) closes it.
-const geometry = (ring?: [number, number][]): number[] => {
-  const points = ring ?? [[2048, 2048]];
+const geometry = ({ ring, line }: Synthetic): number[] => {
+  const points = ring ?? line ?? [[2048, 2048]];
   let [x, y] = [0, 0];
   const deltas = points.map(([px, py]) => {
     const d = [zigzag(px - x), zigzag(py - y)];
@@ -23,24 +23,26 @@ const geometry = (ring?: [number, number][]): number[] => {
     return d;
   });
   const first = [9, ...deltas[0]];
-  return ring ? [...first, ((ring.length - 1) << 3) | 2, ...deltas.slice(1).flat(), 15] : first;
+  if (!ring && !line) return first;
+  const to = [...first, ((points.length - 1) << 3) | 2, ...deltas.slice(1).flat()];
+  return ring ? [...to, 15] : to;
 };
 
-const tile = (features: Synthetic[]): Buffer => {
+const tile = (features: Synthetic[], name = 'cultural_places'): Buffer => {
   const keys = [...new Set(features.flatMap((f) => Object.keys(f.tags)))];
   const values = [...new Set(features.flatMap((f) => Object.values(f.tags)))];
   const pbf = new PbfWriter();
   pbf.writeMessage(3, (_: null, layer: PbfWriter) => {
     layer.writeVarintField(15, 2);
-    layer.writeStringField(1, 'cultural_places');
+    layer.writeStringField(1, name);
     for (const feature of features)
       layer.writeMessage(2, (_f: null, out: PbfWriter) => {
         out.writePackedVarint(
           2,
           Object.entries(feature.tags).flatMap(([k, v]) => [keys.indexOf(k), values.indexOf(v)]),
         );
-        out.writeVarintField(3, feature.ring ? 3 : 1);
-        out.writePackedVarint(4, geometry(feature.ring));
+        out.writeVarintField(3, feature.ring ? 3 : feature.line ? 2 : 1);
+        out.writePackedVarint(4, geometry(feature));
       }, null);
     for (const key of keys) layer.writeStringField(3, key);
     for (const value of values)
@@ -129,6 +131,91 @@ test('a place outside the registry or with a strange id is refused', () => {
   assert.throws(() => layerOf([mapped('../x', { historic: 'ruins' })]));
 });
 
+// The first tile of zoom 13.
+const Z13 = (4 ** 13 - 1) / 3;
+// One tile holds one layer here: a list of [zoom's first tile, layer, features].
+const transportOf = (...tiles: [number, string, Synthetic[]][]): Record<string, any[]> => {
+  const raws = archive(
+    tiles
+      .map(([first, name, features], i): [number, number, Buffer] => [first + i, 1, tile(features, name)])
+      .toSorted((a, b) => a[0] - b[0]),
+  );
+  const { layers = [] } = transport.normalize(transport.parse(raws), [{ id: 'snap' }] as never, registry);
+  return Object.fromEntries(
+    layers.map((l) => {
+      const collection = JSON.parse(l.text);
+      assert.equal(collection.licence, 'ODbL 1.0');
+      assert.match(collection.attribution, /OpenStreetMap contributors.*HOT/);
+      assert.equal(l.features, collection.features.length);
+      return [l.name, collection.features];
+    }),
+  );
+};
+
+test('transport pins the zoom 12 and zoom 13 ranges of the same export', () => {
+  const targets = transport.discover();
+  assert.equal(targets.length, 10);
+  assert.deepEqual(targets.slice(0, 5), culture.discover());
+  assert.equal(new Set(targets.map((t) => t.upstreamRevision)).size, 1);
+  for (const t of targets) assert.match(t.sha256 ?? '', /^[a-f0-9]{64}$/);
+});
+
+test('keeps bus stations, ports and aerodromes of Iloilo, named or not', () => {
+  const { terminals } = transportOf(
+    [Z12, 'points_of_interest', [mapped('node/1', { amenity: 'bus_station' }), mapped('node/2', { amenity: 'cafe' })]],
+    [
+      Z12,
+      'sea_ports',
+      [
+        { tags: { id: 'node/3', adm2_pcode: 'PH06030', adm3_pcode: 'PH0603022' } },
+        mapped('node/4', { adm2_pcode: 'PH06079' }),
+      ],
+    ],
+    [Z12, 'airports', [mapped('way/5', { aeroway: 'aerodrome' }), mapped('way/6', { aeroway: 'helipad' })]],
+    [Z12, 'points_of_interest', [mapped('node/1', { amenity: 'bus_station' })]],
+  );
+  assert.deepEqual(
+    terminals.map((f) => [f.properties.osmId, f.properties.name, f.properties.kind, f.properties.areaId]),
+    [
+      ['node/1', 'Synthetic node/1', 'bus station', 'psgc-0603001000'],
+      ['node/3', 'Unnamed', 'port or ferry', 'iloilo-city'],
+      ['way/5', 'Synthetic way/5', 'aerodrome', 'psgc-0603001000'],
+    ],
+  );
+});
+
+test('main roads are lines with only highway and name, joined by both', () => {
+  const road = (id: string, extra: Record<string, string>, line: [number, number][] = [[0, 0], [4096, 4096]]): Synthetic => ({
+    tags: { id, adm2_pcode: 'PH06030', adm3_pcode: 'PH0603001', surface: 'concrete', ...extra },
+    line,
+  });
+  const main = transportOf(
+    [
+      Z13,
+      'roads',
+      [
+        road('way/1', { highway: 'primary', name: 'Synthetic Road' }),
+        road('way/2', { highway: 'residential', name: 'Synthetic Lane' }),
+        road('way/3', { highway: 'trunk' }),
+        road('way/4', { highway: 'primary', name: 'Synthetic Far Road', adm2_pcode: 'PH06079' }),
+        { ...road('node/5', { highway: 'primary' }), line: undefined },
+      ],
+    ],
+    [Z13, 'roads', [road('way/1', { highway: 'primary', name: 'Synthetic Road' })]],
+    // Zoom 12 roads are not used.
+    [Z12, 'roads', [road('way/6', { highway: 'secondary', name: 'Synthetic Coarse Road' })]],
+  )['main-roads'];
+  assert.deepEqual(
+    main.map((f) => [f.properties, f.geometry.type, f.geometry.coordinates.length]),
+    [
+      [{ highway: 'primary', name: 'Synthetic Road' }, 'MultiLineString', 2],
+      [{ highway: 'trunk' }, 'MultiLineString', 1],
+    ],
+  );
+  // Five decimals.
+  assert.deepEqual(main[1].geometry.coordinates[0][0], [-180, 85.05113]);
+});
+
 // .fixture-out/ is built from synthetic data by test/fixture-site.ts.
 const page = (path: string): string =>
   readFileSync(new URL(`../.fixture-out/${path}`, import.meta.url), 'utf8')
@@ -146,4 +233,26 @@ test('the culture page maps and lists places by area, with the licence and the g
   for (const text of [/volunteer-mapped/i, /not an official/i, /DOT and NHCP/, /ODbL 1\.0/, /approximate/i, /Synthetic credit for culture/])
     assert.match(html, text);
   assert.match(page('index.html'), /<nav\b[\s\S]*href="\/culture\/"[\s\S]*<\/nav>/);
+});
+
+test('the transport page maps and lists terminals and named roads, with the licence and the gaps', () => {
+  const html = page('transport/index.html');
+  assert.equal(html.match(/<circle\b/g)?.length, 2);
+  assert.match(html, /<path[^>]*class="road"/);
+  assert.match(html, /<h3[^>]*>Synthetic Municipality<\/h3>[\s\S]*Synthetic bus terminal/);
+  assert.match(html, /<h3[^>]*>Synthetic City<\/h3>[\s\S]*Unnamed/);
+  assert.match(html, /<li>Synthetic Highway<\/li>/);
+  assert.match(html, /<a[^>]*href="https:\/\/www\.openstreetmap\.org\/node\/3"/);
+  assert.match(html, /href="https:\/\/www\.openstreetmap\.org\/copyright"/);
+  for (const text of [
+    /volunteer-mapped/i,
+    /routes/i,
+    /schedules/i,
+    /Iloilo International Airport/,
+    /LTFRB/,
+    /ODbL 1\.0/,
+    /Synthetic credit for transport/,
+  ])
+    assert.match(html, text);
+  assert.match(page('index.html'), /<nav\b[\s\S]*href="\/transport\/"[\s\S]*<\/nav>/);
 });

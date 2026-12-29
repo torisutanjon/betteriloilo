@@ -251,6 +251,28 @@ const culture = dataset('culture', 'permitted', {
   layers: [layer('culture-places', spots)],
 });
 
+const stops = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    spot('node/3', 'Synthetic bus terminal', 'bus station', 'psgc-0990100000', 122.45),
+    spot('way/4', 'Unnamed', 'port or ferry', 'iloilo-city', 122.55),
+  ],
+});
+const roads = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [{ highway: 'primary', name: 'Synthetic Highway' }, { highway: 'trunk' }].map((properties) => ({
+    type: 'Feature',
+    properties,
+    geometry: { type: 'MultiLineString', coordinates: [[[122.41, 10.71], [122.49, 10.79]]] },
+  })),
+});
+const transportLayers = { terminals: stops, 'main-roads': roads };
+const transport = dataset('transport', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: Object.entries(transportLayers).map(([name, text]) => layer(name, text)),
+});
+
 const dir = mkdtempSync(join(tmpdir(), 'bilo-site-'));
 try {
   publish(
@@ -264,6 +286,7 @@ try {
       nextYear,
       { ...irrigation, layers: { 'irrigation-projects': projects } },
       { ...culture, layers: { 'culture-places': spots } },
+      { ...transport, layers: transportLayers },
     ],
     new Date('2026-01-05T00:00:00Z'),
   );
