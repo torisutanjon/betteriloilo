@@ -74,7 +74,7 @@ export default async function PlacePage(props: Props): Promise<ReactElement> {
         <dt>{en.population}</dt>
         <dd>{population?.files.length === 0 ? en.notPublished(population.rights.note) : en.unavailable}</dd>
       </dl>
-      {money && <Money name={area.name} money={money} />}
+      {money && <Money name={area.name} money={money} byTitle={area.id !== 'iloilo-city'} />}
       {children.length > 0 && (
         <>
           <h2>{en.contains}</h2>

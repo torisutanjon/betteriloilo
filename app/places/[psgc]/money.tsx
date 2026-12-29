@@ -64,9 +64,13 @@ function Lines({ label, lines }: { label: string; lines: TownLine[] }): ReactEle
   );
 }
 
-export function Money({ name, money }: { name: string; money: TownMoney }): ReactElement {
+type Props = { name: string; money: TownMoney; byTitle: boolean };
+
+export function Money({ name, money, byTitle }: Props): ReactElement {
   const { townMoney: t } = en;
   const { total, buckets, barangays, unnamed, lines, twoTowns } = money;
+  // The City's lines are placed by area, so none is missed for how its title is written.
+  const notCounted = byTitle && <p>{t.notCounted(name)}</p>;
   return (
     <>
       <h2>{t.title(name)}</h2>
@@ -75,6 +79,8 @@ export function Money({ name, money }: { name: string; money: TownMoney }): Reac
           <p>
             <strong>{peso(total.centavos)}</strong>
           </p>
+          <p>{t.neighbour}</p>
+          {notCounted}
           <p>{t.addedUp(total.lines)}</p>
           <p>{t.caution}</p>
           <p>{t.mix}</p>
@@ -121,7 +127,10 @@ export function Money({ name, money }: { name: string; money: TownMoney }): Reac
           <Lines label={t.twoTownsOnly} lines={twoTowns} />
         </>
       ) : (
-        <p>{t.none(name)}</p>
+        <>
+          <p>{t.none(name)}</p>
+          {notCounted}
+        </>
       )}
     </>
   );

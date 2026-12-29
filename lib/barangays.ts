@@ -14,6 +14,8 @@ const NOT_A_NAME = /^(?:sitio|hall|roads?|multi|health|services|social|center|ca
 // A word after a name that makes it a different place.
 const DIRECTION = /^(?:norte|sur|este|oeste|ilawod|ilaya)$/;
 const NEXT_WORD = /^[ -]+([a-z0-9]+)/;
+// What may follow a hyphen after a name: a station number or a school.
+const STATION_OR_SCHOOL = /^(?:(?:sta\b\.*|station\b)\s*\d|[^,;()-]*\bschool\b)/;
 const JOIN = /^\s*(to\b|and\b|&|\/|-)\s*(?:barangay\b[\s.,]*)?/;
 
 export const normalise = (text: string): string =>
@@ -88,6 +90,10 @@ export function matchBarangays(title: string, town: Area, areas: Area[]): Match 
     if (next === undefined) return false;
     return DIRECTION.test(next) || (words.has(next) && named.some((a) => squash(normalise(a.name)) === 'poblacion'));
   };
+  const townNames = namesOf(areas.filter(isTown).map((a) => ({ ...a, name: a.name.replace(/^City of /, '') })));
+  // A word after a hyphen that is none of these may be the rest of another barangay's name.
+  const unknownAfterHyphen = (rest: string, at: number): boolean =>
+    /^[a-z]/.test(rest.slice(at)) && !STATION_OR_SCHOOL.test(rest.slice(at)) && !read(rest, at, townNames);
   const text = normalise(title);
   const found: Area[][] = [];
   const marked: [number, number][] = [];
@@ -109,7 +115,7 @@ export function matchBarangays(title: string, town: Area, areas: Area[]): Match 
       if (!join) break;
       at = name.end + join[0].length;
       name = read(text, at, names);
-      if (!name && join[1] !== '-') unresolved = true;
+      if (!name && (join[1] !== '-' || unknownAfterHyphen(text, at))) unresolved = true;
     }
   }
 
@@ -173,7 +179,7 @@ export type TownMoney = {
   buckets: Record<Bucket, Sum>;
   // 'one' lines only in centavos/lines; `shared` counts 'several' lines naming it. Largest first, then name.
   barangays: (Sum & { code: string; name: string; shared: number })[]; // only barangays with a line
-  unnamed: number; // barangays no line names, two-town lines included
+  unnamed: number; // barangays the matcher credited no line, two-town lines included
   lines: TownLine[]; // newest year first, then largest
   twoTowns: TownLine[]; // in neither total nor buckets nor barangays
 };

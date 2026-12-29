@@ -42,6 +42,16 @@ test('a town page adds up its enacted lines and says who added them', () => {
     assert.ok(town.includes(text), text);
 });
 
+const NEIGHBOUR = 'A line in this total may also cover a neighbouring town.';
+const notCounted = (name: string): string => `Lines whose title does not give the town as "${name}, Iloilo" are not counted.`;
+
+test('the total says what it may include and what it leaves out', () => {
+  assert.ok(town.includes(NEIGHBOUR));
+  assert.ok(town.includes(notCounted('Synthetic Municipality')));
+  // City lines are placed by area, not by title.
+  assert.doesNotMatch(place('0991000000'), /are not counted/);
+});
+
 test('all three buckets are shown with their amounts', () => {
   for (const [label, amount] of [
     ['Names one barangay', '₱1,000.00'],
@@ -60,7 +70,7 @@ test('barangays are ranked, and one without its own line shows no amount', () =>
   assert.ok(third.includes('No line of its own'));
   assert.ok(third.includes('named in 1 shared line'));
   assert.doesNotMatch(third, /₱/);
-  assert.ok(town.includes('No line was found for the other 1 barangay. That does not mean it received nothing.'));
+  assert.ok(town.includes('We could not match a line to the other 1 barangay. Some may be named in lines counted as not clearly stated.'));
   assert.ok(town.includes('A name it does not recognise is counted as not clearly stated.'));
 });
 
@@ -90,7 +100,7 @@ test('no page calls this the budget of the town', () => {
   assert.doesNotMatch(town, /Proposed/);
 });
 
-async function render(money: Partial<TownMoney>): Promise<string> {
+async function render(money: Partial<TownMoney>, name = 'Nowhere', byTitle = true): Promise<string> {
   // Node strips types but not JSX. No row here links a barangay, so next/link only has to resolve.
   registerHooks({
     resolve: (specifier, context, next) => next(specifier === 'next/link' ? 'next/link.js' : specifier, context),
@@ -103,7 +113,7 @@ async function render(money: Partial<TownMoney>): Promise<string> {
     },
   });
   const file = '../app/places/[psgc]/money.tsx';
-  const { Money } = (await import(file)) as { Money: FunctionComponent<{ name: string; money: TownMoney }> };
+  const { Money } = (await import(file)) as { Money: FunctionComponent<{ name: string; money: TownMoney; byTitle: boolean }> };
   const none = { centavos: 0, lines: 0 };
   const empty: TownMoney = {
     total: none,
@@ -113,10 +123,9 @@ async function render(money: Partial<TownMoney>): Promise<string> {
     lines: [],
     twoTowns: [],
   };
-  return renderToStaticMarkup(createElement(Money, { name: 'Nowhere', money: { ...empty, ...money } })).replaceAll(
-    '&#x27;',
-    "'",
-  );
+  return renderToStaticMarkup(createElement(Money, { name, byTitle, money: { ...empty, ...money } }))
+    .replaceAll('&#x27;', "'")
+    .replaceAll('&quot;', '"');
 }
 
 const NONE = 'No enacted line naming Nowhere was found, 2022 to 2026. That does not mean it received nothing.';
@@ -135,19 +144,21 @@ const row2: TownMoney['lines'][number] = {
 test('a town with no line does not show zero pesos', async () => {
   const html = await render({});
   assert.ok(html.includes(NONE));
+  assert.ok(html.includes(notCounted('Nowhere')));
   assert.doesNotMatch(html, /₱/);
+  assert.doesNotMatch(await render({}, 'Nowhere', false), /are not counted/);
 });
 
 test('with no barangay listed, the unnamed ones are not called the other ones', async () => {
   const one = { centavos: 100, lines: 1 };
   const html = await render({ total: one, lines: [row2] });
-  assert.ok(html.includes('No line was found for 3 barangays. That does not mean they received nothing.'));
+  assert.ok(html.includes('We could not match a line to 3 barangays. Some may be named in lines counted as not clearly stated.'));
 });
 
 test('a town with only two-town lines lists them and gives no total', async () => {
   const html = await render({ twoTowns: [row2] });
   assert.ok(html.includes('National budget lines naming Nowhere'));
-  assert.ok(html.includes('The only lines found also name another town, so no total is given.'));
+  assert.ok(html.includes('The only lines found give two towns in full, so no total is given.'));
   assert.ok(html.includes('Synthetic road'));
   assert.ok(!html.includes(NONE));
   assert.doesNotMatch(html, /₱0|not in the total above/);

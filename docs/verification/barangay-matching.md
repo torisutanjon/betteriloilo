@@ -4,14 +4,14 @@ Release `2026-12-29.4`. Enacted lines, 2022 to 2026. Made by `node pipeline/matc
 
 ## Hand check
 
-An AI agent, not a person, read 131 one-barangay titles against the matched barangay on 2026-12-29: all 56 with no marker, all 20 with coordinates outside it, and every 20th of the other 1,114 (55), in town name order then page order. 131 read, 0 wrong. This checks the name against the title, not where the work is, and does not check lines left unplaced.
+An AI agent, not a person, read 131 one-barangay titles against the matched barangay on 2026-12-29, from an earlier set of 1,190 matches: all 56 with no marker, all 20 with coordinates outside it, and every 20th of the other 1,114 (55), in town name order then page order. 131 read, 0 wrong. A later review found hyphenated titles wrongly placed. The rule was then tightened, which only removed matches (3), leaving 1,187; the reading was not repeated. It is a sample, not an error rate for all lines. It checks the name against the title, not where the work is, and does not check lines left unplaced.
 
 ## Lines per bucket
 
 | bucket | lines |
 | --- | --- |
-| one barangay | 1190 |
-| several barangays | 147 |
+| one barangay | 1187 |
+| several barangays | 150 |
 | barangay not stated | 901 |
 | all | 2238 |
 | naming two towns, in no bucket | 1 |
@@ -24,7 +24,7 @@ Pesos, added up by BetterIloilo.
 | --- | --- | --- | --- | --- | --- |
 | Ajuy | 59 | 85% | 1,309,719,000 | 120,517,000 | 35,300,000 |
 | Alimodian | 61 | 69% | 1,069,714,000 | 110,000,000 | 602,914,000 |
-| Anilao | 49 | 63% | 270,400,000 | 93,844,000 | 129,650,000 |
+| Anilao | 49 | 61% | 260,400,000 | 103,844,000 | 129,650,000 |
 | Badiangan | 30 | 73% | 168,750,000 | 102,750,000 | 80,550,000 |
 | Balasan | 42 | 86% | 272,569,000 | 5,000,000 | 145,300,000 |
 | Banate | 30 | 60% | 91,000,000 | 0 | 189,069,000 |
@@ -42,7 +42,7 @@ Pesos, added up by BetterIloilo.
 | Dueñas | 27 | 26% | 90,000,000 | 10,000,000 | 963,819,000 |
 | Dumangas | 50 | 48% | 373,707,000 | 15,000,000 | 805,210,000 |
 | Estancia | 44 | 77% | 154,319,000 | 0 | 139,250,000 |
-| Guimbal | 76 | 22% | 367,000,000 | 200,000,000 | 1,272,736,000 |
+| Guimbal | 76 | 20% | 312,000,000 | 255,000,000 | 1,272,736,000 |
 | Igbaras | 38 | 26% | 62,500,000 | 27,000,000 | 494,399,000 |
 | Janiuay | 75 | 56% | 267,228,000 | 189,495,000 | 1,237,400,000 |
 | Lambunao | 60 | 72% | 226,722,000 | 59,138,000 | 448,188,000 |

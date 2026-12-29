@@ -65,7 +65,11 @@ A line is placed by the barangay names in its title, in one of three buckets:
 - **Several barangays:** the line is shared, and gives no barangay money.
 - **Not stated:** no barangay, or a name that could not be settled. It counts for the town only.
 
-Coordinates in a title are not used to place a line. A line naming two towns is listed in both and added to neither. What could not be settled, and a check of precision, are in the [matching report](../verification/barangay-matching.md), made by `node pipeline/match-report.ts > docs/verification/barangay-matching.md`.
+A word after a hyphen that is not a known barangay, station number, school or town leaves the line out of one barangay.
+
+Coordinates in a title are not used to place a line.
+
+A town in the province gets only the lines whose title gives it as "<town>, Iloilo" (for a city, also "<town> City, Iloilo"); other lines naming it are not counted. The City's lines are placed by area. A line that gives two towns in full is listed in both and added to neither. A line that names a second town without ", Iloilo" after it is counted whole in one town, so a town's total may include work that also covers a neighbour. What could not be settled, and a check of precision, are in the [matching report](../verification/barangay-matching.md), made by `node pipeline/match-report.ts > docs/verification/barangay-matching.md`.
 
 ## Reconciliation, 2026-12-25
 

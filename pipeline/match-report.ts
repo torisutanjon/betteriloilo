@@ -15,8 +15,8 @@ import { dataDir, readLive } from './store.ts';
 // A record of one reading of one release's matches, so it is not printed for any other.
 const HAND_CHECK: Record<string, { digest: string; text: string }> = {
   '2026-12-29.4': {
-    digest: 'ce3e4c82524994a13ad3ed5224586fecd2730d627cf676602ddd57fd2fa71949',
-    text: `An AI agent, not a person, read 131 one-barangay titles against the matched barangay on 2026-12-29: all 56 with no marker, all 20 with coordinates outside it, and every 20th of the other 1,114 (55), in town name order then page order. 131 read, 0 wrong. This checks the name against the title, not where the work is, and does not check lines left unplaced.`,
+    digest: 'dcbe42986c770ca4b4caef9efa3d2e86870e68d7411fbef6d15601c16b30cfb5',
+    text: `An AI agent, not a person, read 131 one-barangay titles against the matched barangay on 2026-12-29, from an earlier set of 1,190 matches: all 56 with no marker, all 20 with coordinates outside it, and every 20th of the other 1,114 (55), in town name order then page order. 131 read, 0 wrong. A later review found hyphenated titles wrongly placed. The rule was then tightened, which only removed matches (3), leaving 1,187; the reading was not repeated. It is a sample, not an error rate for all lines. It checks the name against the title, not where the work is, and does not check lines left unplaced.`,
   },
 };
 

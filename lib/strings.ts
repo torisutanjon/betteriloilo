@@ -151,11 +151,18 @@ export const en = {
     shared: (n: number): string => `named in ${n} shared ${n === 1 ? 'line' : 'lines'}`,
     noOwn: 'No line of its own',
     unnamed: (n: number, other: boolean): string =>
-      `No line was found for ${other ? 'the other ' : ''}${n} ${n === 1 ? 'barangay' : 'barangays'}. That does not mean ${n === 1 ? 'it' : 'they'} received nothing.`,
+      `We could not match a line to ${other ? 'the other ' : ''}${n} ${n === 1 ? 'barangay' : 'barangays'}. Some may be named in lines counted as not clearly stated.`,
     matching:
       "Barangays are read from the line's title by a program. A name it does not recognise is counted as not clearly stated.",
-    twoTowns: 'Lines that also name another town. They are not in the total above.',
-    twoTownsOnly: 'The only lines found also name another town, so no total is given.',
+    neighbour: 'A line in this total may also cover a neighbouring town.',
+    notCounted: (name: string): string => {
+      // Titles write "City of Passi" either way, and both are counted.
+      const city = /^City of (.+)$/.exec(name)?.[1];
+      const forms = city ? `"${city}, Iloilo" or "${city} City, Iloilo"` : `"${name}, Iloilo"`;
+      return `Lines whose title does not give the town as ${forms} are not counted.`;
+    },
+    twoTowns: 'Lines that give two towns in full. They are not in the total above.',
+    twoTownsOnly: 'The only lines found give two towns in full, so no total is given.',
     table: 'Every budget line in this total',
   },
   infrastructure: {

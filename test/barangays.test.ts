@@ -29,6 +29,8 @@ const barangays: Record<string, string[]> = {
   Carles: ['Bancal', 'Tinigban'],
   'San Miguel': ['Bgy. 1 Pob.', 'Bgy. 10', 'Bgy. 11 Pob.'],
   Maasin: ['Tubang'],
+  Guimbal: ['Igcocolo'],
+  Jordan: ['Manganese', 'Jamog'],
   Ajuy: ['Barrido'],
   Leganes: ['Poblacion'],
   Dingle: [],
@@ -119,6 +121,20 @@ test('another town, an unread name or joined numbers never give one barangay', (
     ['Santa Barbara', 'Road, Brgy. Balabag (Phase 1) and Nowhere', 'several', 'Balabag'],
     ['Miagao', 'Road, Miagao, Iloilo; Dingle, Iloilo', 'town'],
     ['San Miguel', 'Road, Brgy. 1-1', 'one', 'Bgy. 1 Pob.'],
+  ]));
+
+test('a word after a hyphen that is no barangay keeps the line from being one', () =>
+  check([
+    ['Guimbal', 'Flood Control, Brgy. Igcocolo-Sipitan Section', 'several', 'Igcocolo'],
+    ['Jordan', 'Construction of Road, Brgy. Manganese-Gupis Road', 'several', 'Manganese'],
+  ]));
+
+test('a station, a school or a town after a hyphen leaves one barangay', () =>
+  check([
+    ['Jordan', 'Road, Barangay Jamog - Station 0+000 - Station 0+270', 'one', 'Jamog'],
+    ['Jordan', 'Road, Barangay Jamog - Sta. 0+000', 'one', 'Jamog'],
+    ['Jordan', 'Concreting of Brgy. Jamog - Elementary School FMR, Brgy. Jamog', 'one', 'Jamog'],
+    ['Jordan', 'Road, Barangay Jamog - Jordan, Iloilo', 'one', 'Jamog'],
   ]));
 
 test('a qualifier after a name makes it an unlisted place', () =>
