@@ -59,6 +59,14 @@ Real rows recorded from the URLs above on 2026-12-25, trimmed.
 
 BILO-018 and BILO-022 set a rule of no totals, because lines can be merged or nested. On 2026-12-29 Tristan approved one exception (BILO-044): enacted lines, 2022 to 2026, may be added up per town and per barangay, labelled as added up by BetterIloilo. Everything else keeps the rule: no provincial total, no proposed amounts, no FY2027 stages, no infrastructure or irrigation totals.
 
+A line is placed by the barangay names in its title, in one of three buckets:
+
+- **One barangay:** the title names one of the town's barangays and no other place. Only these add to a barangay's amount.
+- **Several barangays:** the line is shared, and gives no barangay money.
+- **Not stated:** no barangay, or a name that could not be settled. It counts for the town only.
+
+Coordinates in a title are not used to place a line. A line naming two towns is listed in both and added to neither. What could not be settled, and a check of precision, are in the [matching report](../verification/barangay-matching.md), made by `node pipeline/match-report.ts > docs/verification/barangay-matching.md`.
+
 ## Reconciliation, 2026-12-25
 
 Six FY2027 lines compared by hand with the cited PDF pages. Only the stages that cite a page were compared. Amounts in pesos.

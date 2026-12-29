@@ -16,7 +16,7 @@ const DIRECTION = /^(?:norte|sur|este|oeste|ilawod|ilaya)$/;
 const NEXT_WORD = /^[ -]+([a-z0-9]+)/;
 const JOIN = /^\s*(to\b|and\b|&|\/|-)\s*(?:barangay\b[\s.,]*)?/;
 
-const normalise = (text: string): string =>
+export const normalise = (text: string): string =>
   fold(text)
     .replace(/[\u2010-\u2015]/g, '-')
     .replace(/\bsta\.(?!\s*\d)\s*/g, 'santa ')
@@ -65,6 +65,12 @@ function read(text: string, at: number, names: Name[]): Found | null {
 
 export const isTown = ({ type }: Area): boolean =>
   type === 'municipality' || type === 'component_city' || type === 'highly_urbanized_city';
+
+// Whether a title says which barangay it means, known or not.
+export const hasMarker = (title: string): boolean => {
+  const text = normalise(title);
+  return [...text.matchAll(MARKER)].some((m) => !NOT_A_NAME.test(text.slice(m.index + m[0].length)));
+};
 
 export function matchBarangays(title: string, town: Area, areas: Area[]): Match {
   const barangays = areas.filter((a) => a.type === 'barangay' && a.parentId === town.id);
