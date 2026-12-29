@@ -19,6 +19,7 @@ export const en = {
     failed: 'The place list did not load.',
   },
   report: 'Report a problem',
+  notFound: { title: 'Page not found', home: 'Go to the home page' },
   aboutPage: {
     title: 'About BetterIloilo',
     independence: [
@@ -146,6 +147,11 @@ export const en = {
     agency: 'Agency and office',
     absent: 'Not in this version',
     covers: (lines: number): string => `covers ${lines} lines`,
+    lineCount: (n: number): string => `${n} ${n === 1 ? 'line' : 'lines'}`,
+    perYear: 'Number of lines, not pesos. Years are not comparable.',
+    yearBar: (year: string, enacted: boolean): string => `${year}, ${enacted ? 'enacted' : 'proposed'}`,
+    perArea: 'Lines per area: number of lines, not pesos.',
+    perAgency: 'Lines per agency, the 6 with most: number of lines, not pesos.',
     expenseClass: (code: string): string => `Expense class: ${code}`,
   },
   townMoney: {
@@ -154,6 +160,9 @@ export const en = {
       `Added up by BetterIloilo from ${n} budget ${n === 1 ? 'line' : 'lines'}, enacted budgets 2022 to 2026.`,
     caution:
       "Money set aside in the national budget. Not the town's own budget, not proof it was spent or built. Only lines naming Iloilo are included.",
+    perYear: (name: string): string => `Pesos in enacted lines naming ${name}, by year. Coverage differs by year.`,
+    perBarangay: 'Barangays with a budget line of their own, top 10, in pesos.',
+    in3d: 'See it in 3D',
     mix: 'Most enacted lines naming Iloilo are public works. Coverage differs by year.',
     none: (name: string): string =>
       `No enacted line naming ${name} was found, 2022 to 2026. That does not mean it received nothing.`,
@@ -196,6 +205,8 @@ export const en = {
     list: 'Records by place',
     records: (n: number): string => `${n} ${n === 1 ? 'record' : 'records'}`,
     notPlaced: 'Not placed',
+    chart: 'Records per place: number of records, not pesos.',
+    classes: 'Map classes (records)',
     filters: 'Search the records',
     search: 'Search project, agency or place',
     results: (shown: number, total: number): string => `Showing ${shown} of ${total} records`,
@@ -223,6 +234,8 @@ export const en = {
     contractCost: 'Contract cost',
     disbursement: 'Disbursement',
     accomplishment: 'Accomplishment',
+    chart: 'Accomplishment of the projects that report one, in percent.',
+    noFigure: (n: number): string => `${n} ${n === 1 ? 'project reports' : 'projects report'} no figure.`,
   },
   culture: {
     title: 'Attractions and heritage sites in Iloilo',
@@ -237,6 +250,8 @@ export const en = {
     results: (shown: number, total: number): string => `Showing ${shown} of ${total} places`,
     noScript: 'Search is off without JavaScript. Every place is listed below.',
     approximate: 'approximate position',
+    chart: 'Mapped places per area: number of places. Coverage is uneven: a low count may mean unmapped.',
+    count: (n: number): string => `${n} ${n === 1 ? 'place' : 'places'}`,
   },
   transport: {
     title: 'Transport terminals and main roads in Iloilo',
@@ -247,6 +262,8 @@ export const en = {
     ],
     map: (n: number): string => `Map of Iloilo with main roads and ${n} mapped terminals, each named in the list below`,
     terminals: 'Terminals',
+    chart: 'Mapped terminals per area: number of terminals. Coverage is uneven: a low count may mean unmapped.',
+    count: (n: number): string => `${n} ${n === 1 ? 'terminal' : 'terminals'}`,
     roads: 'Named main roads',
     highway: { trunk: 'Trunk roads', primary: 'Primary roads', secondary: 'Secondary roads', tertiary: 'Tertiary roads' },
   },

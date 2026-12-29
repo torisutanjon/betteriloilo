@@ -74,6 +74,13 @@ export default async function PlacePage(props: Props): Promise<ReactElement> {
         <dt>{en.population}</dt>
         <dd>{population?.files.length === 0 ? en.notPublished(population.rights.note) : en.unavailable}</dd>
       </dl>
+      {isTown(area) && (
+        <p>
+          <Link className="button-link" href={`/map/?place=${area.psgc.code}`} prefetch={false}>
+            {en.townMoney.in3d}
+          </Link>
+        </p>
+      )}
       {money && <Money name={area.name} money={money} byTitle={area.id !== 'iloilo-city'} />}
       {children.length > 0 && (
         <>

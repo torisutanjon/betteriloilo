@@ -152,3 +152,15 @@ test('a town with only two-town lines lists them and gives no total', async () =
   assert.ok(!html.includes(NONE));
   assert.doesNotMatch(html, /₱0|not in the total above/);
 });
+
+test('a town page graphs its pesos by year and barangay, and links the 3D map', () => {
+  const graphs = [...town.matchAll(/<figure class="bars">[\s\S]*?<\/figure>/g)].map((m) => m[0]);
+  assert.equal(graphs.length, 2);
+  assert.match(graphs[0], /2025: ₱7,000\.00<span/);
+  assert.match(graphs[0], /2026: no line found<span/);
+  assert.doesNotMatch(graphs[0], /₱0\.00/);
+  assert.match(graphs[1], /<a[^>]*href="\/places\/0990100002\/"[^>]*>Second Village<\/a>: ₱1,000\.00<span/);
+  assert.ok(!graphs[1].includes('Third Village'));
+  assert.match(town, /<a[^>]*href="\/map\/\?place=0990100000"[^>]*>See it in 3D<\/a>/);
+  assert.doesNotMatch(place('0990100001'), /See it in 3D/);
+});

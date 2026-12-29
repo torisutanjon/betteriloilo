@@ -58,3 +58,10 @@ test('only places and not-placed have pages', () => {
 test('the navigation links to infrastructure', () => {
   assert.match(page('index.html'), /<nav\b[\s\S]*href="\/infrastructure\/"[\s\S]*<\/nav>/);
 });
+
+test('the index graphs records per place and shades the map by them', () => {
+  const html = page('infrastructure/index.html').split('<main')[1] ?? '';
+  assert.ok(html.includes('<figcaption>Records per place: number of records, not pesos.</figcaption>'));
+  assert.match(html, /<path[^>]*style="fill:#C9574F"/);
+  assert.match(html, /<ul class="classes">[\s\S]*200\+/);
+});

@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { readInfrastructure } from '../../lib/infrastructure.ts';
 import { mapPaths } from '../../lib/places.ts';
+import { CLASSES, colorOf } from '../../lib/story.ts';
 import { en } from '../../lib/strings.ts';
 import { dataDir } from '../../pipeline/store.ts';
+import { Bars } from '../bars.tsx';
+import type { Bar } from '../bars.tsx';
 import { Provenance } from '../provenance.tsx';
 
 export const metadata: Metadata = { title: 'Infrastructure - BetterIloilo' };
@@ -24,9 +26,18 @@ export default function InfrastructurePage(): ReactElement {
     const id = places.areas.find((a) => a.psgc.code === psgc)?.id;
     return projects.filter((p) => id !== undefined && p.placeIds.includes(id)).length;
   };
+  const bar = (psgc: string, label: string, records: number): Bar => ({
+    label,
+    value: records,
+    text: en.infrastructure.records(records),
+    href: `/infrastructure/${psgc}/`,
+    colour: colorOf(records),
+  });
   const entries = [
-    ...map.paths.toSorted((a, b) => a.name.localeCompare(b.name)).map((p) => ({ ...p, records: count(p.psgc) })),
-    { psgc: 'not-placed', name: en.infrastructure.notPlaced, records: projects.filter((p) => p.placeIds.length === 0).length },
+    ...map.paths
+      .map((p) => bar(p.psgc, p.name, count(p.psgc)))
+      .toSorted((a, b) => b.value - a.value || a.label.localeCompare(b.label)),
+    bar('not-placed', en.infrastructure.notPlaced, projects.filter((p) => p.placeIds.length === 0).length),
   ];
   return (
     <main>
@@ -41,21 +52,25 @@ export default function InfrastructurePage(): ReactElement {
         {map.paths.map((p) => (
           <a key={p.psgc} href={`/infrastructure/${p.psgc}/`}>
             <title>{p.name}</title>
-            <path d={p.d} className={p.type === 'highly_urbanized_city' ? 'city' : undefined} />
+            <path
+              d={p.d}
+              className={p.type === 'highly_urbanized_city' ? 'city' : undefined}
+              style={{ fill: colorOf(count(p.psgc)) }}
+            />
           </a>
         ))}
       </svg>
-      <h2>{en.infrastructure.list}</h2>
-      <ul>
-        {entries.map((e) => (
-          <li key={e.psgc}>
-            <Link href={`/infrastructure/${e.psgc}/`} prefetch={false}>
-              {e.name}
-            </Link>
-            : {en.infrastructure.records(e.records)}
+      <p>{en.infrastructure.classes}</p>
+      <ul className="classes">
+        {CLASSES.map((c) => (
+          <li key={c.label}>
+            <span style={{ background: c.color }} />
+            {c.label}
           </li>
         ))}
       </ul>
+      <h2>{en.infrastructure.list}</h2>
+      <Bars caption={en.infrastructure.chart} rows={entries} />
       <Provenance places={places} />
       {datasets.map((dataset) => (
         <Provenance key={dataset.id} places={{ dataset, disclaimer: null }} />

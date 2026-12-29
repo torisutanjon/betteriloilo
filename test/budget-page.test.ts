@@ -87,3 +87,22 @@ test('a year page gives no total and says where lines are added up', () => {
   assert.ok(html.includes('No total is given on this page. The lines are not a sum of what Iloilo receives.'));
   assert.ok(html.includes('Town and city pages add up enacted lines, 2022 to 2026.'));
 });
+
+test('the budget index graphs lines per year, enacted apart from proposed, linked', () => {
+  const html = page('budget/index.html');
+  assert.ok(html.includes('Number of lines, not pesos. Years are not comparable.'));
+  for (const [year, label, n] of [['2027', 'proposed', 3], ['2026', 'enacted', 3], ['2025', 'enacted', 5]])
+    assert.match(html, new RegExp(`<a[^>]*href="/budget/${year}/"[^>]*>${year}, ${label}</a>: ${n} lines<`));
+  assert.doesNotMatch(html, /₱/);
+});
+
+test('a year page graphs lines per area, and per agency only when enacted', () => {
+  const enacted = page('budget/2026/index.html');
+  assert.ok(enacted.includes('Lines per area: number of lines, not pesos.'));
+  assert.match(enacted, /City of Iloilo: 1 line<span/);
+  assert.ok(enacted.includes('Lines per agency'));
+  assert.match(enacted, /Synthetic Department: 3 lines<span/);
+  const proposed = page('budget/2027/index.html');
+  assert.ok(proposed.includes('Lines per area: number of lines, not pesos.'));
+  assert.ok(!proposed.includes('Lines per agency'));
+});

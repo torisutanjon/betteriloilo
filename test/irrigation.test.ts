@@ -101,3 +101,14 @@ test('the agriculture page lists projects, without totals, and tells unavailable
 function page(path: string): string {
   return readFileSync(new URL(`../.fixture-out/${path}`, import.meta.url), 'utf8');
 }
+
+test('the agriculture page graphs reported accomplishment and counts the rest', () => {
+  const html = readFileSync(new URL('../.fixture-out/agriculture/index.html', import.meta.url), 'utf8')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+    .replaceAll('<!-- -->', '');
+  const graph = /<figure class="bars">[\s\S]*?<\/figure>/.exec(html)?.[0] ?? '';
+  assert.match(graph, /<figcaption>Accomplishment[^<]*percent/);
+  assert.match(graph, /Synthetic irrigation two, Synthetic Municipality: 0%<span/);
+  assert.ok(!graph.includes('Synthetic irrigation one'));
+  assert.ok(html.includes('1 project reports no figure.'));
+});

@@ -366,6 +366,16 @@ nav ul {
     white-space: nowrap;
   }
 
+  /* The whole placeholder fits beside the menu button. */
+  .site-search input {
+    padding-inline: 0.6rem;
+  }
+
+  .site-search input::placeholder {
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+  }
+
   /* The list spans the screen, not only the box. */
   .site-search {
     position: static;
@@ -449,7 +459,8 @@ html {
   text-wrap: balance;
 }
 
-.hero-button {
+.hero-button,
+.button-link {
   display: inline-flex;
   align-items: center;
   min-height: 3.25rem;
@@ -465,6 +476,12 @@ html {
 
 .hero-button:hover {
   background: var(--chalk);
+}
+
+/* On paper, chalk would disappear. */
+.button-link:hover {
+  background: var(--sea);
+  color: var(--chalk);
 }
 
 .hero :focus-visible {
@@ -856,7 +873,8 @@ summary {
 .hazard-map {
   width: 100%;
   height: 70svh;
-  border: 1px solid #33475b;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
 }
 
 .hazard-buttons {
@@ -868,12 +886,19 @@ summary {
 }
 
 .hazard-buttons button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--ink);
   font: inherit;
+  cursor: pointer;
 }
 
 .hazard-buttons button[aria-pressed='true'] {
-  font-weight: bold;
-  outline: 2px solid #0b4f9c;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .layers label {
@@ -885,6 +910,126 @@ summary {
   .hazard-map {
     display: none;
   }
+}
+
+/* Content pages. Scoped to children of main, or kept off the map panel. */
+main > .scroll {
+  max-height: 75svh;
+  overflow: auto;
+  border-block: 1px solid var(--rule);
+}
+
+main > .scroll table {
+  width: 100%;
+}
+
+main > .scroll th,
+main > .scroll td {
+  padding: 0.7rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+main > .scroll caption {
+  padding: 0.7rem 0.75rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+main > .scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  color: var(--muted);
+}
+
+main > .scroll tbody tr:hover {
+  background: var(--panel);
+}
+
+main search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.5rem 0.5rem;
+}
+
+main search label {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+main :is(input[type='search'], select):not(.atlas *) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background-color: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+main dl:not(.atlas *, .card *) {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+}
+
+main dt:not(.atlas *, .card *) {
+  color: var(--muted);
+}
+
+main dd:not(.atlas *, .card *) {
+  margin: 0;
+}
+
+@media (min-width: 700px) {
+  main dl:not(.atlas *, .card *, :has(div)) {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  main dl:not(.atlas *, .card *, :has(div)) dt {
+    grid-column: 1;
+  }
+
+  main dl:not(.atlas *, .card *, :has(div)) dd {
+    grid-column: 2;
+  }
+}
+
+/* The data catalog: datasets parted by rules, not boxed. */
+main ul:has(> li > article) {
+  max-width: none;
+  padding: 0;
+  list-style: none;
+}
+
+main li > article {
+  max-width: 70ch;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+main > ul.columns {
+  max-width: none;
+  padding: 0;
+  columns: 14rem;
+  list-style: none;
+}
+
+.columns li {
+  break-inside: avoid;
+}
+
+.columns a {
+  display: inline-block;
+  padding-block: 0.3rem;
 }
 
 /* The map explorer: a dark stage and a paper panel. Everything is scoped to it. */

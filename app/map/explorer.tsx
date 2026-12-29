@@ -12,12 +12,12 @@ import { HAZARD_COLOURS, peso, pesoShort } from '../../lib/format.ts';
 import { en } from '../../lib/strings.ts';
 import { OPEN } from '../../lib/search.ts';
 import type { Open } from '../../lib/search.ts';
-import { diagonal, labels, toShapes } from '../../lib/shapes.ts';
+import { diagonal, labels } from '../../lib/shapes.ts';
 import type { Shape } from '../../lib/shapes.ts';
 import { addUp, inYear, shares, valueOf, YEARS } from '../../lib/town.ts';
 import type { TownFile } from '../../lib/town.ts';
 import { checkTiles, showHazard } from '../hazards/map.tsx';
-import { loadMapLibre } from '../maplibre.ts';
+import { loadMapLibre, shapesIn } from '../maplibre.ts';
 import { Panel } from './panel.tsx';
 import { COLOURS, createStage, darkStyle, fly, RAMP } from './stage.ts';
 import type { Form, Stage } from './stage.ts';
@@ -103,22 +103,6 @@ function boundsOf(units: Props['units'], psgc: string | null): Bounds {
     Math.max(...of.map((b) => b[2])),
     Math.max(...of.map((b) => b[3])),
   ];
-}
-
-const boundaries = new Map<string, Promise<Shape[]>>();
-
-function shapesIn(file: string): Promise<Shape[]> {
-  let found = boundaries.get(file);
-  if (!found) {
-    found = fetch(`/data/public/boundaries/${file}.geojson`).then(async (response) => {
-      if (!response.ok) throw new Error(`boundaries did not load: ${file}`);
-      return toShapes(((await response.json()) as { features: Parameters<typeof toShapes>[0] }).features);
-    });
-    boundaries.set(file, found);
-    // A failure is asked for again next time.
-    found.catch(() => boundaries.delete(file));
-  }
-  return found;
 }
 
 // The units of the province, or the barangays of one town: their codes share its first 7 digits.

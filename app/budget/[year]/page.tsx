@@ -7,6 +7,8 @@ import { Stage } from '../../../lib/schemas.ts';
 import type { BudgetLine, Release } from '../../../lib/schemas.ts';
 import { en } from '../../../lib/strings.ts';
 import { dataDir } from '../../../pipeline/store.ts';
+import { Bars } from '../../bars.tsx';
+import type { Bar } from '../../bars.tsx';
 import { Provenance } from '../../provenance.tsx';
 import { Lines } from './filter.tsx';
 import type { AreaKey, Cell, Row } from './filter.tsx';
@@ -58,6 +60,15 @@ function cell(line: BudgetLine, stage: Stage): Cell {
   return [peso(amount.measure.value), amount.url ?? (stage === 'gaa' ? line.url : null)];
 }
 
+// Lines counted by name, most first.
+function counted(names: string[]): Bar[] {
+  const counts = new Map<string, number>();
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
+  return [...counts]
+    .toSorted(([a, x], [b, y]) => y - x || a.localeCompare(b))
+    .map(([label, value]) => ({ label, value, text: en.budget.lineCount(value) }));
+}
+
 export default async function BudgetYearPage(props: Props): Promise<ReactElement> {
   const found = await find(props);
   if (!found)
@@ -78,6 +89,10 @@ export default async function BudgetYearPage(props: Props): Promise<ReactElement
     expenseClass: l.expenseClass,
     cells: stages.map((s) => cell(l, s)),
   }));
+  // "Not assigned" is not an area, so it comes last.
+  const areas = counted(rows.map((r) => en.budget.areas[r.area])).toSorted(
+    (a, b) => Number(a.label === en.budget.areas.none) - Number(b.label === en.budget.areas.none),
+  );
   return (
     <main>
       <h1>{heading(found)}</h1>
@@ -88,6 +103,8 @@ export default async function BudgetYearPage(props: Props): Promise<ReactElement
         ))}
         {!stages.includes('gaa') && <li>{en.budget.stagesNote}</li>}
       </ul>
+      <Bars caption={en.budget.perArea} rows={areas} />
+      {stages.includes('gaa') && <Bars caption={en.budget.perAgency} rows={counted(rows.map((r) => r.agency)).slice(0, 6)} />}
       <Lines year={year} stages={stages.map((s) => en.budget.stages[s])} rows={rows} />
       <Provenance places={{ dataset, disclaimer: null }} />
     </main>

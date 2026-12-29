@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import type { ExpressionSpecification, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { labels } from '../lib/shapes.ts';
 import { colorOf, DURATION } from '../lib/story.ts';
 import type { LayerId, Scene } from '../lib/story.ts';
 import { en } from '../lib/strings.ts';
-import { loadMapLibre } from './maplibre.ts';
+import { loadMapLibre, shapesIn } from './maplibre.ts';
 
 type View = Pick<Scene, 'id' | 'camera' | 'layers'>;
 
@@ -19,7 +20,7 @@ const STYLE_LAYERS: Record<LayerId, string[]> = {
   records: ['records', 'records-city'],
   'unit-lines': ['unit-lines'],
   'city-line': ['city-line'],
-  labels: ['labels', 'city-labels'],
+  labels: ['labels'],
 };
 
 type Counts = Record<string, number> | null;
@@ -35,24 +36,21 @@ function recordLayers(counts: Counts): Extract<MapOptions['style'], object>['lay
   ];
 }
 
-function style(counts: Counts): MapOptions['style'] {
+export function style(counts: Counts): MapOptions['style'] {
   const steps = (from: number, to: number): number[] =>
     Array.from({ length: (to - from) / 15 + 1 }, (_, i) => from + i * 15);
   const lines = [
     ...steps(-180, 165).map((lon) => steps(-75, 75).map((lat) => [lon, lat])),
     ...steps(-75, 75).map((lat) => steps(-180, 180).map((lon) => [lon, lat])),
   ];
-  const label = {
-    type: 'symbol' as const,
-    layout: { 'text-field': ['get', 'name'] as ['get', string], 'text-size': 12 },
-    paint: { 'text-color': '#F4F1EA', 'text-halo-color': '#0E1B2A', 'text-halo-width': 1.5 },
-  };
   return {
     version: 8,
     projection: { type: 'globe' },
     sources: {
       units: { type: 'geojson', data: '/data/public/boundaries/municipalities.geojson' },
       city: { type: 'geojson', data: '/data/public/boundaries/iloilo-city.geojson' },
+      // Filled from labels() once the shapes arrive.
+      names: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       grid: { type: 'geojson', data: { type: 'MultiLineString', coordinates: lines } },
     },
     layers: [
@@ -68,8 +66,13 @@ function style(counts: Counts): MapOptions['style'] {
         source: 'city',
         paint: { 'line-color': '#4FB3BF', 'line-width': 2, 'line-dasharray': [2, 1.5] },
       },
-      { id: 'labels', source: 'units', ...label },
-      { id: 'city-labels', source: 'city', ...label },
+      {
+        id: 'labels',
+        type: 'symbol',
+        source: 'names',
+        layout: { 'text-field': ['get', 'name'], 'text-size': 12 },
+        paint: { 'text-color': '#F4F1EA', 'text-halo-color': '#0E1B2A', 'text-halo-width': 1.5 },
+      },
     ],
   };
 }
@@ -129,6 +132,14 @@ export function StoryMap({
           setMode('static');
         });
         created.on('load', () => {
+          Promise.all(['municipalities', 'iloilo-city'].map(shapesIn))
+            .then((shapes) => {
+              if (!cancelled) created.getSource<GeoJSONSource>('names')?.setData(labels(shapes.flat()));
+            })
+            .catch(() => {
+              failed = true;
+              setMode('static');
+            });
           if (!failed) setMode('live');
         });
         created.on('webglcontextlost', () => setMode('lost'));

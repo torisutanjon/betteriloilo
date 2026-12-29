@@ -5,14 +5,17 @@ import { en } from '../lib/strings.ts';
 
 export type Bar = { label: string; value: number; text: string; href?: string; colour?: string };
 
-export function Bars({ caption, rows, limit = 10 }: { caption: string; rows: Bar[]; limit?: number }): ReactElement | null {
+type Props = { caption: string; rows: Bar[]; limit?: number; max?: number };
+
+export function Bars({ caption, rows, limit = 10, max }: Props): ReactElement | null {
   if (rows.length === 0) return null;
   // Linear, never log. The caller sorts.
-  const largest = Math.max(...rows.map((r) => r.value));
+  const largest = max ?? Math.max(...rows.map((r) => r.value));
   const list = (part: Bar[]): ReactElement => (
     <ul>
-      {part.map((r) => (
-        <li key={r.label}>
+      {part.map((r, i) => (
+        // Two records may share a title.
+        <li key={`${i} ${r.label}`}>
           {r.href ? (
             <Link href={r.href} prefetch={false}>
               {r.label}

@@ -6,6 +6,8 @@ import ts from 'typescript';
 registerHooks({
   resolve: (specifier, context, next) => next(specifier === 'next/link' ? 'next/link.js' : specifier, context),
   load: (url, context, next) => {
+    // A stylesheet means nothing to a test.
+    if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
     if (!url.endsWith('.tsx')) return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), 'utf8'), {
       compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext },
