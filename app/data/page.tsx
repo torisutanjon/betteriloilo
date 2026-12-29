@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import type { ReactElement } from 'react';
 import { day } from '../../lib/format.ts';
 import type { Release } from '../../lib/schemas.ts';
-import { dataDir, readLive } from '../../pipeline/store.ts';
+import { dataDir, readChecks, readLive } from '../../pipeline/store.ts';
+import type { Check } from '../../pipeline/store.ts';
+import { Checked } from '../provenance.tsx';
 import { Filter } from './filter.tsx';
 
 export const metadata: Metadata = { title: 'Data catalog - BetterIloilo' };
@@ -16,7 +18,7 @@ const size = (bytes: number): string =>
     maximumFractionDigits: 1,
   }).format(bytes / (bytes < 1_000_000 ? 1_000 : 1_000_000));
 
-function Card({ dataset }: { dataset: Dataset }): ReactElement {
+function Card({ dataset, check }: { dataset: Dataset; check: Check | undefined }): ReactElement {
   const { title, sources, snapshots, period, records, coverage, rights, gaps, files } = dataset;
   // Map tiles are counted, not linked one by one.
   const tiles = files.filter((f) => f.path.endsWith('.pbf'));
@@ -46,6 +48,7 @@ function Card({ dataset }: { dataset: Dataset }): ReactElement {
         <dt>Credit</dt>
         <dd>{rights.attribution}</dd>
       </dl>
+      <Checked check={check} />
       {gaps.length > 0 && (
         <>
           <h3>Known gaps</h3>
@@ -79,6 +82,7 @@ function Card({ dataset }: { dataset: Dataset }): ReactElement {
 
 export default function DataCatalog(): ReactElement {
   const release = readLive(dataDir);
+  const checks = readChecks(dataDir);
   return (
     <main>
       <h1>Data catalog</h1>
@@ -105,7 +109,7 @@ export default function DataCatalog(): ReactElement {
                 ...d.gaps,
               ].join(' '),
               downloadable: d.files.length > 0,
-              card: <Card dataset={d} />,
+              card: <Card dataset={d} check={checks[d.id]} />,
             }))}
           />
         </>

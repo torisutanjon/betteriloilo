@@ -6,8 +6,8 @@ import { Bundle, Snapshot } from '../lib/schemas.ts';
 import type { BudgetLine } from '../lib/schemas.ts';
 import { download } from './fetch.ts';
 import type { Net } from './fetch.ts';
-import { findRaw, publish, readCurrent, rolledBack, saveRaw, writeAtomic } from './store.ts';
-import type { Current, Dataset } from './store.ts';
+import { findRaw, publish, readChecks, readCurrent, rolledBack, saveRaw, writeAtomic } from './store.ts';
+import type { Check, Current, Dataset } from './store.ts';
 import type { Adapter, Records } from './types.ts';
 
 export type Result = {
@@ -19,7 +19,12 @@ export type Result = {
   snapshotIds: string[];
   fingerprint: string | null;
 };
-export type Report = { startedAt: string; version: string | null; results: Result[] };
+export type Report = {
+  startedAt: string;
+  version: string | null;
+  results: Result[];
+  checks: Record<string, Check>;
+};
 export type Options = { dir: string; adapters: Adapter[]; net: Net; accept?: string; now?: Date };
 
 const sha256 = (text: string | Buffer): string => createHash('sha256').update(text).digest('hex');
@@ -233,11 +238,13 @@ export async function ingest(options: Options): Promise<Report> {
   // Throws before anything is written if the current release is damaged.
   const current = readCurrent(dir);
   const datasets = new Map(current?.datasets);
+  const checks = readChecks(dir);
   const results: Result[] = [];
   let fresh = false;
   for (const adapter of adapters) {
     const { result, dataset } = await ingestOne({ ...options, now }, adapter, current, datasets);
     results.push(result);
+    checks[adapter.id] = { at: now.toISOString(), status: result.status };
     if (dataset) {
       datasets.set(adapter.id, dataset);
       fresh = true;
@@ -252,7 +259,7 @@ export async function ingest(options: Options): Promise<Report> {
   }
   mkdirSync(dir, { recursive: true });
   const version = fresh ? publish(dir, [...datasets.values()], now) : (current?.release.version ?? null);
-  const report: Report = { startedAt: now.toISOString(), version, results };
+  const report: Report = { startedAt: now.toISOString(), version, results, checks };
   writeAtomic(join(dir, 'report.json'), JSON.stringify(report, null, 2));
   return report;
 }

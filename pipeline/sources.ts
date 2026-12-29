@@ -5,6 +5,7 @@ import { irrigation } from './adapters/irrigation.ts';
 import { culture, transport } from './adapters/osm.ts';
 import { psgcMirror } from './adapters/psgc-mirror.ts';
 import type { Allowed } from './fetch.ts';
+import type { Check } from './store.ts';
 import type { Adapter } from './types.ts';
 
 // raw.githubusercontent.com/robots.txt was 404 on 2026-12-25.
@@ -22,3 +23,26 @@ export const allow: Allowed[] = [
 
 // Registry first: an adapter with areasFrom needs that dataset.
 export const adapters: Adapter[] = [boundaries, psgcMirror, budgetGaa, budgetProposed, irrigation, culture, transport, hazards];
+
+// How often a scheduled run checks each source.
+export const EVERY_DAYS: Record<string, number> = {
+  boundaries: 90,
+  'population-2024': 90,
+  'budget-gaa': 28,
+  'budget-2027-proposed': 7,
+  irrigation: 7,
+  culture: 28,
+  transport: 28,
+  hazards: 90,
+};
+
+// Only permitted sources: a scheduled run's data/ is uploaded where anyone can download it.
+export function scheduled(all: Adapter[], checks: Record<string, Check>, now: Date, accept?: string): Adapter[] {
+  const permitted = all.filter((a) => a.rights.status === 'permitted');
+  if (accept !== undefined) return permitted;
+  return permitted.filter(({ id }) => {
+    const last = checks[id];
+    // A day of slack, so a run that starts a little early still counts.
+    return !last || last.status === 'failed' || (now.getTime() - Date.parse(last.at)) / 86_400_000 >= EVERY_DAYS[id] - 1;
+  });
+}

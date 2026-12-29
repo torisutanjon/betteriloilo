@@ -3,7 +3,19 @@ import type { ReactElement } from 'react';
 import { day } from '../lib/format.ts';
 import type { Places } from '../lib/places.ts';
 import { en } from '../lib/strings.ts';
-import { dataDir, readLive } from '../pipeline/store.ts';
+import { dataDir, readChecks, readLive } from '../pipeline/store.ts';
+import type { Check } from '../pipeline/store.ts';
+
+export function Checked({ check }: { check: Check | undefined }): ReactElement | null {
+  if (!check) return null;
+  return (
+    <p>
+      {en.lastChecked(day(check.at))}
+      {check.status === 'failed' && `. ${en.checkFailed}`}
+      {check.status === 'quarantined' && `. ${en.checkQuarantined}`}
+    </p>
+  );
+}
 
 export function Provenance({ places }: { places: Pick<Places, 'dataset' | 'disclaimer'> | null }): ReactElement {
   const heading = useId();
@@ -39,6 +51,7 @@ export function Provenance({ places }: { places: Pick<Places, 'dataset' | 'discl
         <dt>{en.credit}</dt>
         <dd>{rights.attribution}</dd>
       </dl>
+      <Checked check={readChecks(dataDir)[places.dataset.id]} />
     </section>
   );
 }

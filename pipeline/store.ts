@@ -11,6 +11,12 @@ export type Current = { release: Release; datasets: Map<string, Dataset> };
 
 export const dataDir = process.env.BILO_DATA_DIR ?? 'data';
 
+const Checks = z.record(
+  z.string(),
+  z.object({ at: z.iso.datetime(), status: z.enum(['published', 'unchanged', 'quarantined', 'failed']) }),
+);
+export type Check = z.infer<typeof Checks>[string];
+
 const VERSION = /^\d{4}-\d{2}-\d{2}\.\d+$/;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SHA256 = /^[a-f0-9]{64}$/;
@@ -164,7 +170,13 @@ export function rolledBack(dir: string, id: string, bundle: string): string | nu
   return found ?? null;
 }
 
-// ponytail: no lock, one runner at a time; BILO-035 adds CI concurrency
+// When each dataset was last checked and how that went, from the last run's report.
+export function readChecks(dir: string): Record<string, Check> {
+  const text = ifExists(() => readFileSync(join(dir, 'report.json'), 'utf8'));
+  return text === null ? {} : z.object({ checks: Checks.default({}) }).parse(JSON.parse(text)).checks;
+}
+
+// ponytail: no lock; CI is kept to one run at a time by the concurrency group in data.yml, local runs are not guarded
 export function publish(dir: string, datasets: Dataset[], now: Date): string {
   const releases = join(dir, 'releases');
   const date = now.toISOString().slice(0, 10);
