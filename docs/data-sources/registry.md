@@ -186,3 +186,9 @@ See [transport.md](transport.md).
 - One sample PDF was fetched from drive.google.com/uc before its robots.txt was read; robots disallows that path. Do not automate it.
 - psa, betteraklan, iloilocity, dpwh and others serve robots that disallow AI crawler agents (ClaudeBot, anthropic-ai); this probe used the neutral UA above, which falls under *. Maintainer should decide whether agent-run probing is acceptable.
 - 'verified' means data or documented access seen, not that rights or quality are cleared.
+
+## Added later
+
+| id | url | status | rights | notes |
+|---|---|---|---|---|
+| noah | https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps | verified 2026-12-29 | ODbL 1.0 (NOAH_License.pdf), attribution, share-alike | [hazard layers](hazards.md) |
