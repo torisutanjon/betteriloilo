@@ -147,3 +147,17 @@ test('checkUrl matches a prefix only on a path segment boundary', () => {
   assert.equal(checkUrl('https://raw.example.org/org/repo/a.csv', allow), allow[0]);
   assert.throws(() => checkUrl('https://raw.example.org/org/repo-evil/a.csv', allow), /not allowed/);
 });
+
+test('a #bytes= URL sends Range and takes only the matching 206', async () => {
+  const ranged = { ...target, url: `${prefix}a.csv#bytes=10-12` };
+  const partial = (range: string): Response =>
+    new Response('abc', { status: 206, headers: { 'content-type': 'text/csv', 'content-range': range } });
+
+  const net = fake([status(302, { location: 'b.csv' }), partial('bytes 10-12/99')]);
+  assert.equal(((await download(ranged, null, net)) as { body: Buffer }).body.toString(), 'abc');
+  for (const { init } of net.calls) assert.equal(new Headers(init.headers).get('range'), 'bytes=10-12');
+
+  await assert.rejects(download(ranged, null, fake([csv()])), /HTTP 200/);
+  await assert.rejects(download(ranged, null, fake([partial('bytes 0-2/99')])), /Content-Range/);
+  await assert.rejects(download(target, null, fake([partial('bytes 10-12/99')])), /HTTP 206/);
+});

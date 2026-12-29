@@ -1,6 +1,6 @@
 // Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts, test/places.test.ts
 // test/budget-page.test.ts
-// test/infrastructure-page.test.ts and test/irrigation.test.ts.
+// test/infrastructure-page.test.ts, test/irrigation.test.ts and test/osm.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, renameSync, rmSync } from 'node:fs';
@@ -232,6 +232,25 @@ const irrigation = dataset('irrigation', 'permitted', {
   layers: [layer('irrigation-projects', projects)],
 });
 
+// Synthetic mapped places inside the synthetic squares.
+const spot = (osmId: string, name: string, kind: string, areaId: string, lon: number): object => ({
+  type: 'Feature',
+  properties: { osmId, name, kind, areaId },
+  geometry: { type: 'Point', coordinates: [lon, 10.75], ...(osmId.startsWith('way') && { approximate: true }) },
+});
+const spots = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    spot('node/1', 'Synthetic shrine', 'wayside_shrine', 'psgc-0990100000', 122.45),
+    spot('way/2', 'Synthetic museum', 'museum', 'iloilo-city', 122.55),
+  ],
+});
+const culture = dataset('culture', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: [layer('culture-places', spots)],
+});
+
 const dir = mkdtempSync(join(tmpdir(), 'bilo-site-'));
 try {
   publish(
@@ -244,6 +263,7 @@ try {
       enacted,
       nextYear,
       { ...irrigation, layers: { 'irrigation-projects': projects } },
+      { ...culture, layers: { 'culture-places': spots } },
     ],
     new Date('2026-01-05T00:00:00Z'),
   );
