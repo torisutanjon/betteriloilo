@@ -23,7 +23,7 @@ Iloilo Province and the City of Iloilo, reported separately. Guimaras is not inc
 | command | does |
 |---|---|
 | `yarn install` | install dependencies |
-| `yarn dev` | development server; the story and map stay flat, because only `yarn build` copies the release files |
+| `yarn dev` | development server; serves the live release's files from `data/` |
 | `yarn lint` | lint |
 | `yarn typecheck` | type check |
 | `yarn test` | build twice (synthetic data into `.fixture-out/`, then the normal `out/`), then run tests |

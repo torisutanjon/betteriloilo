@@ -1,5 +1,10 @@
 import type { NextConfig } from 'next';
 
-const config: NextConfig = { output: 'export', trailingSlash: true, agentRules: false };
+const base: NextConfig = { trailingSlash: true, agentRules: false };
 
-export default config;
+// In dev only, route.dev.ts files are routes: a build never sees them, so they cannot reach the export.
+export default function config(phase: string): NextConfig {
+  return phase === 'phase-development-server'
+    ? { ...base, pageExtensions: ['dev.ts', 'tsx', 'ts'] }
+    : { ...base, output: 'export' };
+}
