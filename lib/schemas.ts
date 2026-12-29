@@ -177,7 +177,7 @@ export type Release = z.infer<typeof Release>;
 
 export const Layer = z.strictObject({
   name: Id,
-  mime: z.literal('application/geo+json'),
+  mime: z.enum(['application/geo+json', 'application/vnd.mapbox-vector-tile']),
   features: z.int().positive(),
   bytes: Count,
   sha256: Sha256,

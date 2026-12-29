@@ -22,7 +22,7 @@ export type Result = {
 export type Report = { startedAt: string; version: string | null; results: Result[] };
 export type Options = { dir: string; adapters: Adapter[]; net: Net; accept?: string; now?: Date };
 
-const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
+const sha256 = (text: string | Buffer): string => createHash('sha256').update(text).digest('hex');
 
 const change = (prev: number, next: number): number =>
   prev === next ? 0 : prev === 0 ? Infinity : Math.abs(next - prev) / Math.abs(prev);
@@ -167,9 +167,9 @@ async function ingestOne(
       ...records,
       ...(areasFrom !== undefined && { areasFrom }),
       ...(layers.length > 0 && {
-        layers: layers.map(({ name, features, text }) => ({
+        layers: layers.map(({ name, features, text, mime = 'application/geo+json' }) => ({
           name,
-          mime: 'application/geo+json',
+          mime,
           features,
           bytes: Buffer.byteLength(text),
           sha256: sha256(text),

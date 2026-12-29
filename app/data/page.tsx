@@ -18,6 +18,9 @@ const size = (bytes: number): string =>
 
 function Card({ dataset }: { dataset: Dataset }): ReactElement {
   const { title, sources, snapshots, period, records, coverage, rights, gaps, files } = dataset;
+  // Map tiles are counted, not linked one by one.
+  const tiles = files.filter((f) => f.path.endsWith('.pbf'));
+  const linked = files.filter((f) => !f.path.endsWith('.pbf'));
   return (
     <article>
       <h2>{title}</h2>
@@ -56,13 +59,16 @@ function Card({ dataset }: { dataset: Dataset }): ReactElement {
       <h3>Downloads</h3>
       {files.length > 0 ? (
         <ul>
-          {files.map(({ path, bytes }) => (
+          {linked.map(({ path, bytes }) => (
             <li key={path}>
               <a href={`/data/${path}`} download>
                 {`${title}: ${path.split('/').pop()} (${path.split('.').pop()!.toUpperCase()}, ${size(bytes)})`}
               </a>
             </li>
           ))}
+          {tiles.length > 0 && (
+            <li>{`${tiles.length} map tiles (PBF, ${size(tiles.reduce((sum, f) => sum + f.bytes, 0))} together), each listed in the release manifest`}</li>
+          )}
         </ul>
       ) : (
         <p>{`Not downloadable: ${rights.note}`}</p>

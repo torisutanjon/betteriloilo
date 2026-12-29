@@ -1,4 +1,4 @@
-import type { Area, Bundle, BudgetLine, Period, Rights, Snapshot, Source, Span } from '../lib/schemas.ts';
+import type { Area, Bundle, BudgetLine, Layer, Period, Rights, Snapshot, Source, Span } from '../lib/schemas.ts';
 
 export type Target = {
   url: string;
@@ -22,7 +22,8 @@ export type Retrieval = Omit<Target, 'served' | 'maxBytes' | 'sha256' | 'next'> 
 export type Raw = Retrieval & { body: Buffer };
 
 export type Records = Pick<Bundle, 'areas' | 'observations' | 'evidence'> & {
-  layers?: { name: string; features: number; text: string }[];
+  // text: the file's content; GeoJSON unless mime says otherwise.
+  layers?: { name: string; features: number; text: string | Buffer; mime?: Layer['mime'] }[];
   budgetLines?: BudgetLine[];
 };
 

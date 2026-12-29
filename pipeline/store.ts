@@ -6,7 +6,7 @@ import { Layer, Release } from '../lib/schemas.ts';
 import { areasCsv } from './csv.ts';
 import type { Raw, Retrieval, Target } from './types.ts';
 
-export type Dataset = { entry: Release['datasets'][number]; bundle: string; layers?: Record<string, string> };
+export type Dataset = { entry: Release['datasets'][number]; bundle: string; layers?: Record<string, string | Buffer> };
 export type Current = { release: Release; datasets: Map<string, Dataset> };
 
 export const dataDir = process.env.BILO_DATA_DIR ?? 'data';
@@ -21,6 +21,12 @@ function checkId(id: string): string {
   if (!ID.test(id)) throw new Error(`invalid id: ${id}`);
   return id;
 }
+
+const EXTENSION: Record<Layer['mime'], string> = {
+  'application/geo+json': 'geojson',
+  'application/vnd.mapbox-vector-tile': 'pbf',
+};
+const layerFile = ({ name, mime }: Pick<Layer, 'name' | 'mime'>): string => `${name}.${EXTENSION[mime]}`;
 
 // Layer names become file names, so they are validated here before any path is built.
 const layersOf = (bundle: string): Layer[] => z.array(Layer).parse(JSON.parse(bundle).layers ?? []);
@@ -110,14 +116,16 @@ function readVersion(dir: string, version: string): Current {
   for (const entry of release.datasets) {
     const bundle = readFileSync(join(root, 'private', `${entry.id}.json`), 'utf8');
     // Public path to the private copy of the same bytes; no other path is accepted from disk.
-    const copies = new Map([[`public/${entry.id}.json`, bundle]]);
-    const layers: Record<string, string> = {};
+    const copies = new Map<string, string | Buffer>([[`public/${entry.id}.json`, bundle]]);
+    const layers: Record<string, string | Buffer> = {};
     for (const layer of layersOf(bundle)) {
-      const text = readFileSync(join(root, 'private', entry.id, `${layer.name}.geojson`), 'utf8');
+      const body = readFileSync(join(root, 'private', entry.id, layerFile(layer)));
+      // Vector tiles are binary: decoding them as text would change their bytes.
+      const text = layer.mime === 'application/geo+json' ? body.toString('utf8') : body;
       if (sha256(text) !== layer.sha256)
         throw new Error(`private layer does not match its hash: ${version}/${entry.id}/${layer.name}`);
       layers[layer.name] = text;
-      copies.set(`public/${entry.id}/${layer.name}.geojson`, text);
+      copies.set(`public/${entry.id}/${layerFile(layer)}`, text);
     }
     for (const file of entry.files) {
       const copy = copies.get(file.path);
@@ -173,7 +181,7 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
     for (const { areaId } of [...observations, ...budgetLines])
       if (areaId !== null && !areas.has(areaId)) throw new Error(`${id}: area ${areaId} is not in ${areasFrom}`);
   }
-  const file = (path: string, mime: string, text: string): Release['datasets'][number]['files'][number] => ({
+  const file = (path: string, mime: string, text: string | Buffer): Release['datasets'][number]['files'][number] => ({
     path,
     mime,
     bytes: Buffer.byteLength(text),
@@ -202,7 +210,7 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
         entry.rights.status === 'permitted'
           ? [
               file(`public/${entry.id}.json`, 'application/json', bundle),
-              ...layered[i].map((l) => file(`public/${entry.id}/${l.name}.geojson`, l.mime, l.text)),
+              ...layered[i].map((l) => file(`public/${entry.id}/${layerFile(l)}`, l.mime, l.text)),
               ...(csvs[i] === null ? [] : [file(`public/${entry.id}/areas.csv`, 'text/csv', csvs[i])]),
             ]
           : [],
@@ -212,7 +220,7 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
   mkdirSync(releases, { recursive: true });
   const temp = mkdtempSync(join(releases, '.tmp-'));
   try {
-    const write = (path: string, text: string): void => {
+    const write = (path: string, text: string | Buffer): void => {
       mkdirSync(dirname(join(temp, path)), { recursive: true });
       writeFileSync(join(temp, path), text, { flush: true });
     };
@@ -220,10 +228,10 @@ export function publish(dir: string, datasets: Dataset[], now: Date): string {
     datasets.forEach(({ bundle }, i) => {
       const { id, files } = release.datasets[i];
       write(`private/${id}.json`, bundle);
-      for (const { name, text } of layered[i]) write(`private/${id}/${name}.geojson`, text);
+      for (const l of layered[i]) write(`private/${id}/${layerFile(l)}`, l.text);
       if (files.length === 0) return;
       write(`public/${id}.json`, bundle);
-      for (const { name, text } of layered[i]) write(`public/${id}/${name}.geojson`, text);
+      for (const l of layered[i]) write(`public/${id}/${layerFile(l)}`, l.text);
       if (csvs[i] !== null) write(`public/${id}/areas.csv`, csvs[i]);
     });
     renameSync(temp, join(releases, version));

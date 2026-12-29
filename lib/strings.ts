@@ -5,7 +5,7 @@ import type { SceneId } from './story.ts';
 export const en = {
   skip: 'Skip to content',
   navLabel: 'Main',
-  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', data: 'Data' },
+  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', hazards: 'Hazards', data: 'Data' },
   homePlaces: 'Browse places',
   homeMap: 'See the map',
   noRelease: 'No data release is included in this build.',
@@ -139,6 +139,59 @@ export const en = {
     terminals: 'Terminals',
     roads: 'Named main roads',
     highway: { trunk: 'Trunk roads', primary: 'Primary roads', secondary: 'Secondary roads', tertiary: 'Tertiary roads' },
+  },
+  hazards: {
+    title: 'Flood, landslide and storm surge hazard maps of Iloilo',
+    notes: [
+      'Modelled hazard from Project NOAH. It is not a forecast or a warning.',
+      'Not for judging a single building, lot or site.',
+      'For warnings and decisions follow PAGASA, the Mines and Geosciences Bureau (MGB) and your city or municipal government (LGU).',
+      'No evacuation routes or centres are shown: ask your LGU.',
+      'A blank area does not mean safe.',
+    ],
+    edition: (published: string, revision: string): string =>
+      `Edition: Project NOAH maps as packaged by BetterGov.ph on ${published}, revision ${revision}. The source does not date each model.`,
+    choose: 'Choose a hazard',
+    legend: 'Legend',
+    levels: ['Low', 'Medium', 'High'],
+    layers: {
+      'flood-100yr': {
+        name: 'Flood, 100-year rain return',
+        classes: [
+          'Low: flood depth 0 to 0.5 m',
+          'Medium: flood depth over 0.5 m up to 1.5 m',
+          'High: flood depth over 1.5 m',
+        ],
+        note: 'NOAH also weighs water speed, so fast shallow water can have a higher level.',
+      },
+      landslide: {
+        name: 'Landslide',
+        classes: [
+          'Low: build only with continuous monitoring',
+          'Medium: build only with slope protection and intervention; continuous monitoring',
+          'High: No dwelling zone',
+        ],
+        note: 'Debris flow areas are part of the high level.',
+      },
+      'storm-surge-ssa4': {
+        name: 'Storm surge, advisory 4 (the highest scenario)',
+        classes: [
+          'Low: depth 0.2 to 0.5 m, and depth x speed under 0.5 square m/s',
+          'Medium: depth 0.5 to 1.5 m, or depth x speed 0.5 to 1.5 square m/s',
+          'High: depth over 1.5 m, or depth x speed over 1.5 square m/s',
+        ],
+        note: 'Coastal areas only.',
+      },
+    },
+    map: 'Hazard map of Iloilo',
+    jump: 'Go to a city or municipality',
+    loading: 'Loading hazard tiles: a blank area is not yet complete.',
+    failed: 'Some hazard tiles did not load. Do not read a blank area as no hazard.',
+    showing: (name: string): string => `Showing: ${name}`,
+    fallback:
+      'The map needs JavaScript and WebGL. If it does not appear, ask your city or municipal disaster risk reduction office for the hazard maps of your area.',
+    attribution: 'Hazard data © Project NOAH and contributors.',
+    licence: 'Data licensed ODbL 1.0 (share-alike). Tiles packaged by BetterGov.ph.',
   },
   story: {
     skip: 'Skip the story: open the map',
