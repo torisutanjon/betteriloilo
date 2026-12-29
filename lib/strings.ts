@@ -5,7 +5,7 @@ import type { SceneId } from './story.ts';
 export const en = {
   skip: 'Skip to content',
   navLabel: 'Main',
-  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', data: 'Data' },
+  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', data: 'Data' },
   homePlaces: 'Browse places',
   homeMap: 'See the map',
   noRelease: 'No data release is included in this build.',
@@ -98,6 +98,21 @@ export const en = {
     cost: (year: string, stage: string): string => `${year}, ${stage}`,
     budgetArea: (name: string): string => `Budget area: ${name}.`,
     shared: (n: number): string => `One project with one cost, naming ${n} places.`,
+  },
+  agriculture: {
+    title: 'Irrigation projects in Iloilo, National Irrigation Administration',
+    notes: [
+      'Fiscal year 2026 only, and irrigation only. No data on provincial accounts, crops or fisheries is available here.',
+      'Do not add these figures to the budget lines: they are the same money.',
+    ],
+    table: 'Irrigation projects, 2026',
+    project: 'Project',
+    place: 'Place',
+    status: 'Status',
+    allotment: 'Allotment',
+    contractCost: 'Contract cost',
+    disbursement: 'Disbursement',
+    accomplishment: 'Accomplishment',
   },
   story: {
     skip: 'Skip the story: open the map',
