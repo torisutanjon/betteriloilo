@@ -5,7 +5,7 @@ import type { SceneId } from './story.ts';
 export const en = {
   skip: 'Skip to content',
   navLabel: 'Main',
-  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', data: 'Data' },
+  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', data: 'Data' },
   homePlaces: 'Browse places',
   homeMap: 'See the map',
   noRelease: 'No data release is included in this build.',
@@ -113,6 +113,20 @@ export const en = {
     contractCost: 'Contract cost',
     disbursement: 'Disbursement',
     accomplishment: 'Accomplishment',
+  },
+  culture: {
+    title: 'Attractions and heritage sites in Iloilo',
+    notes: [
+      'Volunteer-mapped in OpenStreetMap: not an official list.',
+      'DOT and NHCP lists are not used. A missing place is not evidence that there is none.',
+    ],
+    map: (n: number): string => `Map of Iloilo with ${n} mapped places, each named in the list below`,
+    attribution: '© OpenStreetMap contributors.',
+    licence: 'Export by the Humanitarian OpenStreetMap Team (HOT). Data licensed ODbL 1.0.',
+    search: 'Search places by name, kind or area',
+    results: (shown: number, total: number): string => `Showing ${shown} of ${total} places`,
+    noScript: 'Search is off without JavaScript. Every place is listed below.',
+    approximate: 'approximate position',
   },
   story: {
     skip: 'Skip the story: open the map',

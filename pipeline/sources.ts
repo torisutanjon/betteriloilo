@@ -1,6 +1,7 @@
 import { budgetGaa, budgetProposed } from './adapters/budget.ts';
 import { boundaries } from './adapters/boundaries.ts';
 import { irrigation } from './adapters/irrigation.ts';
+import { culture } from './adapters/osm.ts';
 import { psgcMirror } from './adapters/psgc-mirror.ts';
 import type { Allowed } from './fetch.ts';
 import type { Adapter } from './types.ts';
@@ -13,7 +14,10 @@ export const allow: Allowed[] = [
   { prefix: 'https://budget.bettergov.ph/api/v1/', intervalMs: 1000 },
   // flow.nia.gov.ph has no robots.txt (the app's HTML is returned) on 2026-12-29.
   { prefix: 'https://flow.nia.gov.ph/api/projects', intervalMs: 1000 },
+  // huggingface.co/robots.txt was Allow: / on 2026-12-29; files redirect to the CDN, which has no robots.txt.
+  { prefix: 'https://huggingface.co/datasets/bettergovph/', intervalMs: 1000 },
+  { prefix: 'https://us.aws.cdn.hf.co/xet-bridge-us/', intervalMs: 1000 },
 ];
 
 // Registry first: an adapter with areasFrom needs that dataset.
-export const adapters: Adapter[] = [boundaries, psgcMirror, budgetGaa, budgetProposed, irrigation];
+export const adapters: Adapter[] = [boundaries, psgcMirror, budgetGaa, budgetProposed, irrigation, culture];

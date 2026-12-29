@@ -44,6 +44,10 @@ export async function download(
   const sleep = net.sleep ?? delay;
   const headers: Record<string, string> = { 'User-Agent': 'betteriloilo-ingest/0.1' };
   if (etag !== null) headers['If-None-Match'] = etag;
+  // A #bytes=A-B URL asks for that part only; a server answering with the whole file is refused.
+  const range = /#bytes=(\d+-\d+)$/.exec(t.url)?.[1];
+  if (range !== undefined) headers.Range = `bytes=${range}`;
+  const wanted = range === undefined ? 200 : 206;
 
   const attempt = async (): Promise<{ body: Buffer; etag: string | null } | 'not-modified'> => {
     let url = t.url;
@@ -61,7 +65,7 @@ export async function download(
         },
       );
       const type = res.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
-      if (res.status !== 200 || type !== t.served) await res.body?.cancel();
+      if (res.status !== wanted || type !== t.served) await res.body?.cancel();
 
       if ([301, 302, 303, 307, 308].includes(res.status)) {
         const location = res.headers.get('location');
@@ -75,8 +79,13 @@ export async function download(
         if (wait !== null && wait > 60_000) throw new Error(`Retry-After over 60 s from ${url}`);
         throw new Retry(`HTTP ${res.status} from ${url}`, wait);
       }
-      if (res.status !== 200) throw new Error(`HTTP ${res.status} from ${url}`);
+      if (res.status !== wanted) throw new Error(`HTTP ${res.status} from ${url}`);
       if (type !== t.served) throw new Error(`Content-Type "${type}" is not "${t.served}" at ${url}`);
+
+      if (range !== undefined && !res.headers.get('content-range')?.startsWith(`bytes ${range}/`)) {
+        await res.body?.cancel();
+        throw new Error(`Content-Range is not "bytes ${range}" at ${url}`);
+      }
 
       const chunks: Uint8Array[] = [];
       let bytes = 0;

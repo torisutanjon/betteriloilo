@@ -49,6 +49,7 @@ const WIDTH = 800;
 export function mapPaths(units: Feature[]): {
   viewBox: string;
   paths: { psgc: string; name: string; type: string; d: string }[];
+  point: (position: [number, number]) => string;
 } {
   const polygons = ({ geometry: g }: Feature): [number, number][][][] =>
     g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
@@ -63,6 +64,7 @@ export function mapPaths(units: Feature[]): {
   const point = ([x, y]: [number, number]): string =>
     `${round((x - minX) * squeeze * scale)} ${round((maxY - y) * scale)}`;
   return {
+    point,
     viewBox: `0 0 ${WIDTH} ${round((maxY - minY) * scale)}`,
     paths: units.map((u) => ({
       ...u.properties,
