@@ -1,6 +1,6 @@
 // Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts, test/places.test.ts
 // test/budget-page.test.ts
-// and test/infrastructure-page.test.ts.
+// test/infrastructure-page.test.ts and test/irrigation.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, renameSync, rmSync } from 'node:fs';
@@ -201,6 +201,37 @@ const nextYear = budget('budget-2027-proposed', [
   line('2027', 3, 'Synthetic proposed clinic', null, proposed(500000)),
 ]);
 
+// Synthetic irrigation projects: amounts in centavos.
+const nia = (id: string, title: string, accomplishment: number | null): object => ({
+  type: 'Feature',
+  properties: {
+    id,
+    title,
+    description: 'Synthetic works',
+    areaId: 'psgc-0990100000',
+    municipality: 'Synthetic Municipality',
+    year: '2026',
+    status: 'Synthetic status',
+    remarks: 'synthetic',
+    allotment: 9000000,
+    contractCost: 0,
+    obligation: 0,
+    disbursement: 0,
+    accomplishment,
+    snapshotId: 'snap',
+  },
+  geometry: null,
+});
+const projects = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [nia('a', 'Synthetic irrigation one', null), nia('b', 'Synthetic irrigation two', 0)],
+});
+const irrigation = dataset('irrigation', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: [layer('irrigation-projects', projects)],
+});
+
 const dir = mkdtempSync(join(tmpdir(), 'bilo-site-'));
 try {
   publish(
@@ -212,6 +243,7 @@ try {
       population,
       enacted,
       nextYear,
+      { ...irrigation, layers: { 'irrigation-projects': projects } },
     ],
     new Date('2026-01-05T00:00:00Z'),
   );
