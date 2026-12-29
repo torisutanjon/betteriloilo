@@ -84,16 +84,81 @@ function Building({ places, counts }: { places: Places; counts: Counts }): React
   );
 }
 
+function Irrigation({ rows }: { rows: { name: string; count: number }[] }): ReactElement {
+  const t = en.story.economy;
+  return (
+    <>
+      <h3>{t.list}</h3>
+      <ul>
+        {rows.map((row) => (
+          <li key={row.name}>
+            {row.name}: {t.projects(row.count)}
+          </li>
+        ))}
+      </ul>
+      <p>
+        <Link href="/agriculture/" prefetch={false}>
+          {t.link}
+        </Link>
+      </p>
+    </>
+  );
+}
+
+function Risk(): ReactElement {
+  const t = en.story.risk;
+  return (
+    <>
+      <h3>{t.list}</h3>
+      <ul>
+        {Object.values(en.hazards.layers).map(({ name }) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+      <ul>
+        {en.hazards.notes.map((note) => (
+          <li key={note}>{note}</li>
+        ))}
+      </ul>
+      <p>
+        <Link href="/hazards/" prefetch={false}>
+          {t.link}
+        </Link>
+      </p>
+    </>
+  );
+}
+
+function Explore(): ReactElement {
+  return (
+    <ul>
+      {[
+        ['/map/', en.homeMap],
+        ['/places/', en.homePlaces],
+        ['/data/', en.nav.data],
+      ].map(([href, label]) => (
+        <li key={href}>
+          <Link href={href} prefetch={false}>
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Story({
   places,
   datasets,
   counts,
   lines,
+  irrigation,
 }: {
   places: Places;
   datasets: Release['datasets'] | undefined;
   counts: Counts | null;
   lines: Lines | null;
+  irrigation: { name: string; count: number }[] | null;
 }): ReactElement {
   const resolved = resolveScenes(places, datasets);
   const shown = (id: string): boolean => resolved.some((s) => s.id === id && s.status === 'available');
@@ -124,6 +189,9 @@ export function Story({
               )}
               {id === 'money' && lines && shown(id) && <Money rows={lines} />}
               {id === 'building' && counts && shown(id) && <Building places={places} counts={counts} />}
+              {id === 'economy' && irrigation && shown(id) && <Irrigation rows={irrigation} />}
+              {id === 'risk' && shown(id) && <Risk />}
+              {id === 'explore' && shown(id) && <Explore />}
               {sources.length > 0 && (
                 <>
                   <h3>{en.source}</h3>

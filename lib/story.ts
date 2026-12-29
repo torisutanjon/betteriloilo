@@ -2,14 +2,14 @@ import type { Places } from './places.ts';
 import type { Release } from './schemas.ts';
 
 export type LayerId = 'grid' | 'units' | 'city' | 'records' | 'unit-lines' | 'city-line' | 'labels';
-export type SceneId = 'where' | 'discover' | 'people' | 'money' | 'building' | 'contracts';
-type DatasetId = 'boundaries' | 'population-2024' | 'budget-gaa' | 'budget-2027-proposed';
+export type SceneId = 'where' | 'discover' | 'people' | 'money' | 'building' | 'contracts' | 'services' | 'economy' | 'risk' | 'explore';
+type DatasetId = 'boundaries' | 'population-2024' | 'budget-gaa' | 'budget-2027-proposed' | 'facilities' | 'irrigation' | 'hazards';
 export type Scene = {
   id: SceneId;
   datasetIds: DatasetId[];
   camera: { bounds: [[number, number], [number, number]]; zoomBy: number; pitch: number; bearing: number };
   layers: LayerId[];
-  metric: 'population' | 'lines' | 'records' | 'awards' | null;
+  metric: 'population' | 'lines' | 'records' | 'awards' | 'projects' | null;
 };
 export type Status = 'available' | 'unpublished' | 'missing' | 'pending';
 
@@ -75,6 +75,34 @@ export const scenes: Scene[] = [
     layers: CLOSE,
     metric: 'awards',
   },
+  {
+    id: 'services',
+    datasetIds: ['facilities'],
+    camera: CLOSE_CAMERA,
+    layers: CLOSE,
+    metric: null,
+  },
+  {
+    id: 'economy',
+    datasetIds: ['boundaries', 'irrigation'],
+    camera: CLOSE_CAMERA,
+    layers: CLOSE,
+    metric: 'projects',
+  },
+  {
+    id: 'risk',
+    datasetIds: ['boundaries', 'hazards'],
+    camera: CLOSE_CAMERA,
+    layers: CLOSE,
+    metric: null,
+  },
+  {
+    id: 'explore',
+    datasetIds: ['boundaries'],
+    camera: CLOSE_CAMERA,
+    layers: CLOSE,
+    metric: null,
+  },
 ];
 
 export type ResolvedScene = Scene & {
@@ -83,11 +111,11 @@ export type ResolvedScene = Scene & {
   sources: { title: string; period: string; organization: string; url: string; credit: string }[];
 };
 
-export function resolveScenes(places: Places, budget?: Release['datasets']): ResolvedScene[] {
+export function resolveScenes(places: Places, datasets?: Release['datasets']): ResolvedScene[] {
   const find = (id: DatasetId): Places['population'] => {
     if (id === 'boundaries') return places.dataset;
     if (id === 'population-2024') return places.population;
-    return budget?.find((d) => d.id === id) ?? null;
+    return datasets?.find((d) => d.id === id) ?? null;
   };
   return scenes.map((scene) => {
     const datasets = scene.datasetIds.map(find);

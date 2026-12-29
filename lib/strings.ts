@@ -245,6 +245,30 @@ export const en = {
         legend: 'No values are drawn on the map.',
         limits: 'No procurement source with clear reuse rights is in this release.',
       },
+      services: {
+        title: 'Services',
+        text: 'Facility records would show where public services such as schools and health facilities are.',
+        legend: 'No values are drawn on the map.',
+        limits: 'No facility source with clear reuse rights is in this release.',
+      },
+      economy: {
+        title: 'Economy',
+        text: 'National Irrigation Administration projects in Iloilo Province, counted by municipality. These are a number of projects, not pesos.',
+        legend: 'The outlines are the same places as before. No values are drawn on them.',
+        limits: 'Irrigation only, fiscal year 2026. No GDP, crop or fisheries data is in this release.',
+      },
+      risk: {
+        title: 'Risk',
+        text: 'Flood, landslide and storm surge hazard maps are on the hazard maps page.',
+        legend: 'No hazard is drawn on this story map.',
+        limits: 'Modelled hazard, not a warning. A blank area does not mean safe. No land-cover data is in this release.',
+      },
+      explore: {
+        title: 'Explore',
+        text: 'Look up a place, see the map, or check the data and its sources.',
+        legend: 'The outlines are the same places as before. No values are drawn on them.',
+        limits: 'This story is a summary. Read the limits of each dataset before using it.',
+      },
     } satisfies Record<SceneId, { title: string; text: string; legend: string; limits: string }>,
     money: {
       caption: 'Budget lines naming Iloilo: number of records, not pesos',
@@ -254,5 +278,11 @@ export const en = {
       proposed: 'Proposed',
     },
     building: { list: 'Enacted records by place', classes: 'Map classes (records)' },
+    economy: {
+      list: 'Irrigation projects by municipality',
+      projects: (n: number): string => `${n} ${n === 1 ? 'project' : 'projects'}`,
+      link: 'See every irrigation project',
+    },
+    risk: { list: 'Hazard maps', link: 'Open the hazard maps' },
   },
 };
