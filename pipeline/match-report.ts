@@ -1,4 +1,5 @@
 // Prints what the barangay matcher could not settle in the live release, as Markdown.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,10 +12,20 @@ import type { BudgetLine } from '../lib/schemas.ts';
 import type { Polygons, Position } from './geo.ts';
 import { dataDir, readLive } from './store.ts';
 
-// A record of one reading of one release, so it is not printed for any other.
-const HAND_CHECK: Record<string, string> = {
-  '2026-12-29.4': `An AI agent, not a person, read 131 one-barangay titles against the matched barangay on 2026-12-29: all 56 with no marker, all 20 with coordinates outside it, and every 20th of the other 1,114 (55), in town name order then page order. 131 read, 0 wrong. This checks the name against the title, not where the work is, and does not check lines left unplaced.`,
+// A record of one reading of one release's matches, so it is not printed for any other.
+const HAND_CHECK: Record<string, { digest: string; text: string }> = {
+  '2026-12-29.4': {
+    digest: 'ce3e4c82524994a13ad3ed5224586fecd2730d627cf676602ddd57fd2fa71949',
+    text: `An AI agent, not a person, read 131 one-barangay titles against the matched barangay on 2026-12-29: all 56 with no marker, all 20 with coordinates outside it, and every 20th of the other 1,114 (55), in town name order then page order. 131 read, 0 wrong. This checks the name against the title, not where the work is, and does not check lines left unplaced.`,
+  },
 };
+
+// `matches` are `line-id:barangay-code` pairs of the one-barangay lines, in any order.
+export function handCheck(version: string, matches: string[]): string {
+  const digest = createHash('sha256').update([...matches].sort().join('\n')).digest('hex');
+  const check = HAND_CHECK[version];
+  return check?.digest === digest ? check.text : 'Not hand checked.';
+}
 
 // Titles write latitude first; GeoJSON wants longitude first.
 export function pointIn(title: string): [number, number] | null {
@@ -39,7 +50,7 @@ const enactedCentavos = (line: BudgetLine): number | undefined => {
 export function nearDuplicates(lines: BudgetLine[]): BudgetLine[][] {
   const groups = new Map<string, BudgetLine[]>();
   for (const line of lines) {
-    const key = `${line.year} ${normalise(line.title).replace(/\( /g, '(')}`;
+    const key = `${line.year} ${normalise(line.title).replace(/[^a-z0-9]/g, '')}`;
     groups.set(key, [...(groups.get(key) ?? []), line]);
   }
   return [...groups.values()].filter((group) => new Set(group.map(enactedCentavos)).size > 1);
@@ -96,7 +107,11 @@ export function report(dir: string): string | null {
   return [
     '# Barangay matching',
     `Release \`${release.version}\`. Enacted lines, 2022 to 2026. Made by \`node pipeline/match-report.ts\`; how lines are placed is in [budget.md](../data-sources/budget.md#exception-totals-by-town-and-barangay).`,
-    ...(HAND_CHECK[release.version] ? ['## Hand check', HAND_CHECK[release.version]] : []),
+    '## Hand check',
+    handCheck(
+      release.version,
+      ones.map((l) => `${l.id}:${l.barangays[0].code}`),
+    ),
     '## Lines per bucket',
     table(
       ['bucket', 'lines'],
@@ -133,7 +148,7 @@ export function report(dir: string): string | null {
     ),
     '## Lines naming two towns',
     list([...two.values()].map(bullet)),
-    '## Unknown spellings',
+    '## Marked but not placed',
     'A barangay is marked in the title, but the line is not placed in one.',
     list(lines.filter((l) => l.bucket === 'town' && hasMarker(l.title)).map(bullet)),
     '## One barangay, no marker',

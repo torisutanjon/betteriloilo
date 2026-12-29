@@ -96,14 +96,24 @@ Pesos, added up by BetterIloilo.
 
 Same year and title, different amount. Both are kept.
 
+- 2024 `gaa-2024-4928d0d68715a1b0` 3,000,000 Construction  ( Completion )  of Multi - Purpose Building, Barangay Sto. Tomas, Barotac Viejo, Iloilo
+- 2024 `gaa-2024-40fe509ee6a375b9` 2,000,000 Construction  ( Completion )  of Multipurpose Building , Brgy. Sto. Tomas, Barotac Viejo, Iloilo
+- 2024 `gaa-2024-2027c84d82d868e3` 3,000,000 Construction  ( Completion )  of Multi - Purpose Building, Barangay Tacbuyan, Estancia, Iloilo
+- 2024 `gaa-2024-11a8582121fb4855` 2,000,000 Construction  ( Completion )  of Multipurpose Building , Brgy. Tacbuyan, Estancia, Iloilo
+- 2023 `gaa-2023-9ff84daf683dc2d9` 40,000,000 Construction / Improvement of Multi-Purpose Building, Janiuay, Iloilo
+- 2023 `gaa-2023-3cccb882edbe8118` 15,000,000 Construction/Improvement of Multi-Purpose Building, Janiuay, Iloilo
+- 2023 `gaa-2023-53f3e7b0db4920b2` 20,000,000 Construction / Improvement of Multi-Purpose Building Lambunao, Iloilo
+- 2023 `gaa-2023-3c50116764fed46f` 5,000,000 Construction/Improvement of Multi-Purpose Building, Lambunao, Iloilo
 - 2024 `gaa-2024-753ebcb468a1f9b2` 6,000,000 Construction of Multi - Purpose Building, Barangay Poblacion, Anilao, Iloilo
 - 2024 `gaa-2024-a1cd24158a0f0d98` 15,000,000 Construction of Multi - Purpose Building, Brgy. Poblacion, Anilao, Iloilo
+- 2023 `gaa-2023-4004dd1c2c11c039` 5,000,000 Construction of Multi - Purpose Building, Leon, Iloilo
+- 2023 `gaa-2023-5d65c9f3d7afaa80` 20,000,000 Construction of Multi-Purpose Building, Leon, Iloilo
 
 ## Lines naming two towns
 
 - 2026 Dumangas [Bolilao] `gaa-2026-1a91ab5aa617c1ce` Dumangas-Barotac Nuevo Diversion Road, Barangay Agcuyawan Calsada - Barangay Agcuyawan Pulo, Barotac Nuevo, Iloilo - Barangay Bolilao, Dumangas, Iloilo - Sta. 0 + 000 - Sta. 1 + 140
 
-## Unknown spellings
+## Marked but not placed
 
 A barangay is marked in the title, but the line is not placed in one.
 
