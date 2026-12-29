@@ -25,7 +25,7 @@ const STYLE_LAYERS: Record<LayerId, string[]> = {
 type Counts = Record<string, number> | null;
 
 // Fill layers for record counts; none without counts.
-export function recordLayers(counts: Counts): Extract<MapOptions['style'], object>['layers'] {
+function recordLayers(counts: Counts): Extract<MapOptions['style'], object>['layers'] {
   const pairs = Object.entries(counts ?? {}).flatMap(([psgc, n]) => [psgc, colorOf(n)]);
   if (pairs.length === 0) return [];
   const color = ['match', ['get', 'psgc'], ...pairs, colorOf(0)] as unknown as ExpressionSpecification;

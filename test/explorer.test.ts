@@ -71,11 +71,22 @@ test('unitShapes gives bounds by name and the outer ring of every polygon', () =
   assert.equal(holes.length, 3);
 });
 
-test('the map page credits its sources and says what is not on the map', () => {
-  const html = readFileSync(new URL('../.fixture-out/map/index.html', import.meta.url), 'utf8')
+const mapPage = (): string =>
+  readFileSync(new URL('../.fixture-out/map/index.html', import.meta.url), 'utf8')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
     .replaceAll('<!-- -->', '');
-  for (const text of [/OpenStreetMap contributors/, /Project NOAH/, /ODbL 1\.0/, /not on the map/i]) assert.match(html, text);
+
+test('the map page credits its sources and says what is not on the map', () => {
+  const html = mapPage();
+  for (const text of [/OpenStreetMap contributors/, /Project NOAH/, /ODbL 1\.0/, /BetterGov\.ph Budget API/, /not on the map/i])
+    assert.match(html, text);
   for (const href of ['/budget/', '/agriculture/'])
     assert.match(html.split(/<\/nav>/)[1] ?? '', new RegExp(`href="${href}"`));
+});
+
+test('without a script the map page links every unit, has one h1 and no peso figure', () => {
+  const html = mapPage();
+  for (const code of ['0990100000', '0991000000']) assert.ok(html.includes(`href="/places/${code}/"`), code);
+  assert.equal(html.match(/<h1[\s>]/g)?.length, 1);
+  assert.doesNotMatch(html, /₱/);
 });

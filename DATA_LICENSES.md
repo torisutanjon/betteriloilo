@@ -12,6 +12,12 @@ The [MIT licence](LICENSE) covers the code. It does not cover data. Each item of
 | Population fixture [psgc-mirror.csv](test/fixtures/psgc-mirror.csv), header and two rows | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. |
 | Budget fixtures [budget-gaa.json](test/fixtures/budget-gaa.json) and [budget-2027.json](test/fixtures/budget-2027.json), a few rows | BetterGov.ph Budget API, retrieved 2026-12-25 | CC BY 4.0, with attribution | Trimmed: see [budget](docs/data-sources/budget.md). |
 
+## Downloaded at build, not committed
+
+| item | source | licence | notes |
+|---|---|---|---|
+| Archivo typeface, used on `/map/` | [Omnibus-Type/Archivo](https://github.com/Omnibus-Type/Archivo), through [Google Fonts](https://fonts.google.com/specimen/Archivo) by `next/font` | SIL Open Font License 1.1 | Copyright 2020 The Archivo Project Authors. Served from this site. |
+
 ## Downloaded by the pipeline, not committed
 
 | data | source | licence | credit and disclaimer |
