@@ -197,6 +197,30 @@ test('a current pointer that is not a version is rejected', (t) => {
   assert.throws(() => publish(dir, [dataset('{}')], day), /version/);
 });
 
+const pbf = Buffer.from([0x1a, 0xff, 0x00, 0x80]);
+const tiled = (): Dataset => ({
+  ...dataset(
+    JSON.stringify({
+      layers: [
+        { name: 'tile', mime: 'application/vnd.mapbox-vector-tile', features: 1, bytes: pbf.length, sha256: createHash('sha256').update(pbf).digest('hex') },
+      ],
+    }),
+  ),
+  layers: { tile: pbf },
+});
+
+test('a vector tile layer keeps its bytes, under .pbf, through read and rollback', (t) => {
+  const dir = temp(t);
+  const first = publish(dir, [tiled()], day);
+  publish(dir, [layered()], day);
+  assert.equal(rollback(dir), first);
+  assert.deepEqual(readCurrent(dir)?.datasets.get('set')?.layers, { tile: pbf });
+  for (const side of ['public', 'private'])
+    assert.deepEqual(readFileSync(join(dir, 'releases', first, side, 'set/tile.pbf')), pbf);
+  writeFileSync(join(dir, 'releases', first, 'private/set/tile.pbf'), 'x');
+  assert.throws(() => readCurrent(dir), /hash/);
+});
+
 test('a permitted layer is written to public and private with a matching hash', (t) => {
   const dir = temp(t);
   const version = publish(dir, [layered()], day);

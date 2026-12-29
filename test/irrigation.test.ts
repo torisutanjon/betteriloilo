@@ -44,7 +44,7 @@ const rows = (projects: object[], total = projects.length): ReturnType<typeof ir
 const layerOf = (projects: object[]): { features: { properties: any; geometry: unknown }[] } => {
   const { layers } = irrigation.normalize(rows(projects), [{ id: 'snap' }] as never, registry);
   assert.equal(layers?.[0].name, 'irrigation-projects');
-  return JSON.parse(layers[0].text);
+  return JSON.parse(String(layers[0].text));
 };
 
 test('the API path is allowed, and only it', () => {

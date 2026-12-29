@@ -73,7 +73,7 @@ const registry = [area('psgc-0603001000', 'municipality'), area('iloilo-city', '
 const layerOf = (...tiles: Synthetic[][]): { attribution: string; licence: string; features: any[] } => {
   const { layers } = culture.normalize(rows(...tiles), [{ id: 'snap' }] as never, registry);
   assert.equal(layers?.[0].name, 'culture-places');
-  return JSON.parse(layers[0].text);
+  return JSON.parse(String(layers[0].text));
 };
 
 test('only the pinned ranges of the dataset and its CDN are fetched', () => {
@@ -143,7 +143,7 @@ const transportOf = (...tiles: [number, string, Synthetic[]][]): Record<string, 
   const { layers = [] } = transport.normalize(transport.parse(raws), [{ id: 'snap' }] as never, registry);
   return Object.fromEntries(
     layers.map((l) => {
-      const collection = JSON.parse(l.text);
+      const collection = JSON.parse(String(l.text));
       assert.equal(collection.licence, 'ODbL 1.0');
       assert.match(collection.attribution, /OpenStreetMap contributors.*HOT/);
       assert.equal(l.features, collection.features.length);

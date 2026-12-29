@@ -121,7 +121,7 @@ test('builds the area registry and four layers', () => {
   );
   const byCode = new Set(areas.map((a) => a.psgc.code));
   for (const layer of layers) {
-    const collection = JSON.parse(layer.text);
+    const collection = JSON.parse(String(layer.text));
     assert.match(collection.attribution, /NAMRIA and PSA via OCHA/);
     assert.match(collection.licence, /CC BY 3\.0 IGO/);
     assert.match(collection.mitNotice, /Copyright \(c\) James Faeldon[\s\S]*Permission is hereby granted/);

@@ -48,7 +48,9 @@ test('every manifest file is exported with its hash, and only those are linked',
     links,
     release()
       .datasets.flatMap((d) => d.files)
-      .map((f) => f.path),
+      .map((f) => f.path)
+      // Map tiles are counted on the page, not linked.
+      .filter((path) => !path.endsWith('.pbf')),
   );
 });
 

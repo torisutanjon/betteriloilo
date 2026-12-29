@@ -1,6 +1,6 @@
 // Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts, test/places.test.ts
 // test/budget-page.test.ts
-// test/infrastructure-page.test.ts, test/irrigation.test.ts and test/osm.test.ts.
+// test/infrastructure-page.test.ts, test/irrigation.test.ts, test/osm.test.ts and test/hazard.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, renameSync, rmSync } from 'node:fs';
@@ -273,6 +273,23 @@ const transport = dataset('transport', 'permitted', {
   layers: Object.entries(transportLayers).map(([name, text]) => layer(name, text)),
 });
 
+// Two empty synthetic tiles.
+const tiles = { 'flood-100yr-10-858-478': Buffer.from([1]), 'landslide-10-859-479': Buffer.from([2]) };
+const hazards = dataset('hazards', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: Object.entries(tiles).map(([name, body]) => ({
+    name,
+    mime: 'application/vnd.mapbox-vector-tile',
+    features: 1,
+    bytes: body.length,
+    sha256: createHash('sha256').update(body).digest('hex'),
+  })),
+});
+hazards.entry.snapshots[0].upstreamRevision = '3820095a7e40b6bc852390d43a8c6d368d6fe081';
+hazards.entry.snapshots[0].published = '2026-04-11';
+hazards.entry.rights = { status: 'permitted', licence: 'ODbL 1.0', attribution: 'Project NOAH and contributors', note: null };
+
 const dir = mkdtempSync(join(tmpdir(), 'bilo-site-'));
 try {
   publish(
@@ -287,6 +304,7 @@ try {
       { ...irrigation, layers: { 'irrigation-projects': projects } },
       { ...culture, layers: { 'culture-places': spots } },
       { ...transport, layers: transportLayers },
+      { ...hazards, layers: tiles },
     ],
     new Date('2026-01-05T00:00:00Z'),
   );
