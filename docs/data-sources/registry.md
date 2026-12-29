@@ -151,6 +151,12 @@ Updates the rows above; see [infrastructure.md](infrastructure.md).
 - Flood control #2: candidate after the upstream terms are read. BAFE: blocked.
 - `robots.txt` on data. and transparency.bettergov.ph returned app HTML, not rules.
 
+## Irrigation (BILO-026)
+
+Updates the `nia` row above; see [agriculture.md](agriculture.md).
+
+- `https://flow.nia.gov.ph/api/projects`: official JSON, no auth, undocumented. Used. Read 2026-12-29: the site states "All content is in the public domain unless otherwise stated"; no robots.txt (app HTML).
+
 ## Blockers and fallbacks
 
 - DPWH challenged -> bg-data #19 / transparency JSON; or FOI/written request.
