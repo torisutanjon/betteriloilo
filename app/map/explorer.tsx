@@ -8,11 +8,10 @@ import type { ReactElement, ReactNode } from 'react';
 import { isHazard, LAYERS, parseState, toQuery } from '../../lib/explorer.ts';
 import type { State } from '../../lib/explorer.ts';
 import { HAZARD_COLOURS } from '../../lib/format.ts';
-import { CLASSES } from '../../lib/story.ts';
 import { en } from '../../lib/strings.ts';
+import { YEARS } from '../../lib/town.ts';
 import { checkTiles, showHazard, style } from '../hazards/map.tsx';
 import { loadMapLibre } from '../maplibre.ts';
-import { recordLayers } from '../story-map.tsx';
 
 type LayerName = (typeof LAYERS)[number];
 type Overlay = 'barangays' | 'culture' | 'terminals' | 'roads';
@@ -62,7 +61,7 @@ const POINTS = ['culture', 'terminals'];
 const isOverlay = (layer: string): layer is Overlay => layer in OVERLAYS;
 
 // Makes the map match the state. A source is added only when its layer is first turned on.
-function apply(map: MapLibreMap, state: State, counts: Props['counts'], shown: { hazard: string | null }): void {
+function apply(map: MapLibreMap, state: State, shown: { hazard: string | null }): void {
   const hazard = state.layers.find(isHazard) ?? null;
   if (hazard !== shown.hazard) {
     shown.hazard = hazard;
@@ -78,10 +77,6 @@ function apply(map: MapLibreMap, state: State, counts: Props['counts'], shown: {
       map.addLayer(layer, layer.type === 'line' ? 'unit-lines' : undefined);
     } else if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   }
-  for (const id of ['records', 'records-city']) if (map.getLayer(id)) map.removeLayer(id);
-  if (state.layers.includes('records'))
-    for (const layer of recordLayers(counts[state.year ?? 'all'] ?? null))
-      map.addLayer(layer, map.getLayer('hazard') ? 'hazard' : 'mask');
   for (const source of ['units', 'city'])
     map.setFilter(`${source}-selected`, ['==', ['get', 'psgc'], state.place ?? '']);
 }
@@ -100,7 +95,7 @@ function fit(map: MapLibreMap, units: Props['units'], psgc: string | null): void
   );
 }
 
-export function Explorer({ units, holes, counts, tiles, children }: Props): ReactElement {
+export function Explorer({ units, holes, tiles, children }: Props): ReactElement {
   const [mode, setMode] = useState<'static' | 'live' | 'lost'>('static');
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState<State | null>(null);
@@ -111,9 +106,6 @@ export function Explorer({ units, holes, counts, tiles, children }: Props): Reac
   const map = useRef<MapLibreMap | null>(null);
   const shown = useRef<{ hazard: string | null }>({ hazard: null });
   const t = en.explorer;
-  const years = Object.keys(counts)
-    .filter((y) => y !== 'all')
-    .toSorted((a, b) => b.localeCompare(a));
 
   useEffect(() => {
     let cancelled = false;
@@ -166,7 +158,6 @@ export function Explorer({ units, holes, counts, tiles, children }: Props): Reac
           const initial = parseState(
             window.location.search,
             units.map((u) => u.psgc),
-            Object.keys(counts).filter((y) => y !== 'all'),
           );
           setMode('live');
           setState(initial);
@@ -184,7 +175,7 @@ export function Explorer({ units, holes, counts, tiles, children }: Props): Reac
           setPoint(null);
           const [unit] = created.queryRenderedFeatures(event.point, { layers: ['units-hit', 'city-hit'] });
           const psgc: unknown = unit?.properties.psgc;
-          if (typeof psgc === 'string') setState((s) => s && { ...s, place: psgc });
+          if (typeof psgc === 'string') setState((s) => s && { ...s, place: psgc, barangay: null });
         });
         created.on('movestart', () => setLoading(true));
         created.on('idle', () => setLoading(false));
@@ -200,15 +191,15 @@ export function Explorer({ units, holes, counts, tiles, children }: Props): Reac
       map.current?.remove();
       map.current = null;
     };
-  }, [units, holes, counts, tiles]);
+  }, [units, holes, tiles]);
 
   useEffect(() => {
     if (!state || !map.current) return;
-    apply(map.current, state, counts, shown.current);
+    apply(map.current, state, shown.current);
     // After apply, which can move the map. With the current history.state, Next leaves the URL alone;
     // otherwise it writes back an old hash later.
     window.history.replaceState(window.history.state, '', window.location.pathname + toQuery(state) + window.location.hash);
-  }, [state, counts]);
+  }, [state]);
 
   const toggle = (layer: LayerName, on: boolean): void => {
     if (!state) return;
@@ -222,9 +213,7 @@ export function Explorer({ units, holes, counts, tiles, children }: Props): Reac
 
   const live = mode === 'live' && !failed && state !== null;
   const hazard = state?.layers.find(isHazard) ?? null;
-  const available = LAYERS.filter(
-    (l) => (l !== 'records' || years.length > 0) && (!isHazard(l) || tiles.length > 0),
-  );
+  const available = LAYERS.filter((l) => !isHazard(l) || tiles.length > 0);
   const name = (layer: LayerName): string => (isHazard(layer) ? en.hazards.layers[layer].name : t.layers[layer]);
   const selected = units.find((u) => u.psgc === state?.place);
   const swatch = (colour: string, label: string): ReactElement => (
@@ -261,7 +250,7 @@ export function Explorer({ units, holes, counts, tiles, children }: Props): Reac
                 value={state.place ?? ''}
                 onChange={(event) => {
                   const place = event.target.value || null;
-                  setState({ ...state, place });
+                  setState({ ...state, place, barangay: null });
                   if (map.current) fit(map.current, units, place);
                 }}
               >
@@ -273,31 +262,23 @@ export function Explorer({ units, holes, counts, tiles, children }: Props): Reac
                 ))}
               </select>
             </label>{' '}
-            {years.length > 0 && (
-              <label>
-                {t.year}{' '}
-                <select
-                  name="year"
-                  value={state.year ?? ''}
-                  onChange={(event) => setState({ ...state, year: event.target.value || null })}
-                >
-                  <option value="">{t.allYears}</option>
-                  {years.map((year) => (
-                    <option key={year} value={year}>
-                      {year}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+            <label>
+              {t.year}{' '}
+              <select name="year" value={state.year} onChange={(event) => setState({ ...state, year: event.target.value })}>
+                <option value="all">{t.allYears}</option>
+                {YEARS.toReversed().map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </label>
           </p>
           {selected && (
             <p>
               <Link href={`/places/${selected.psgc}/`} prefetch={false}>
                 {t.placePage(selected.name)}
               </Link>
-              {state.layers.includes('records') &&
-                `: ${en.infrastructure.records(counts[state.year ?? 'all']?.[selected.psgc] ?? 0)}`}
             </p>
           )}
         </>
@@ -343,20 +324,13 @@ export function Explorer({ units, holes, counts, tiles, children }: Props): Reac
               <h3>{name(layer)}</h3>
               <ul className="classes">
                 {isOverlay(layer) && swatch(OVERLAYS[layer].colour, t.layers[layer])}
-                {layer === 'records' && CLASSES.map((c) => swatch(c.color, c.label))}
                 {isHazard(layer) &&
                   en.hazards.layers[layer].classes.map((label, i) => swatch(HAZARD_COLOURS[i], label))}
               </ul>
-              {layer === 'records' && <p>{en.story.scenes.building.limits}</p>}
               {isHazard(layer) && <p>{en.hazards.layers[layer].note}</p>}
               {isOverlay(layer) && (
                 <a href={`/data/public/${OVERLAYS[layer].path}`} download>
                   {t.download(t.layers[layer])}
-                </a>
-              )}
-              {layer === 'records' && (
-                <a href="/data/public/budget-gaa.json" download>
-                  {t.download(t.layers.records)}
                 </a>
               )}
               {isHazard(layer) && <Link href="/data/" prefetch={false}>

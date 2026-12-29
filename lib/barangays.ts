@@ -1,6 +1,10 @@
 // Server only: which of a town's barangays a budget line title names. When unsure, 'town'.
 import { fold, placeIds, placesIn } from './infrastructure.ts';
 import type { Area, BudgetLine } from './schemas.ts';
+import { addUp, YEARS } from './town.ts';
+import type { TownFile } from './town.ts';
+
+export { YEARS };
 
 export type Bucket = 'one' | 'several' | 'town';
 export type Match = { bucket: Bucket; codes: string[] };
@@ -161,7 +165,6 @@ export function matchBarangays(title: string, town: Area, areas: Area[]): Match 
   return codes.length === 1 && !elsewhere ? { bucket: 'one', codes } : { bucket: 'town', codes: [] };
 }
 
-export const YEARS: readonly string[] = ['2022', '2023', '2024', '2025', '2026'];
 export type Sum = { centavos: number; lines: number };
 export type TownLine = {
   id: string;
@@ -184,30 +187,15 @@ export type TownMoney = {
   twoTowns: TownLine[]; // in neither total nor buckets nor barangays
 };
 
-const add = (sum: Sum, centavos: number): void => {
-  sum.centavos += centavos;
-  sum.lines++;
-};
-
 // Enacted lines only. Proposed stages are never added.
 export function townMoney(lines: BudgetLine[], town: Area, areas: Area[]): TownMoney {
   const own = new Map(
     areas
       .filter((a) => a.type === 'barangay' && a.parentId === town.id)
-      .map((a) => [a.psgc.code, { code: a.psgc.code, name: a.name, centavos: 0, lines: 0, shared: 0 }]),
+      .map((a) => [a.psgc.code, { code: a.psgc.code, name: a.name }]),
   );
-  const money: TownMoney = {
-    total: { centavos: 0, lines: 0 },
-    buckets: {
-      one: { centavos: 0, lines: 0 },
-      several: { centavos: 0, lines: 0 },
-      town: { centavos: 0, lines: 0 },
-    },
-    barangays: [],
-    unnamed: 0,
-    lines: [],
-    twoTowns: [],
-  };
+  const rows: TownLine[] = [];
+  const twoTowns: TownLine[] = [];
   for (const line of lines) {
     const amount = line.amounts.find((a) => a.stage === 'gaa');
     if (!amount || !YEARS.includes(line.year)) continue;
@@ -228,25 +216,27 @@ export function townMoney(lines: BudgetLine[], town: Area, areas: Area[]): TownM
       bucket,
       barangays: named.map(({ code, name }) => ({ code, name })),
     };
-    if (places.length > 1) {
-      money.twoTowns.push(row);
-      continue;
-    }
-    money.lines.push(row);
-    add(money.total, centavos);
-    add(money.buckets[bucket], centavos);
-    for (const barangay of named) {
-      if (bucket === 'one') add(barangay, centavos);
-      else barangay.shared++;
-    }
+    (places.length > 1 ? twoTowns : rows).push(row);
   }
   const newestLargest = (a: TownLine, b: TownLine): number => b.year.localeCompare(a.year) || b.centavos - a.centavos;
-  money.lines.sort(newestLargest);
-  money.twoTowns.sort(newestLargest);
-  money.barangays = [...own.values()]
-    .filter((b) => b.lines > 0 || b.shared > 0)
-    .sort((a, b) => b.centavos - a.centavos || a.name.localeCompare(b.name));
-  const named = new Set([...money.barangays, ...money.twoTowns.flatMap((l) => l.barangays)].map((b) => b.code));
-  money.unnamed = own.size - named.size;
-  return money;
+  rows.sort(newestLargest);
+  twoTowns.sort(newestLargest);
+  return { ...addUp(rows, twoTowns, [...own.values()]), lines: rows, twoTowns };
+}
+
+// What the map loads for one town.
+export function townFile(lines: BudgetLine[], town: Area, areas: Area[], credit: string): TownFile {
+  const money = townMoney(lines, town, areas);
+  return {
+    psgc: town.psgc.code,
+    name: town.name,
+    byTitle: town.id !== 'iloilo-city',
+    credit,
+    barangays: areas
+      .filter((a) => a.type === 'barangay' && a.parentId === town.id)
+      .map((a) => ({ code: a.psgc.code, name: a.name }))
+      .toSorted((a, b) => a.name.localeCompare(b.name)),
+    lines: money.lines,
+    twoTowns: money.twoTowns,
+  };
 }
