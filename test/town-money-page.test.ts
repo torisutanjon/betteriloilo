@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
 import test from 'node:test';
 import { createElement } from 'react';
 import type { FunctionComponent } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import ts from 'typescript';
 import type { TownMoney } from '../lib/barangays.ts';
+import { load } from './render.ts';
 
 // .fixture-out/ is built from synthetic data by test/fixture-site.ts.
 const page = (path: string): string =>
@@ -101,19 +100,9 @@ test('no page calls this the budget of the town', () => {
 });
 
 async function render(money: Partial<TownMoney>, name = 'Nowhere', byTitle = true): Promise<string> {
-  // Node strips types but not JSX. No row here links a barangay, so next/link only has to resolve.
-  registerHooks({
-    resolve: (specifier, context, next) => next(specifier === 'next/link' ? 'next/link.js' : specifier, context),
-    load: (url, context, next) => {
-      if (!url.endsWith('.tsx')) return next(url, context);
-      const { outputText } = ts.transpileModule(readFileSync(new URL(url), 'utf8'), {
-        compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext },
-      });
-      return { format: 'module', source: outputText, shortCircuit: true };
-    },
-  });
-  const file = '../app/places/[psgc]/money.tsx';
-  const { Money } = (await import(file)) as { Money: FunctionComponent<{ name: string; money: TownMoney; byTitle: boolean }> };
+  const { Money } = await load<{ Money: FunctionComponent<{ name: string; money: TownMoney; byTitle: boolean }> }>(
+    '../app/places/[psgc]/money.tsx',
+  );
   const none = { centavos: 0, lines: 0 };
   const empty: TownMoney = {
     total: none,
