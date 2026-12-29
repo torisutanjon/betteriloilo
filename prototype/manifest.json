@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/faeldon/philippines-json-maps/c723de5be61a2445cb1494d4f8c00ec211a30601/latest/geojson/provdists/medres/municities-provdist-603000000.0.01.json",
+      "sha256": "bd0c4041c9a0c826afc466aca2a715c44337487c8e1746a2cbbbc1b364dc5860",
+      "licence": "CC BY 3.0 IGO (boundaries); MIT (matching and simplification)",
+      "retrieved": "2026-12-25"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/958e44cf67532cc687adaab37c71a1f7d27ae153/data/psgc/2026-3q/psgc.csv",
+      "sha256": "83cbac96063b9227994b5fd17f791a3ac9ddac76427b3b01c3fe5a2a9f2f796b",
+      "licence": "MIT (mirror); PSA population terms not verified",
+      "retrieved": "2026-12-25"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/faeldon/philippines-json-maps/c723de5be61a2445cb1494d4f8c00ec211a30601/LICENSE",
+      "sha256": "7bca66447821ccfa0420dab40653def7da5ea7aae295c8a6da858d2cbe31fabe",
+      "licence": "MIT",
+      "retrieved": "2026-12-25"
+    }
+  ],
+  "censusDate": "2024-07-01",
+  "counts": {
+    "areas": 44,
+    "cities": 1
+  },
+  "totals": {
+    "province": 2082616,
+    "city": 473728
+  },
+  "credits": [
+    "Boundaries: NAMRIA and PSA via OCHA COD-AB (CC BY 3.0 IGO); PSGC matching and simplification by James Faeldon (MIT). Modified.",
+    "Population: Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT)."
+  ],
+  "limitations": [
+    "PSGC codes come from a mirror and are provisional.",
+    "PSA population terms of use are not verified.",
+    "Population was taken from the mirror, not from OpenSTAT."
+  ]
+}

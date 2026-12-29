@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iloilo population prototype</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./node_modules/maplibre-gl/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">{ "imports": { "maplibre-gl": "./node_modules/maplibre-gl/dist/maplibre-gl.mjs" } }</script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#standard">Skip to the table and flat map</a>
+  <div id="map"></div>
+
+  <aside class="panel" aria-label="Map controls">
+    <nav aria-label="Chapters">
+      <a href="#region">Overview</a>
+      <a href="#iloilo">Iloilo</a>
+      <a href="#people">People</a>
+    </nav>
+    <label for="pick">City or municipality</label>
+    <select id="pick"><option value="">Choose one</option></select>
+    <label><input type="checkbox" id="pop"> Population height</label>
+    <div id="legend"></div>
+    <div id="detail" aria-live="polite"></div>
+    <button type="button" id="resume" hidden>Resume guided view</button>
+    <p id="status" role="status"></p>
+  </aside>
+
+  <main>
+    <section class="chapter" id="region" data-chapter>
+      <div class="card">
+        <h1>Where people live in Iloilo</h1>
+        <p>Iloilo Province and Iloilo City. Scroll to move closer.</p>
+      </div>
+    </section>
+    <section class="chapter" id="iloilo" data-chapter>
+      <div class="card">
+        <h2>Iloilo Province and Iloilo City</h2>
+        <p>43 cities and municipalities of the province, plus Iloilo City, shaded by population.</p>
+      </div>
+    </section>
+    <section class="chapter" id="people" data-chapter>
+      <div class="card">
+        <h2>Population as height</h2>
+        <p>Each area rises in proportion to the number of people counted there.</p>
+      </div>
+    </section>
+  </main>
+
+  <section id="standard" tabindex="-1">
+    <h2>Flat map and table</h2>
+    <div id="flat"></div>
+    <div class="scroll">
+      <table>
+        <caption>Population by city and municipality</caption>
+        <thead>
+          <tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Scope</th><th scope="col">Population</th><th scope="col">Census date</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer id="credits"></footer>
+
+  <noscript><p class="noscript">This page needs JavaScript to show the map and the table.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,40 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 15px/1.4 system-ui, sans-serif; color: #111; background: #eef3f6; }
+:focus-visible { outline: 3px solid #e6550d; outline-offset: 2px; }
+
+.skip { position: absolute; left: 8px; top: -100px; z-index: 5; padding: 8px; background: #fff; }
+.skip:focus { top: 8px; }
+
+/* id + class beats maplibre's `.maplibregl-map { position: relative }` */
+#map { position: fixed; inset: 0; z-index: 0; }
+
+.panel {
+  position: fixed; z-index: 1; top: 120px; right: 8px; width: 300px; max-height: calc(100vh - 128px);
+  display: flex; flex-direction: column; gap: 6px; overflow: auto; padding: 12px;
+  background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0003;
+}
+/* keyboard focus inside the panel must not be hidden under the table section */
+.panel:focus-within { z-index: 4; }
+.panel > * { flex-shrink: 0; margin: 0; }
+.panel nav { display: flex; gap: 12px; }
+.panel select { width: 100%; }
+.panel textarea { width: 100%; font: 12px monospace; }
+#legend ul { list-style: none; margin: 0; padding: 0; }
+#legend p, #detail p { margin: 4px 0 0; font-size: 13px; }
+.swatch { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border: 1px solid #555; vertical-align: -2px; }
+
+main { position: relative; z-index: 2; pointer-events: none; }
+.chapter { min-height: 100vh; padding: 16px; }
+.card { pointer-events: auto; max-width: 320px; padding: 12px 16px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0003; }
+.card h1, .card h2 { margin: 0; font-size: 20px; }
+
+#standard, footer, .noscript { position: relative; z-index: 3; margin: 0; padding: 16px; background: #fff; }
+#flat svg { display: block; width: 100%; max-width: 600px; height: auto; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; }
+th, td { padding: 4px 8px; border-bottom: 1px solid #ddd; text-align: left; }
+
+@media (max-width: 699px) {
+  .panel { top: auto; bottom: 8px; left: 8px; width: auto; max-height: 45vh; }
+}

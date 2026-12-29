@@ -1,0 +1,129 @@
+{
+  "sources": [
+    {
+      "id": "psgc-mirror",
+      "organization": "James Faeldon (mirror of PSA data)",
+      "landingUrl": "https://github.com/faeldon/philippines-psgc-shapefiles",
+      "termsUrl": null,
+      "access": "download",
+      "status": "verified",
+      "cadence": null
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "psgc-mirror-2026-q3",
+      "sourceId": "psgc-mirror",
+      "url": "https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/958e44cf67532cc687adaab37c71a1f7d27ae153/data/psgc/2026-3q/psgc.csv",
+      "retrievedAt": "2026-12-25",
+      "published": "2026-Q3",
+      "sha256": "83cbac96063b9227994b5fd17f791a3ac9ddac76427b3b01c3fe5a2a9f2f796b",
+      "mime": "text/csv",
+      "upstreamRevision": "958e44cf67532cc687adaab37c71a1f7d27ae153",
+      "rights": {
+        "status": "unverified",
+        "licence": "MIT (mirror); PSA population terms not verified",
+        "attribution": "Population: Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT).",
+        "note": "PSA population terms not verified"
+      }
+    }
+  ],
+  "areas": [
+    {
+      "id": "iloilo-province",
+      "name": "Iloilo Province",
+      "type": "province",
+      "parentId": null,
+      "psgc": {
+        "code": "0603000000",
+        "version": "2026-Q3",
+        "validFrom": null,
+        "validTo": null
+      }
+    },
+    {
+      "id": "iloilo-city",
+      "name": "City of Iloilo",
+      "type": "highly_urbanized_city",
+      "parentId": null,
+      "psgc": {
+        "code": "0631000000",
+        "version": "2026-Q3",
+        "validFrom": null,
+        "validTo": null
+      }
+    }
+  ],
+  "observations": [
+    {
+      "id": "iloilo-province-population-2024",
+      "areaId": "iloilo-province",
+      "metric": "population",
+      "period": "2024-07-01",
+      "measure": {
+        "state": "reported",
+        "unit": "persons",
+        "value": 2082616
+      },
+      "snapshotId": "psgc-mirror-2026-q3",
+      "method": "census",
+      "flags": []
+    },
+    {
+      "id": "iloilo-city-population-2024",
+      "areaId": "iloilo-city",
+      "metric": "population",
+      "period": "2024-07-01",
+      "measure": {
+        "state": "reported",
+        "unit": "persons",
+        "value": 473728
+      },
+      "snapshotId": "psgc-mirror-2026-q3",
+      "method": "census",
+      "flags": []
+    }
+  ],
+  "evidence": [
+    {
+      "recordId": "iloilo-province",
+      "field": "10-digit PSGC",
+      "snapshotId": "psgc-mirror-2026-q3",
+      "url": "https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/958e44cf67532cc687adaab37c71a1f7d27ae153/data/psgc/2026-3q/psgc.csv",
+      "locator": "row 0603000000",
+      "originalId": null,
+      "originalValue": "0603000000",
+      "verification": "unverified"
+    },
+    {
+      "recordId": "iloilo-city",
+      "field": "10-digit PSGC",
+      "snapshotId": "psgc-mirror-2026-q3",
+      "url": "https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/958e44cf67532cc687adaab37c71a1f7d27ae153/data/psgc/2026-3q/psgc.csv",
+      "locator": "row 0631000000",
+      "originalId": null,
+      "originalValue": "0631000000",
+      "verification": "unverified"
+    },
+    {
+      "recordId": "iloilo-province-population-2024",
+      "field": "2024 Population",
+      "snapshotId": "psgc-mirror-2026-q3",
+      "url": "https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/958e44cf67532cc687adaab37c71a1f7d27ae153/data/psgc/2026-3q/psgc.csv",
+      "locator": "row 0603000000",
+      "originalId": null,
+      "originalValue": null,
+      "verification": "unverified"
+    },
+    {
+      "recordId": "iloilo-city-population-2024",
+      "field": "2024 Population",
+      "snapshotId": "psgc-mirror-2026-q3",
+      "url": "https://raw.githubusercontent.com/faeldon/philippines-psgc-shapefiles/958e44cf67532cc687adaab37c71a1f7d27ae153/data/psgc/2026-3q/psgc.csv",
+      "locator": "row 0631000000",
+      "originalId": null,
+      "originalValue": null,
+      "verification": "unverified"
+    }
+  ]
+}

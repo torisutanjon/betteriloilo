@@ -1,0 +1,79 @@
+import type { Metadata } from 'next';
+import type { ReactElement } from 'react';
+import { z } from 'zod';
+import { readLayers } from '../../lib/layers.ts';
+import { mapPaths, readPlaces } from '../../lib/places.ts';
+import { en } from '../../lib/strings.ts';
+import { Place } from '../../pipeline/adapters/osm.ts';
+import { dataDir } from '../../pipeline/store.ts';
+import { Provenance } from '../provenance.tsx';
+import { Search } from './search.tsx';
+
+export const metadata: Metadata = { title: 'Culture and heritage - BetterIloilo' };
+
+const Point = z.object({ coordinates: z.tuple([z.number(), z.number()]), approximate: z.boolean().optional() });
+
+export default function CulturePage(): ReactElement {
+  const data = readLayers(dataDir, 'culture', Place);
+  const places = readPlaces(dataDir);
+  const t = en.culture;
+  if (!data || !places)
+    return (
+      <main>
+        <h1>{t.title}</h1>
+        <Provenance places={null} />
+      </main>
+    );
+
+  const map = mapPaths(places.units);
+  const spots = data.layers['culture-places'].map(({ properties, geometry }) => ({
+    ...properties,
+    ...Point.parse(geometry),
+  }));
+  const groups = places.areas
+    .map((area) => ({
+      area: area.name,
+      places: spots
+        .filter((s) => s.areaId === area.id)
+        .toSorted((a, b) => a.name.localeCompare(b.name))
+        .map((s) => ({
+          osmId: s.osmId,
+          name: s.name,
+          kind: s.kind.replaceAll('_', ' '),
+          approximate: s.approximate ?? false,
+        })),
+    }))
+    .filter((g) => g.places.length > 0)
+    .toSorted((a, b) => a.area.localeCompare(b.area));
+
+  return (
+    <main>
+      <h1>{t.title}</h1>
+      <ul>
+        {t.notes.map((note) => (
+          <li key={note}>{note}</li>
+        ))}
+      </ul>
+      {/* The list below is the text form of the map. */}
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an inline drawing, not an image file */}
+      <svg className="map" viewBox={map.viewBox} role="img" aria-label={t.map(spots.length)}>
+        {map.paths.map((p) => (
+          <path key={p.psgc} d={p.d} className={p.type === 'highly_urbanized_city' ? 'city' : undefined} />
+        ))}
+        {spots.map((s) => {
+          const [cx, cy] = map.point(s.coordinates).split(' ');
+          return (
+            <circle key={s.osmId} cx={cx} cy={cy} r={4} fill="#7a3000" stroke="#fff">
+              <title>{s.name}</title>
+            </circle>
+          );
+        })}
+      </svg>
+      <p>
+        <a href="https://www.openstreetmap.org/copyright">{t.attribution}</a> {t.licence}
+      </p>
+      <Search groups={groups} />
+      <Provenance places={{ dataset: data.dataset, disclaimer: places.disclaimer }} />
+    </main>
+  );
+}
