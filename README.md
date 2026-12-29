@@ -6,7 +6,7 @@ This is not an official government website. It is not endorsed by BetterGov.
 
 ## Status
 
-In development. The site has a home page that tells the story of Iloilo on a 3D map ([screenshots](docs/story/)), in ten chapters, ending with irrigation project counts, a link to the [hazard maps](docs/data-sources/hazards.md) and links to explore further, with record counts and no amounts (there are no contract awards or facility records yet), place pages at `/places/` (with search over every area), a map of municipalities and cities at `/map/`, [infrastructure budget records](docs/data-sources/infrastructure.md) by place at `/infrastructure/`, and a data catalog at `/data/` with search and downloads for a release built into it. Population figures are not published. A build without `data/` says no release is included.
+In development. The site has a home page that tells the story of Iloilo on a 3D map ([screenshots](docs/story/)), in ten chapters, ending with irrigation project counts, a link to the [hazard maps](docs/data-sources/hazards.md) and links to explore further, with record counts and no amounts (there are no contract awards or facility records yet), place pages at `/places/` (with search over every area), a map explorer at `/map/` (layers for records, barangays, culture, transport and hazards, with a shareable link; a flat map without WebGL), [infrastructure budget records](docs/data-sources/infrastructure.md) by place at `/infrastructure/`, and a data catalog at `/data/` with search and downloads for a release built into it. Population figures are not published. A build without `data/` says no release is included.
 
 ## Scope
 
