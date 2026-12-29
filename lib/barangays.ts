@@ -1,6 +1,6 @@
 // Server only: which of a town's barangays a budget line title names. When unsure, 'town'.
-import { fold, placesIn } from './infrastructure.ts';
-import type { Area } from './schemas.ts';
+import { fold, placeIds, placesIn } from './infrastructure.ts';
+import type { Area, BudgetLine } from './schemas.ts';
 
 export type Bucket = 'one' | 'several' | 'town';
 export type Match = { bucket: Bucket; codes: string[] };
@@ -147,4 +147,93 @@ export function matchBarangays(title: string, town: Area, areas: Area[]): Match 
   for (const [start, end] of marked) outside = outside.slice(0, start) + '#'.repeat(end - start) + outside.slice(end);
   const elsewhere = placesIn(outside, areas).some((id) => id !== town.id);
   return codes.length === 1 && !elsewhere ? { bucket: 'one', codes } : { bucket: 'town', codes: [] };
+}
+
+export const YEARS: readonly string[] = ['2022', '2023', '2024', '2025', '2026'];
+export type Sum = { centavos: number; lines: number };
+export type TownLine = {
+  id: string;
+  title: string;
+  agency: string;
+  year: string;
+  centavos: number;
+  mergedLines: number;
+  url: string;
+  bucket: Bucket;
+  barangays: { code: string; name: string }[];
+};
+export type TownMoney = {
+  total: Sum;
+  buckets: Record<Bucket, Sum>;
+  // 'one' lines only in centavos/lines; `shared` counts 'several' lines naming it. Largest first, then name.
+  barangays: (Sum & { code: string; name: string; shared: number })[]; // only barangays with a line
+  unnamed: number; // barangays of the town with no line
+  lines: TownLine[]; // newest year first, then largest
+  twoTowns: TownLine[]; // in neither total nor buckets nor barangays
+};
+
+const add = (sum: Sum, centavos: number): void => {
+  sum.centavos += centavos;
+  sum.lines++;
+};
+
+// Enacted lines only. Proposed stages are never added.
+export function townMoney(lines: BudgetLine[], town: Area, areas: Area[]): TownMoney {
+  const own = new Map(
+    areas
+      .filter((a) => a.type === 'barangay' && a.parentId === town.id)
+      .map((a) => [a.psgc.code, { code: a.psgc.code, name: a.name, centavos: 0, lines: 0, shared: 0 }]),
+  );
+  const money: TownMoney = {
+    total: { centavos: 0, lines: 0 },
+    buckets: {
+      one: { centavos: 0, lines: 0 },
+      several: { centavos: 0, lines: 0 },
+      town: { centavos: 0, lines: 0 },
+    },
+    barangays: [],
+    unnamed: 0,
+    lines: [],
+    twoTowns: [],
+  };
+  for (const line of lines) {
+    const amount = line.amounts.find((a) => a.stage === 'gaa');
+    if (!amount || !YEARS.includes(line.year)) continue;
+    const places = placeIds(line, areas);
+    if (!places.includes(town.id)) continue;
+    if (amount.measure.state !== 'reported') throw new Error(`enacted amount not reported: ${line.id}`);
+    const centavos = amount.measure.value;
+    const { bucket, codes } = matchBarangays(line.title, town, areas);
+    const named = codes.map((code) => own.get(code)!);
+    const row: TownLine = {
+      id: line.id,
+      title: line.title,
+      agency: line.agency,
+      year: line.year,
+      centavos,
+      mergedLines: line.mergedLines,
+      url: amount.url ?? line.url,
+      bucket,
+      barangays: named.map(({ code, name }) => ({ code, name })),
+    };
+    if (places.length > 1) {
+      money.twoTowns.push(row);
+      continue;
+    }
+    money.lines.push(row);
+    add(money.total, centavos);
+    add(money.buckets[bucket], centavos);
+    for (const barangay of named) {
+      if (bucket === 'one') add(barangay, centavos);
+      else barangay.shared++;
+    }
+  }
+  const newestLargest = (a: TownLine, b: TownLine): number => b.year.localeCompare(a.year) || b.centavos - a.centavos;
+  money.lines.sort(newestLargest);
+  money.twoTowns.sort(newestLargest);
+  money.barangays = [...own.values()]
+    .filter((b) => b.lines > 0 || b.shared > 0)
+    .sort((a, b) => b.centavos - a.centavos || a.name.localeCompare(b.name));
+  money.unnamed = own.size - money.barangays.length;
+  return money;
 }

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { matchBarangays } from '../lib/barangays.ts';
-import type { Bucket } from '../lib/barangays.ts';
+import { matchBarangays, townMoney, YEARS } from '../lib/barangays.ts';
+import type { Bucket, TownMoney } from '../lib/barangays.ts';
+import { readBudget } from '../lib/budget.ts';
 import { placeIds } from '../lib/infrastructure.ts';
+import { readPlaces } from '../lib/places.ts';
 import type { Area, BudgetLine } from '../lib/schemas.ts';
+import { dataDir, readLive } from '../pipeline/store.ts';
 
 let n = 0;
 const area = (name: string, type: Area['type'], parentId: string | null, id = `a${++n}`): Area => ({
@@ -142,4 +145,126 @@ test('a town named with its province is not a barangay of the same name', () =>
 test('a City line is placed in the City whatever its title says', () => {
   const line = { areaId: 'iloilo-city', title: 'Road, Zarraga, Iloilo' } as BudgetLine;
   assert.deepEqual(placeIds(line, areas), ['iloilo-city']);
+});
+
+const line = (
+  title: string,
+  centavos: number,
+  { year = '2025', stage = 'gaa' }: { year?: string; stage?: 'gaa' | 'nep' } = {},
+): BudgetLine => ({
+  id: `l${++n}`,
+  year,
+  title,
+  agency: 'DPWH',
+  program: null,
+  office: null,
+  expenseClass: null,
+  areaId: 'iloilo-province',
+  mergedLines: 1,
+  snapshotId: 's1',
+  url: `https://example.test/l${n}`,
+  originalId: `o${n}`,
+  amounts: [{ stage, measure: { state: 'reported', unit: 'centavos', value: centavos }, url: null }],
+});
+
+const santaBarbaraTown = towns.get('Santa Barbara')!;
+const oneLine = 'Building, Barangay Balabag, Santa Barbara, Iloilo';
+const severalLine = 'Road, Barangay Pungsod to Buayahon, Santa Barbara, Iloilo';
+const townLine = 'Building, Santa Barbara, Iloilo';
+
+test('each line is in one bucket and the buckets add up to the total', () => {
+  const money = townMoney(
+    [line(oneLine, 100), line(severalLine, 200), line(townLine, 400)],
+    santaBarbaraTown,
+    areas,
+  );
+  assert.deepEqual(money.buckets, {
+    one: { centavos: 100, lines: 1 },
+    several: { centavos: 200, lines: 1 },
+    town: { centavos: 400, lines: 1 },
+  });
+  assert.deepEqual(money.total, { centavos: 700, lines: 3 });
+  assert.equal(new Set(money.lines.map((l) => l.id)).size, 3);
+});
+
+test('only enacted lines of 2022 to 2026 are added', () => {
+  assert.deepEqual(YEARS, ['2022', '2023', '2024', '2025', '2026']);
+  const kept = [line(oneLine, 100, { year: '2022' })];
+  const ignored = [
+    line(oneLine, 1, { year: '2021' }),
+    line(oneLine, 2, { year: '2027', stage: 'nep' }),
+    line('Building, Barangay Durog, Miagao, Iloilo', 4),
+  ];
+  assert.deepEqual(
+    townMoney([...kept, ...ignored], santaBarbaraTown, areas),
+    townMoney(kept, santaBarbaraTown, areas),
+  );
+});
+
+test('a shared line gives a barangay no money', () => {
+  const money = townMoney([line(severalLine, 200)], santaBarbaraTown, areas);
+  assert.deepEqual(
+    money.barangays.map(({ name, centavos, lines, shared }) => ({ name, centavos, lines, shared })),
+    [
+      { name: 'Buayahon', centavos: 0, lines: 0, shared: 1 },
+      { name: 'Pungsod', centavos: 0, lines: 0, shared: 1 },
+    ],
+  );
+  assert.equal(money.unnamed, barangays['Santa Barbara'].length - 2);
+});
+
+test('a line naming two towns is listed in both and added to neither', () => {
+  const DIVERSION =
+    'Dumangas-Barotac Nuevo Diversion Road, Barangay Agcuyawan Calsada - Barangay Agcuyawan Pulo, Barotac Nuevo, Iloilo - Barangay Bolilao, Dumangas, Iloilo - Sta. 0 + 000 - Sta. 1 + 140';
+  const pair = ['Dumangas', 'Barotac Nuevo'].map((name) =>
+    area(name, 'municipality', 'iloilo-province', name.toLowerCase().replace(' ', '-')),
+  );
+  for (const town of pair) {
+    const money = townMoney([line(DIVERSION, 100)], town, [...areas, ...pair]);
+    assert.equal(money.twoTowns.length, 1);
+    assert.deepEqual(money.total, { centavos: 0, lines: 0 });
+    assert.deepEqual(money.lines, []);
+  }
+});
+
+test('an enacted amount that is not reported is an error', () => {
+  const missing = line(oneLine, 100);
+  missing.amounts[0].measure = { state: 'unavailable', unit: 'centavos' };
+  assert.throws(() => townMoney([missing], santaBarbaraTown, areas), /not reported/);
+});
+
+test('the live release adds up', { skip: readLive(dataDir)?.version !== '2026-12-29.4' }, () => {
+  const { lines } = readBudget(dataDir)!;
+  const places = readPlaces(dataDir)!;
+  const units = places.areas.filter((a) =>
+    ['municipality', 'component_city', 'highly_urbanized_city'].includes(a.type),
+  );
+  assert.equal(units.length, 44);
+  const money = new Map(units.map((u) => [u.name, townMoney(lines, u, places.areas)]));
+  const sumOf = (pick: (m: TownMoney) => number): number => [...money.values()].reduce((t, m) => t + pick(m), 0);
+
+  // Santa Barbara: all 50 titles were read by hand.
+  const santaBarbara = money.get('Santa Barbara')!;
+  assert.deepEqual(santaBarbara.buckets, {
+    one: { centavos: 26_400_000_000, lines: 37 },
+    several: { centavos: 25_458_700_000, lines: 5 },
+    town: { centavos: 17_780_000_000, lines: 8 },
+  });
+  assert.deepEqual(santaBarbara.total, { centavos: 69_638_700_000, lines: 50 });
+  // All 44 units (43 in the province, and the City).
+  assert.equal(sumOf((m) => m.total.lines), 2238);
+  assert.equal(sumOf((m) => m.twoTowns.length), 2); // one line, seen from two towns
+  const ones = sumOf((m) => m.buckets.one.lines);
+  console.log(
+    'live',
+    JSON.stringify({
+      total: sumOf((m) => m.total.centavos),
+      lines: sumOf((m) => m.total.lines),
+      ones,
+      several: sumOf((m) => m.buckets.several.lines),
+      town: sumOf((m) => m.buckets.town.lines),
+      twoTowns: sumOf((m) => m.twoTowns.length),
+    }),
+  );
+  assert.ok(ones >= 1150 && ones <= 1230, String(ones)); // the prototype gave 1,192
 });
