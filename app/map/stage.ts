@@ -221,11 +221,12 @@ export function createStage(map: MapLibreMap): Stage {
 export function fly(map: MapLibreMap, bounds: Bounds, town: boolean): void {
   map.fitBounds(bounds, {
     pitch: town ? 50 : 40,
-    bearing: town ? -15 : 0,
+    bearing: town ? -15 : -20,
     duration: 1600,
-    padding: { top: 96, right: 32, bottom: 48, left: 32 },
+    // The province lies on a diagonal: its bounding box has empty corners, so it needs no margin.
+    padding: town ? { top: 96, right: 32, bottom: 48, left: 32 } : { top: 48, right: 24, bottom: 0, left: 24 },
   });
 }
 
-export const HEIGHT = { town: 0.35, province: 0.25 }; // tallest spike / diagonal: tuned by eye
+export const HEIGHT = { town: 0.35, province: 0.38 }; // tallest spike / diagonal: tuned by eye
 export const RADIUS = { town: 0.014, province: 0.012 }; // spike base / diagonal: tuned by eye

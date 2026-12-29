@@ -284,9 +284,14 @@ html {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --type: var(--display), system-ui, sans-serif;
   position: relative;
-  margin-inline: calc(50% - 50vw);
+  /* cqw, not vw: vw counts the scrollbar and scrolls the page sideways. */
+  margin-inline: calc(50% - 50cqw);
   background: var(--sea);
   font-family: var(--type);
+}
+
+:root:has(.atlas-frame) {
+  container-type: inline-size;
 }
 
 .atlas-frame ::selection {
@@ -313,7 +318,8 @@ html {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 27rem;
   grid-template-rows: minmax(0, 1fr);
-  height: 100svh;
+  /* The site nav above takes 7rem: the whole stage shows without scrolling. */
+  height: calc(100svh - 7rem);
   min-height: 32rem;
 }
 
@@ -862,6 +868,20 @@ html {
     max-width: 16rem;
     padding: 0.5rem 0.6rem;
     font-size: 0.6875rem;
+  }
+
+  /* The panel says this just below, and the map needs the room. */
+  .atlas-key p:nth-of-type(3) {
+    display: none;
+  }
+
+  .atlas-tools {
+    max-width: calc(100% - 7rem);
+  }
+
+  .atlas .atlas-tools button {
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
   }
 
   .atlas-body {
