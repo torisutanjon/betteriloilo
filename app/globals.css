@@ -1017,7 +1017,7 @@ main li > article {
   border-top: 1px solid var(--rule);
 }
 
-main > ul.columns {
+main ul.columns {
   max-width: none;
   padding: 0;
   columns: 14rem;

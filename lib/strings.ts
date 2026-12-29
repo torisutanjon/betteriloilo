@@ -265,6 +265,7 @@ export const en = {
     chart: 'Mapped terminals per area: number of terminals. Coverage is uneven: a low count may mean unmapped.',
     count: (n: number): string => `${n} ${n === 1 ? 'terminal' : 'terminals'}`,
     roads: 'Named main roads',
+    roadCount: (n: number): string => `${n} ${n === 1 ? 'road' : 'roads'}`,
     highway: { trunk: 'Trunk roads', primary: 'Primary roads', secondary: 'Secondary roads', tertiary: 'Tertiary roads' },
   },
   hazards: {

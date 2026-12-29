@@ -241,7 +241,7 @@ test('the transport page maps and lists terminals and named roads, with the lice
   assert.match(html, /<path[^>]*class="road"/);
   assert.match(html, /<h3[^>]*>Synthetic Municipality<\/h3>[\s\S]*Synthetic bus terminal/);
   assert.match(html, /<h3[^>]*>Synthetic City<\/h3>[\s\S]*Unnamed/);
-  assert.match(html, /<li>Synthetic Highway<\/li>/);
+  assert.match(html, /<details><summary>1 road<\/summary><ul class="columns"><li>Synthetic Highway<\/li>/);
   assert.match(html, /<a[^>]*href="https:\/\/www\.openstreetmap\.org\/node\/3"/);
   assert.match(html, /href="https:\/\/www\.openstreetmap\.org\/copyright"/);
   for (const text of [

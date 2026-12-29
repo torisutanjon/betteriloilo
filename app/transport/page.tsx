@@ -108,11 +108,16 @@ export default function TransportPage(): ReactElement {
       {classes.map((c) => (
         <section key={c.highway}>
           <h3>{t.highway[c.highway]}</h3>
-          <ul>
-            {c.names.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
+          {c.names.length > 0 && (
+            <details>
+              <summary>{t.roadCount(c.names.length)}</summary>
+              <ul className="columns">
+                {c.names.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       ))}
       <Provenance places={{ dataset: data.dataset, disclaimer: places.disclaimer }} />
