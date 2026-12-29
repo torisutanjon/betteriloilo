@@ -3,7 +3,7 @@
 // test/infrastructure-page.test.ts, test/irrigation.test.ts, test/osm.test.ts and test/hazard.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, renameSync, rmSync } from 'node:fs';
+import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { publish } from '../pipeline/store.ts';
@@ -308,6 +308,14 @@ try {
     ],
     new Date('2026-01-05T00:00:00Z'),
   );
+  // 7 January in Manila.
+  const at = '2026-01-06T20:00:00Z';
+  const checks = {
+    open: { at, status: 'published' },
+    closed: { at, status: 'failed' },
+    boundaries: { at, status: 'quarantined' },
+  };
+  writeFileSync(join(dir, 'report.json'), JSON.stringify({ checks }));
   execFileSync('yarn', ['build'], { stdio: 'inherit', env: { ...process.env, BILO_DATA_DIR: dir } });
   rmSync('.fixture-out', { recursive: true, force: true });
   renameSync('out', '.fixture-out');

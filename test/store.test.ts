@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import { areasCsv } from '../pipeline/csv.ts';
-import { findRaw, publish, readCurrent, rollback, rolledBack, saveRaw } from '../pipeline/store.ts';
+import { findRaw, publish, readChecks, readCurrent, rollback, rolledBack, saveRaw } from '../pipeline/store.ts';
 import type { Dataset } from '../pipeline/store.ts';
 import type { Area } from '../lib/schemas.ts';
 import type { Target } from '../pipeline/types.ts';
@@ -314,4 +314,16 @@ test('unverified rights or no areas give no CSV', (t) => {
     assert.equal(existsSync(join(dir, 'releases', version, 'public/set/areas.csv')), false);
     assert.ok(readCurrent(dir)?.release.datasets[0].files.every((f) => f.mime !== 'text/csv'));
   }
+});
+
+test('readChecks is empty without a report or a checks field, and refuses a malformed one', (t) => {
+  const dir = temp(t);
+  assert.deepEqual(readChecks(dir), {});
+  writeFileSync(join(dir, 'report.json'), '{"version":null}');
+  assert.deepEqual(readChecks(dir), {});
+  const checks = { set: { at: day.toISOString(), status: 'failed' } };
+  writeFileSync(join(dir, 'report.json'), JSON.stringify({ checks }));
+  assert.deepEqual(readChecks(dir), checks);
+  writeFileSync(join(dir, 'report.json'), '{"checks":{"set":{"at":"today","status":"fine"}}}');
+  assert.throws(() => readChecks(dir));
 });

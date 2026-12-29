@@ -10,8 +10,8 @@ import { psgcMirror } from '../pipeline/adapters/psgc-mirror.ts';
 import type { Net } from '../pipeline/fetch.ts';
 import { drift, ingest } from '../pipeline/run.ts';
 import type { Report } from '../pipeline/run.ts';
-import { allow } from '../pipeline/sources.ts';
-import { readCurrent, rollback } from '../pipeline/store.ts';
+import { adapters, allow, EVERY_DAYS, scheduled } from '../pipeline/sources.ts';
+import { readChecks, readCurrent, rollback } from '../pipeline/store.ts';
 import type { Adapter } from '../pipeline/types.ts';
 
 // Fake fetch and sleep: nothing here touches the network.
@@ -325,4 +325,49 @@ test('follows next() and stops at 50 files', async (t) => {
   assert.deepEqual([result.status, result.stage], ['failed', 'fetch']);
   assert.match(result.reasons.join(), /50 files/);
   assert.equal(pages, 50);
+});
+
+test('a failed adapter keeps current and records the check; a partial run keeps other checks', async (t) => {
+  const dir = temp(t);
+  const other = pinned(csv, { id: 'other', source: { ...psgcMirror.source, id: 'other-source' } });
+  const first = await ingest({ dir, adapters: [pinned(csv), other], net: serve(csv), now: new Date(0) });
+  const at = new Date(0).toISOString();
+  assert.deepEqual(first.checks, { 'population-2024': { at, status: 'published' }, other: { at, status: 'published' } });
+
+  const second = await ingest({ dir, adapters: [pinned(csv)], net: serve(csv, 500), now: new Date(1) });
+  assert.equal(second.version, first.version);
+  assert.equal(readCurrent(dir)?.release.version, first.version);
+  assert.deepEqual(readChecks(dir), {
+    'population-2024': { at: new Date(1).toISOString(), status: 'failed' },
+    other: { at, status: 'published' },
+  });
+});
+
+test('every adapter has a cadence', () => {
+  assert.deepEqual(Object.keys(EVERY_DAYS).sort(), adapters.map((a) => a.id).sort());
+});
+
+test('a scheduled run takes only permitted adapters that are due, failed or new', () => {
+  const now = new Date('2026-03-01T00:00:00Z');
+  const ago = (days: number, status: 'published' | 'failed' | 'quarantined' = 'published') => ({
+    at: new Date(now.getTime() - days * 86_400_000).toISOString(),
+    status,
+  });
+  const permitted = adapters.filter((a) => a.rights.status === 'permitted');
+  const ids = (list: Adapter[]): string[] => list.map((a) => a.id);
+  assert.ok(!ids(permitted).includes('population-2024'));
+  assert.deepEqual(ids(scheduled(adapters, {}, now)), ids(permitted));
+
+  const fresh = Object.fromEntries(adapters.map((a) => [a.id, ago(1)]));
+  assert.deepEqual(scheduled(adapters, fresh, now), []);
+  const checks = {
+    ...fresh,
+    boundaries: ago(88),
+    'budget-gaa': ago(27),
+    'budget-2027-proposed': ago(6),
+    irrigation: ago(0, 'failed'),
+    culture: ago(1, 'quarantined'),
+  };
+  assert.deepEqual(ids(scheduled(adapters, checks, now)), ['budget-gaa', 'budget-2027-proposed', 'irrigation']);
+  assert.deepEqual(ids(scheduled(adapters, fresh, now, 'f'.repeat(64))), ids(permitted));
 });

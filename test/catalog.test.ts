@@ -35,6 +35,21 @@ test('the catalog shows each dataset with its provenance', () => {
   assert.ok(html.includes('href="/data/release.json"'));
 });
 
+test('the catalog and place pages say when a dataset was last checked and if that failed', () => {
+  const card = (id: string): string => page().split(`Synthetic ${id}</h2>`)[1].split('</article>')[0];
+  const failed = 'The check failed; the previous version is shown.';
+  assert.match(card('open'), /Last checked 2026-01-07/);
+  assert.ok(!card('open').includes(failed));
+  assert.match(card('closed'), /Last checked 2026-01-07/);
+  assert.ok(card('closed').includes(failed));
+  assert.ok(card('boundaries').includes('A change is under review; the previous version is shown.'));
+  assert.ok(!card('population-2024').includes('Last checked'));
+
+  const places = read('places/index.html').replaceAll('<!-- -->', '');
+  assert.match(places, /Last checked 2026-01-07/);
+  assert.ok(places.includes('A change is under review; the previous version is shown.'));
+});
+
 test('every manifest file is exported with its hash, and only those are linked', () => {
   const [open, closed] = release().datasets;
   assert.equal(open.files.length, 3);
