@@ -45,3 +45,56 @@ export function find(entries: Entry[], query: string): Entry[] {
         rank(a) - rank(b) || inTown(a) - inTown(b) || a.name.localeCompare(b.name) || a.detail.localeCompare(b.detail),
     );
 }
+
+// A searchable page. `also` holds words people type, `text` the rest of what the page says.
+export type Topic = { name: string; detail: string; href: string; also?: string; text?: string; place?: true };
+export const PER_PAGE = 5;
+
+export const wordsOf = (s: string): string[] =>
+  fold(s)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+export function placeTopics(places: Place[]): Topic[] {
+  const entries = toEntries(places);
+  return places
+    .map(([code, , type], i) => ({ code, type, ...entries[i] }))
+    .sort((a, b) => Number(a.type === 'barangay') - Number(b.type === 'barangay'))
+    .map(({ code, name, detail }): Topic => ({ name, detail, href: `/places/${code}/`, place: true }));
+}
+
+const STOP = new Set('a an and are about for from in is of on or the to what where'.split(' '));
+const spaced = (s: string): string => ` ${wordsOf(s).join(' ')}`;
+
+export function rank(topics: Topic[], query: string): Topic[] {
+  const all = wordsOf(query);
+  const kept = all.filter((w) => !STOP.has(w));
+  const words = [
+    ...new Set((kept.length > 0 ? kept : all).map((w) => (w.length > 4 ? w.replace(/(?:ies|es|s)$/, '') : w))),
+  ];
+  // ponytail: rebuilds fields per query; no typo tolerance
+  const hits = topics.map((t) => {
+    const fields: [number, string][] = [
+      [8, spaced(`${t.name} ${t.also ?? ''}`)],
+      [t.place ? 4 : 7, spaced(t.detail)],
+      [2, spaced(t.text ?? '')],
+    ];
+    return words.map((w) => fields.find(([, text]) => text.includes(` ${w}`))?.[0] ?? 0);
+  });
+  const idf = words.map((_, i) => Math.log(1 + topics.length / hits.filter((h) => h[i] > 0).length));
+  return topics
+    .map((topic, i) => ({ topic, score: hits[i].reduce((sum, weight, w) => sum + (weight && weight * idf[w]), 0) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || a.topic.name.length - b.topic.name.length)
+    .map(({ topic }) => topic);
+}
+
+export function paginate<T>(all: T[], page: string | null): { items: T[]; page: number; pages: number } {
+  const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+  const n = Number(page);
+  const current = Number.isInteger(n) ? Math.min(Math.max(n, 1), pages) : 1;
+  return { items: all.slice((current - 1) * PER_PAGE, current * PER_PAGE), page: current, pages };
+}
+
+export const searchHref = (q: string, page = 1): string =>
+  `/search/?${new URLSearchParams({ q, ...(page > 1 && { page: String(page) }) })}`;
