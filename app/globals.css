@@ -71,6 +71,8 @@ html {
 
 .story {
   margin-inline: calc(50% - 50vw);
+  /* The sticky stage would otherwise hang past the story; clip, unlike hidden, keeps it sticky. */
+  overflow: clip;
 }
 
 .controls {

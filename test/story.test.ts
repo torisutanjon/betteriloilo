@@ -173,3 +173,9 @@ test('the map worker ships unchanged with the site', () => {
   const files = readdirSync(new URL('_next/static/', site), { recursive: true, withFileTypes: true });
   assert.ok(files.some((f) => f.isFile() && sha256(join(f.parentPath, f.name)) === worker));
 });
+
+test('the sticky map stops at the end of the story', () => {
+  // Without the clip the stage hangs one viewport past .story and covers the links and sources below it.
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+  assert.match(/^\.story \{[^}]*\}/m.exec(css)?.[0] ?? '', /overflow: clip;/);
+});
