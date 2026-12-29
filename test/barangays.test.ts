@@ -29,6 +29,8 @@ const barangays: Record<string, string[]> = {
   Ajuy: ['Barrido'],
   Leganes: ['Poblacion'],
   Dingle: [],
+  Anilao: ['Poblacion', 'Balabag', 'Sambag Culob'],
+  'Barotac Viejo': ['Poblacion'],
   Tigbauan: [],
   Zarraga: [],
 };
@@ -114,6 +116,27 @@ test('another town, an unread name or joined numbers never give one barangay', (
     ['Santa Barbara', 'Road, Brgy. Balabag (Phase 1) and Nowhere', 'several', 'Balabag'],
     ['Miagao', 'Road, Miagao, Iloilo; Dingle, Iloilo', 'town'],
     ['San Miguel', 'Road, Brgy. 1-1', 'one', 'Bgy. 1 Pob.'],
+  ]));
+
+test('a qualifier after a name makes it an unlisted place', () =>
+  check([
+    ['Santa Barbara', 'Road, Barangay Balabag Norte, Santa Barbara, Iloilo', 'town'],
+    ['Barotac Viejo', 'Road, Barangay Poblacion Ilawod', 'town'],
+    ['Barotac Viejo', 'Road, Barangay Poblacion Road', 'one', 'Poblacion'],
+  ]));
+
+test('Poblacion before part of another barangay name is not Poblacion', () => {
+  const town = towns.get('Anilao')!;
+  const match = matchBarangays('Road, Barangay Poblacion Culob-Balabag, Anilao, Iloilo', town, areas);
+  const poblacion = areas.find((a) => a.parentId === town.id && a.name === 'Poblacion')!;
+  assert.notEqual(match.bucket, 'one');
+  assert.ok(!match.codes.includes(poblacion.psgc.code));
+});
+
+test('a town named with its province is not a barangay of the same name', () =>
+  check([
+    ['Miagao', 'Road, Barangay Durog, Miagao, Iloilo; Dingle, Iloilo', 'town'],
+    ['Miagao', 'Road, Barangay Durog, Dingle, Iloilo', 'town'],
   ]));
 
 test('a City line is placed in the City whatever its title says', () => {

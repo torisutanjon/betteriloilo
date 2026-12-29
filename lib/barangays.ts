@@ -11,6 +11,9 @@ type Found = { end: number; areas: Area[] };
 const NUMERALS = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix'];
 const MARKER = /\bbarangay\b[\s.,]*/g;
 const NOT_A_NAME = /^(?:sitio|hall|roads?|multi|health|services|social|center|captain)\b/;
+// A word after a name that makes it a different place.
+const DIRECTION = /^(?:norte|sur|este|oeste|ilawod|ilaya)$/;
+const NEXT_WORD = /^[ -]+([a-z0-9]+)/;
 const JOIN = /^\s*(to\b|and\b|&|\/|-)\s*(?:barangay\b[\s.,]*)?/;
 
 const normalise = (text: string): string =>
@@ -60,8 +63,25 @@ function read(text: string, at: number, names: Name[]): Found | null {
   return null;
 }
 
+const isTown = ({ type }: Area): boolean =>
+  type === 'municipality' || type === 'component_city' || type === 'highly_urbanized_city';
+
 export function matchBarangays(title: string, town: Area, areas: Area[]): Match {
-  const names = namesOf(areas.filter((a) => a.type === 'barangay' && a.parentId === town.id));
+  const barangays = areas.filter((a) => a.type === 'barangay' && a.parentId === town.id);
+  const names = namesOf(barangays);
+  const words = new Set(
+    barangays
+      .flatMap((a) => normalise(a.name).split(/[^a-z0-9]+/))
+      .filter((word) => word !== '' && word !== 'barangay' && word !== 'poblacion'),
+  );
+  const otherTowns = new Set(
+    areas.filter((a) => isTown(a) && a.id !== town.id).map((a) => squash(normalise(a.name).replace(/^city of /, ''))),
+  );
+  const qualified = ({ end, areas: named }: Found): boolean => {
+    const next = NEXT_WORD.exec(text.slice(end))?.[1];
+    if (next === undefined) return false;
+    return DIRECTION.test(next) || (words.has(next) && named.some((a) => squash(normalise(a.name)) === 'poblacion'));
+  };
   const text = normalise(title);
   const found: Area[][] = [];
   const marked: [number, number][] = [];
@@ -73,6 +93,10 @@ export function matchBarangays(title: string, town: Area, areas: Area[]): Match 
     let name = read(text, at, names);
     if (!name) unresolved = true;
     while (name) {
+      if (qualified(name)) {
+        unresolved = true;
+        break;
+      }
       found.push(name.areas);
       marked.push([at, name.end]);
       const join = JOIN.exec(text.slice(name.end));
@@ -84,9 +108,12 @@ export function matchBarangays(title: string, town: Area, areas: Area[]): Match 
   }
 
   // A comma part counts only if all of it is known names.
-  for (const [part] of text.replace(/\([^()]*\)/g, ' ').matchAll(/[^,;]+/g)) {
+  const unbracketed = text.replace(/\([^()]*\)/g, ' ');
+  for (const { 0: part, index } of unbracketed.matchAll(/[^,;]+/g)) {
     const whole = part.trim().replace(/^barangay /, '');
     if (!/[a-z]/.test(whole)) continue;
+    // "Dingle, Iloilo" is the town of Dingle, whatever barangays this town has.
+    if (otherTowns.has(squash(whole)) && /^,\s*iloilo\b/.test(unbracketed.slice(index + part.length))) continue;
     const inPart: Area[][] = [];
     let name = read(whole, 0, names);
     while (name) {
