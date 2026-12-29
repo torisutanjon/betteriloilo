@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Archivo } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { isTown, townFile } from '../../lib/barangays.ts';
@@ -12,9 +11,6 @@ import { addUp, inYear, YEARS } from '../../lib/town.ts';
 import { dataDir, readLive } from '../../pipeline/store.ts';
 import { Provenance } from '../provenance.tsx';
 import { Explorer } from './explorer.tsx';
-
-// Downloaded at build and served by us. Only here: tests cannot load it.
-const archivo = Archivo({ subsets: ['latin', 'latin-ext'], variable: '--display' });
 
 export const metadata: Metadata = { title: 'Map - BetterIloilo' };
 
@@ -38,7 +34,7 @@ export default function MapPage(): ReactElement {
       );
     }
   return (
-    <main className={archivo.variable}>
+    <main>
       <div className="atlas-frame">
         <h1 id="map-heading">{en.map}</h1>
         {map && shapes && (

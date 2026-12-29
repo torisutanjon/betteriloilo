@@ -21,7 +21,8 @@ const CAVEATS = [
 const places = { '0990100000': 'Synthetic road', '0991000000': 'Synthetic city drainage', 'not-placed': 'Synthetic unnamed bridge' };
 
 test('the index links every place, in the drawing and in a list with its record count', () => {
-  const html = page('infrastructure/index.html');
+  // <main> only: the header brand is an svg too.
+  const html = page('infrastructure/index.html').split('<main')[1] ?? '';
   const [, list = ''] = html.split('</svg>');
   const svg = /<svg\b[\s\S]*<\/svg>/.exec(html)?.[0] ?? '';
   for (const code of ['0990100000', '0991000000']) {

@@ -70,7 +70,7 @@ export default function TransportPage(): ReactElement {
         ))}
         {classes.map((c) => (
           // A style, not an attribute: the stylesheet fills and strokes map paths.
-          <path key={c.highway} className="road" d={c.d} style={{ fill: 'none', stroke: '#555', strokeWidth: 1 }} />
+          <path key={c.highway} className="road" d={c.d} style={{ fill: 'none', stroke: '#B8AC90', strokeWidth: 1 }} />
         ))}
         {stops.map((s) => {
           const [cx, cy] = map.point(s.coordinates).split(' ');

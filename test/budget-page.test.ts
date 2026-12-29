@@ -36,7 +36,8 @@ test('the budget index lists each year with its stage, without adding stages', (
   for (const year of ['2026', '2027']) assert.match(html, new RegExp(`<a[^>]*href="/budget/${year}/"`), year);
   for (const text of ['Enacted: General Appropriations Act', ...PROPOSED, ...attribution]) assert.ok(html.includes(text), text);
   assert.match(html, /do not add/i);
-  const ids = [...html.matchAll(/aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
+  // <main> only: the header menu names its groups with aria-labelledby too.
+  const ids = [...html.slice(html.indexOf('<main')).matchAll(/aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, 2, 'one provenance per dataset');
 });
 

@@ -52,7 +52,8 @@ test('no page holds an unpublished value', () => {
 });
 
 test('the map links every unit and the City, in the drawing and in a list', () => {
-  const html = page('map/index.html');
+  // <main> only: the header brand is an svg too.
+  const html = page('map/index.html').split('<main')[1] ?? '';
   const svg = /<svg\b[\s\S]*<\/svg>/.exec(html)?.[0] ?? '';
   assert.doesNotMatch(svg, /role="img"/);
   assert.match(svg, /aria-labelledby=/);

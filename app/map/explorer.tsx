@@ -10,6 +10,8 @@ import { isHazard, LAYERS, parseState, toQuery } from '../../lib/explorer.ts';
 import type { State } from '../../lib/explorer.ts';
 import { HAZARD_COLOURS, peso, pesoShort } from '../../lib/format.ts';
 import { en } from '../../lib/strings.ts';
+import { OPEN } from '../../lib/search.ts';
+import type { Open } from '../../lib/search.ts';
 import { diagonal, labels, toShapes } from '../../lib/shapes.ts';
 import type { Shape } from '../../lib/shapes.ts';
 import { addUp, inYear, shares, valueOf, YEARS } from '../../lib/town.ts';
@@ -208,6 +210,18 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
   }, [units]);
+
+  // The header search opens a place here, with no new page. A place we do not draw follows its link.
+  useEffect(() => {
+    const open = (event: Event): void => {
+      const { detail } = event as CustomEvent<Open>;
+      if (!latest.current || (detail.place !== null && !units.some((u) => u.psgc === detail.place))) return;
+      event.preventDefault();
+      go(detail);
+    };
+    window.addEventListener(OPEN, open);
+    return () => window.removeEventListener(OPEN, open);
+  }, [units, go]);
 
   useEffect(() => {
     if (!place) return;

@@ -7,6 +7,17 @@ export const en = {
   skip: 'Skip to content',
   navLabel: 'Main',
   nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', hazards: 'Hazards', data: 'Data', about: 'About', feedback: 'Feedback' },
+  menu: 'Menu',
+  navGroups: { explore: 'Explore', money: 'Money', ground: 'On the ground', project: 'This project' },
+  siteSearch: {
+    label: 'Search towns, barangays and pages',
+    placeholder: 'Search a town or barangay',
+    page: 'Page',
+    results: (n: number): string => `${n} ${n === 1 ? 'result' : 'results'}`,
+    none: (q: string): string => `No place or page matches "${q}".`,
+    all: (n: number): string => `See all ${n} matching places`,
+    failed: 'The place list did not load.',
+  },
   report: 'Report a problem',
   aboutPage: {
     title: 'About BetterIloilo',
