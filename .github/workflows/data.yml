@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 26
           cache: yarn
-      - run: yarn install --frozen-lockfile
+      - run: yarn install --frozen-lockfile --ignore-scripts --production
       - name: Restore state
         id: restore
         env:
@@ -90,6 +90,10 @@ jobs:
           private="$(find data -path '*/private/population-2024.json' -print -quit)"
           if [ -e data/raw/psgc-mirror ] || [ -e data/quarantine/population-2024 ] || [ -n "$private" ]; then
             echo 'Unverified population data is in data/: nothing is uploaded.' >&2
+            exit 1
+          fi
+          if ! jq -es 'all(.[].datasets[]; .rights.status == "permitted")' data/releases/*/public/release.json > /dev/null; then
+            echo 'A dataset without permitted rights is in data/: nothing is uploaded.' >&2
             exit 1
           fi
           asset="data-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"

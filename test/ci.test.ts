@@ -34,12 +34,12 @@ test('the data workflow keeps inputs out of scripts and guards its state', () =>
 });
 
 test('CI runs every quality gate', () => {
-  for (const run of ['yarn install --frozen-lockfile', 'yarn lint', 'yarn typecheck', 'yarn test']) {
+  for (const run of ['yarn install --frozen-lockfile --ignore-scripts', 'yarn lint', 'yarn typecheck', 'yarn test']) {
     assert.match(yml, new RegExp(`run: ${run}$`, 'm'));
   }
   assert.match(yml, /uses: actions\/dependency-review-action@/);
   assert.match(yml, /fail-on-severity: high$/m);
-  assert.match(yml, /working-directory: prototype\s+run: yarn install --frozen-lockfile && yarn test && yarn lint$/m);
+  assert.match(yml, /working-directory: prototype\s+run: yarn install --frozen-lockfile --ignore-scripts && yarn test && yarn lint$/m);
 });
 
 test('CI stays least-privilege and pinned', () => {
@@ -50,4 +50,23 @@ test('CI stays least-privilege and pinned', () => {
   const uses = [...yml.matchAll(/\buses:\s*(\S+)/g)].map((m) => m[1]);
   assert.ok(uses.length > 0);
   for (const ref of uses) assert.match(ref, /@[0-9a-f]{40}$/);
+});
+
+test('installs run no package scripts and CI covers develop', () => {
+  assert.match(data, /run: yarn install --frozen-lockfile --ignore-scripts --production$/m);
+  assert.doesNotMatch(yml + data, /yarn install(?![^\n&]*--ignore-scripts)/);
+  assert.match(yml, /^  push:\n    branches: \[main, develop\]$/m);
+});
+
+test('the data workflow refuses to upload a dataset without permitted rights', () => {
+  assert.match(runs, /all\(\.\[\]\.datasets\[\]; \.rights\.status == "permitted"\)/);
+  assert.ok(runs.indexOf('.rights.status') < runs.indexOf('tar -czf'));
+});
+
+test('Dependabot watches actions and both npm projects, after a cooldown', () => {
+  const bot = readFileSync(new URL('../.github/dependabot.yml', import.meta.url), 'utf8');
+  for (const [system, directory] of [['github-actions', '/'], ['npm', '/'], ['npm', '/prototype']])
+    assert.match(bot, new RegExp(`package-ecosystem: ${system}\\n    directory: ${directory}\\n`));
+  assert.equal(bot.match(/interval: weekly/g)?.length, 3);
+  assert.equal(bot.match(/default-days: 7/g)?.length, 3);
 });
