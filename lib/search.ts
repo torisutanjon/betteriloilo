@@ -98,3 +98,22 @@ export function paginate<T>(all: T[], page: string | null): { items: T[]; page: 
 
 export const searchHref = (q: string, page = 1): string =>
   `/search/?${new URLSearchParams({ q, ...(page > 1 && { page: String(page) }) })}`;
+
+// Which results a page was opened from, per tab. sessionStorage may be blocked and throw.
+const backKey = (path: string): string => `results:${path.replace(/\/$/, '')}`;
+
+export function rememberResults(href: string, results: string): void {
+  try {
+    sessionStorage.setItem(backKey(href.split('?')[0]), results);
+  } catch {
+    // No back link, nothing else is lost.
+  }
+}
+
+export function resultsFor(path: string): string | null {
+  try {
+    return sessionStorage.getItem(backKey(path));
+  } catch {
+    return null;
+  }
+}

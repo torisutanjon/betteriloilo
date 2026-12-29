@@ -1646,3 +1646,35 @@ main ul.columns {
     gap: 0.125rem;
   }
 }
+
+/* Search results, their pager and the way back to them. */
+.found li {
+  margin-bottom: 0.75rem;
+}
+
+.found a,
+.pager a,
+.back-to-results a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
+.found p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.back-to-results {
+  margin: 0;
+  padding-inline: 1rem;
+}

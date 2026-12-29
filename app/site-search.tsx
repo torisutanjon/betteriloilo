@@ -1,9 +1,9 @@
 'use client';
 
+import Form from 'next/form';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import type { FocusEvent, KeyboardEvent, ReactElement } from 'react';
+import type { FocusEvent, FormEvent, KeyboardEvent, ReactElement } from 'react';
 import { find, OPEN, pages, toEntries } from '../lib/search.ts';
 import type { Entry, Place } from '../lib/search.ts';
 import { en } from '../lib/strings.ts';
@@ -30,10 +30,8 @@ export function SiteSearch(): ReactElement {
   const [places, setPlaces] = useState<Entry[] | 'failed' | null>(null);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLElement>(null);
-  const router = useRouter();
   const t = en.siteSearch;
   const found = find([...pages, ...(Array.isArray(places) ? places : [])], query);
-  const matched = found.filter((e) => e.open).length;
 
   // True when the page shown took the place itself, so no navigation is needed.
   const take = (entry: Entry): boolean => {
@@ -61,12 +59,6 @@ export function SiteSearch(): ReactElement {
       setOpen(false);
       return;
     }
-    if (event.key === 'Enter' && event.target === input) {
-      if (!found[0]) return;
-      event.preventDefault();
-      if (!take(found[0])) router.push(found[0].href);
-      return;
-    }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     const stops = [...(box.current?.querySelectorAll<HTMLElement>('input, .site-results a') ?? [])];
     const next = stops[stops.indexOf(event.target as HTMLElement) + (event.key === 'ArrowDown' ? 1 : -1)];
@@ -79,11 +71,17 @@ export function SiteSearch(): ReactElement {
     if (!box.current?.contains(event.relatedTarget)) setOpen(false);
   };
 
+  // The text stays, so the box shows what the results page is for.
+  const submit = (event: FormEvent): void => {
+    if (!query.trim()) event.preventDefault();
+    else setOpen(false);
+  };
+
   return (
     // The keys come from the input and the links inside.
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <search className="site-search" ref={box} onKeyDown={keys} onBlur={blur}>
-      <form action="/places/">
+      <Form action="/search/" prefetch={false} onSubmit={submit}>
         <label>
           <span className="hidden-text">{t.label}</span>
           <input
@@ -125,14 +123,14 @@ export function SiteSearch(): ReactElement {
                 {t.failed} <Link href="/places/">{en.homePlaces}</Link>
               </p>
             )}
-            {matched > LIMIT && <button type="submit">{t.all(matched)}</button>}
+            <button type="submit">{t.all(query.trim())}</button>
           </div>
         )}
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a paragraph status line */}
         <p role="status" className="hidden-text">
           {query.trim() ? t.results(found.length) : ''}
         </p>
-      </form>
+      </Form>
     </search>
   );
 }

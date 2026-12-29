@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { find, pages, paginate, placeTopics, rank, searchHref, toEntries } from '../lib/search.ts';
+import { find, pages, paginate, placeTopics, rank, rememberResults, resultsFor, searchHref, toEntries } from '../lib/search.ts';
 import type { Place, Topic } from '../lib/search.ts';
 
 // Synthetic codes: only the first 7 digits tie a barangay to its town.
@@ -61,7 +61,7 @@ test('every exported page has the search form, and there is an icon', () => {
     for (const path of readdirSync(new URL(`../${root}`, import.meta.url), { recursive: true, encoding: 'utf8' })) {
       if (!path.endsWith('.html') || path.startsWith('data/public')) continue;
       const html = file(`${root}/${path}`);
-      assert.match(html, /<form[^>]*action="\/places\/"/, path);
+      assert.match(html, /<form[^>]*action="\/search\/"/, path);
       assert.match(html, /<input[^>]*name="q"/, path);
     }
   assert.match(file('out/index.html'), /<link[^>]*rel="icon"/);
@@ -121,4 +121,20 @@ test('the build exports a topic for every page', () => {
   const topics = JSON.parse(file('.fixture-out/topics.json')) as Topic[];
   for (const { href } of topics) assert.ok(file(`.fixture-out${href}index.html`), href);
   assert.equal(rank(topics, 'Synthetic Highway')[0]?.href, '/transport/');
+});
+
+test('a page opened from the results remembers them', () => {
+  const stored = new Map<string, string>();
+  const stub = { getItem: (k: string) => stored.get(k) ?? null, setItem: (k: string, v: string) => stored.set(k, v) };
+  Object.defineProperty(globalThis, 'sessionStorage', { value: stub, configurable: true });
+  rememberResults('/map/?place=1', '/search/?q=a');
+  assert.equal(resultsFor('/map/'), '/search/?q=a');
+  assert.equal(resultsFor('/map'), '/search/?q=a');
+  assert.equal(resultsFor('/budget/'), null);
+  const fail = (): never => {
+    throw new Error('blocked');
+  };
+  Object.defineProperty(globalThis, 'sessionStorage', { value: { getItem: fail, setItem: fail }, configurable: true });
+  assert.doesNotThrow(() => rememberResults('/map/', '/search/?q=a'));
+  assert.equal(resultsFor('/map/'), null);
 });
