@@ -1,12 +1,13 @@
 'use client';
 
-import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { HAZARD_COLOURS } from '../../lib/format.ts';
+import { labels } from '../../lib/shapes.ts';
 import { en } from '../../lib/strings.ts';
-import { loadMapLibre } from '../maplibre.ts';
+import { loadMapLibre, shapesIn } from '../maplibre.ts';
 
 export type HazardId = keyof typeof en.hazards.layers;
 type Bounds = [number, number, number, number];
@@ -34,6 +35,8 @@ export function style(holes: Props['holes']): MapOptions['style'] {
     sources: {
       units: { type: 'geojson', data: '/data/public/boundaries/municipalities.geojson' },
       city: { type: 'geojson', data: '/data/public/boundaries/iloilo-city.geojson' },
+      // Filled from labels() once the shapes arrive.
+      names: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       // Everything outside Iloilo, so that neighbouring provinces in the same tiles are not shown.
       mask: {
         type: 'geojson',
@@ -45,13 +48,13 @@ export function style(holes: Props['holes']): MapOptions['style'] {
       { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#dbe7f3' } },
       { id: 'unit-lines', type: 'line', source: 'units', paint: { 'line-color': '#33475b', 'line-width': 1 } },
       { id: 'city-line', type: 'line', source: 'city', paint: { 'line-color': '#33475b', 'line-width': 2 } },
-      ...(['units', 'city'] as const).map((source) => ({
-        id: `${source}-labels`,
-        type: 'symbol' as const,
-        source,
-        layout: { 'text-field': ['get', 'name'] as ['get', string], 'text-size': 12 },
+      {
+        id: 'units-labels',
+        type: 'symbol',
+        source: 'names',
+        layout: { 'text-field': ['get', 'name'], 'text-size': 12 },
         paint: { 'text-color': '#1a1a1a', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
-      })),
+      },
     ],
   };
 }
@@ -98,6 +101,16 @@ export function showHazard(map: MapLibreMap, id: HazardId | null): void {
   );
 }
 
+type Status = { lost: boolean; hazard: HazardId | null; loading: boolean; incomplete: boolean };
+
+export function statusOf({ lost, hazard, loading, incomplete }: Status): string {
+  const t = en.hazards;
+  if (lost) return t.lost;
+  return [hazard && t.showing(t.layers[hazard].name), loading && t.loading, incomplete && t.failed]
+    .filter(Boolean)
+    .join('. ');
+}
+
 export function HazardMap({ units, holes, tiles }: Props): ReactElement {
   const [mode, setMode] = useState<'static' | 'live' | 'lost'>('static');
   const [failed, setFailed] = useState(false);
@@ -141,6 +154,13 @@ export function HazardMap({ units, holes, tiles }: Props): ReactElement {
         created.on('load', () => {
           loaded = true;
           setMode('live');
+          Promise.all(['municipalities', 'iloilo-city'].map(shapesIn))
+            .then((shapes) => {
+              if (!cancelled) created.getSource<GeoJSONSource>('names')?.setData(labels(shapes.flat()));
+            })
+            .catch(() => {
+              if (!cancelled) setIncomplete(true);
+            });
         });
         created.on('movestart', () => {
           if (created.getSource('hazard')) setLoading(true);
@@ -186,11 +206,7 @@ export function HazardMap({ units, holes, tiles }: Props): ReactElement {
           </ul>
         </>
       )}
-      <output>
-        {[hazard && t.showing(t.layers[hazard].name), loading && t.loading, incomplete && t.failed]
-          .filter(Boolean)
-          .join('. ')}
-      </output>
+      <output>{statusOf({ lost: mode === 'lost', hazard, loading, incomplete })}</output>
       {/* Kept in place while loading: MapLibre needs its size. */}
       {!failed && <section ref={box} className="hazard-map" aria-label={t.map} />}
       {live && (

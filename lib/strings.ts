@@ -311,6 +311,7 @@ export const en = {
       },
     },
     map: 'Hazard map of Iloilo',
+    lost: 'Map paused: graphics context lost. It returns when the browser restores it.',
     jump: 'Go to a city or municipality',
     loading: 'Loading hazard tiles: a blank area is not yet complete.',
     failed: 'Some hazard tiles did not load. Do not read a blank area as no hazard.',
