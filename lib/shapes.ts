@@ -67,6 +67,17 @@ export function spikes(shapes: Shape[], radius: number): GeoJSON.FeatureCollecti
   );
 }
 
+// One label each: on the polygons themselves, MapLibre writes the name on every island.
+export function labels(shapes: Shape[]): GeoJSON.FeatureCollection {
+  return collection(
+    shapes.map(({ psgc, name, polygons }) => ({
+      type: 'Feature',
+      properties: { psgc, name },
+      geometry: { type: 'Point', coordinates: centre(polygons) },
+    })),
+  );
+}
+
 export function areas(shapes: Shape[]): GeoJSON.FeatureCollection {
   return collection(
     shapes.map(({ psgc, name, polygons }) => ({

@@ -1,6 +1,6 @@
 // The 3D layers of /map/, on top of darkStyle().
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
-import { areas, spikes } from '../../lib/shapes.ts';
+import { areas, labels, spikes } from '../../lib/shapes.ts';
 import type { Shape } from '../../lib/shapes.ts';
 
 type Bounds = [number, number, number, number];
@@ -27,6 +27,8 @@ export function darkStyle(holes: [number, number][][]): MapOptions['style'] {
     sources: {
       units: { type: 'geojson', data: '/data/public/boundaries/municipalities.geojson' },
       city: { type: 'geojson', data: '/data/public/boundaries/iloilo-city.geojson' },
+      // One point per unit, filled once the boundaries are read.
+      names: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       // Everything outside Iloilo.
       mask: {
         type: 'geojson',
@@ -38,13 +40,13 @@ export function darkStyle(holes: [number, number][][]): MapOptions['style'] {
       { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': COLOURS.sea } },
       { id: 'unit-lines', type: 'line', source: 'units', paint: { 'line-color': COLOURS.outline, 'line-width': 1 } },
       { id: 'city-line', type: 'line', source: 'city', paint: { 'line-color': COLOURS.outline, 'line-width': 2 } },
-      ...(['units', 'city'] as const).map((source) => ({
-        id: `${source}-labels`,
-        type: 'symbol' as const,
-        source,
-        layout: { 'text-field': ['get', 'name'] as ['get', string], 'text-size': 12 },
+      {
+        id: 'units-labels',
+        type: 'symbol',
+        source: 'names',
+        layout: { 'text-field': ['get', 'name'], 'text-size': 12 },
         paint: LABEL,
-      })),
+      },
     ],
   };
 }
@@ -130,15 +132,15 @@ export function createStage(map: MapLibreMap): Stage {
       'fill-extrusion-opacity': visible,
     },
   });
+  map.addSource('area-names', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({
     id: 'areas-labels',
     type: 'symbol',
-    source: 'areas',
+    source: 'area-names',
     layout: { 'text-field': ['get', 'name'], 'text-size': 11, visibility: 'none' },
     paint: LABEL,
   });
   map.moveLayer('units-labels');
-  map.moveLayer('city-labels');
 
   let codes: string[] = [];
   let now: Record<string, number> = {};
@@ -164,6 +166,7 @@ export function createStage(map: MapLibreMap): Stage {
       // Town codes end in 000 and barangay codes never do.
       const kind = codes.every((code) => code.endsWith('000')) ? 'province' : 'town';
       map.getSource<GeoJSONSource>('areas')?.setData(areas(shapes));
+      map.getSource<GeoJSONSource>('area-names')?.setData(labels(shapes));
       map.getSource<GeoJSONSource>('spikes')?.setData(spikes(shapes, RADIUS[kind] * size));
       const height = HEIGHT[kind] * size;
       map.setPaintProperty('blocks', 'fill-extrusion-height', ['*', V, height]);

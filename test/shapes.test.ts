@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { areas, centre, diagonal, spikes, TIERS, toShapes } from '../lib/shapes.ts';
+import { areas, centre, diagonal, labels, spikes, TIERS, toShapes } from '../lib/shapes.ts';
 import { inside } from '../pipeline/match-report.ts';
 
 type Ring = [number, number][];
@@ -64,4 +64,12 @@ test('areas keeps psgc and name', () => {
 
 test('diagonal is in metres', () => {
   assert.ok(Math.abs(diagonal([0, -0.5, 0, 0.5]) - 111320) < 1);
+});
+
+test('one label point per shape, however many islands it has', () => {
+  const shapes = [{ psgc: '1', name: 'Carles', polygons: [[square(0, 1)], [square(5, 9)], [square(20, 21)]] }];
+  const { features } = labels(shapes);
+  assert.equal(features.length, 1);
+  assert.deepEqual(features[0].geometry, { type: 'Point', coordinates: [7, 7] });
+  assert.deepEqual(features[0].properties, { psgc: '1', name: 'Carles' });
 });

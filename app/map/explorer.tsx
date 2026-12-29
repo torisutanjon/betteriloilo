@@ -1,6 +1,6 @@
 'use client';
 
-import type { AddLayerObject, Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
+import type { AddLayerObject, GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -10,7 +10,7 @@ import { isHazard, LAYERS, parseState, toQuery } from '../../lib/explorer.ts';
 import type { State } from '../../lib/explorer.ts';
 import { HAZARD_COLOURS, peso, pesoShort } from '../../lib/format.ts';
 import { en } from '../../lib/strings.ts';
-import { diagonal, toShapes } from '../../lib/shapes.ts';
+import { diagonal, labels, toShapes } from '../../lib/shapes.ts';
 import type { Shape } from '../../lib/shapes.ts';
 import { addUp, inYear, shares, valueOf, YEARS } from '../../lib/town.ts';
 import type { TownFile } from '../../lib/town.ts';
@@ -280,6 +280,11 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
               filter: ['==', ['get', 'psgc'], ''],
             });
           stage.current = createStage(created);
+          loadShapes(null)
+            .then((shapes) => {
+              if (!cancelled) created.getSource<GeoJSONSource>('names')?.setData(labels(shapes));
+            })
+            .catch(() => setBroken((b) => ({ ...b, other: true })));
           setMode('live');
         });
         created.on('click', (event) => {
@@ -308,7 +313,11 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
         created.on('mouseout', () => {
           if (ready) hover(null);
         });
-        created.on('movestart', () => setLoading(true));
+        created.on('movestart', () => {
+          setLoading(true);
+          // What the popup named has moved, or is the place before.
+          hover(null);
+        });
         created.on('idle', () => setLoading(false));
         created.on('webglcontextlost', () => setMode('lost'));
         // Restoring drops feature state, so everything is drawn again.
@@ -339,6 +348,8 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
     const done = (): void => setDrawn({ key: place ?? 'all' });
     const bounds = boundsOf(units, place);
     fly(live, bounds, place !== null);
+    // The place before must not stand, huge, during the flight.
+    on.draw([], 0);
     const draw = async (): Promise<void> => {
       try {
         const shapes = await loadShapes(place);
