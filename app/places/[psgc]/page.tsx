@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactElement } from 'react';
+import { isTown, townMoney } from '../../../lib/barangays.ts';
+import { readBudget } from '../../../lib/budget.ts';
 import { readPlaces } from '../../../lib/places.ts';
 import type { Places } from '../../../lib/places.ts';
 import type { Area } from '../../../lib/schemas.ts';
 import { en } from '../../../lib/strings.ts';
 import { dataDir } from '../../../pipeline/store.ts';
 import { Provenance } from '../../provenance.tsx';
+import { Money } from './money.tsx';
 
 type Props = { params: Promise<{ psgc: string }> };
 
@@ -51,6 +54,9 @@ export default async function PlacePage(props: Props): Promise<ReactElement> {
   const parent = places.areas.find((a) => a.id === area.parentId);
   const children = places.areas.filter((a) => a.parentId === area.id).toSorted((a, b) => a.name.localeCompare(b.name));
   const { population } = places;
+  const budget = isTown(area) ? readBudget(dataDir) : null;
+  const dataset = budget?.datasets.find((d) => d.id === 'budget-gaa');
+  const money = budget && dataset ? townMoney(budget.lines, area, places.areas) : null;
   return (
     <main>
       <h1>{area.name}</h1>
@@ -68,6 +74,7 @@ export default async function PlacePage(props: Props): Promise<ReactElement> {
         <dt>{en.population}</dt>
         <dd>{population?.files.length === 0 ? en.notPublished(population.rights.note) : en.unavailable}</dd>
       </dl>
+      {money && <Money name={area.name} money={money} byTitle={area.id !== 'iloilo-city'} />}
       {children.length > 0 && (
         <>
           <h2>{en.contains}</h2>
@@ -79,6 +86,7 @@ export default async function PlacePage(props: Props): Promise<ReactElement> {
         </>
       )}
       <Provenance places={places} />
+      {money && dataset && <Provenance places={{ dataset, disclaimer: null }} />}
     </main>
   );
 }

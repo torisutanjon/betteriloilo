@@ -33,7 +33,7 @@ export function agencyOf(line: BudgetLine): string | null {
   return null;
 }
 
-const fold = (text: string): string =>
+export const fold = (text: string): string =>
   text
     .replaceAll('±', 'ñ')
     .normalize('NFD')
@@ -54,6 +54,10 @@ export function placesIn(title: string, areas: Area[]): string[] {
   return [...new Set(named.map((a) => a.id))];
 }
 
+export function placeIds(line: BudgetLine, areas: Area[]): string[] {
+  return line.areaId === 'iloilo-city' ? ['iloilo-city'] : placesIn(line.title, areas);
+}
+
 export function toProjects(lines: BudgetLine[], areas: Area[]): Project[] {
   const groups = new Map<string, { agency: string; line: BudgetLine }[]>();
   for (const line of lines) {
@@ -72,7 +76,7 @@ export function toProjects(lines: BudgetLine[], areas: Area[]): Project[] {
       title: line.title,
       agency,
       areaId: line.areaId,
-      placeIds: line.areaId === 'iloilo-city' ? ['iloilo-city'] : placesIn(line.title, areas),
+      placeIds: placeIds(line, areas),
       lines: group.map((g) => g.line),
     };
   });

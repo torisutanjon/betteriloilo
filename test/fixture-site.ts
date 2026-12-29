@@ -128,6 +128,8 @@ const places = dataset('boundaries', 'permitted', {
     area('iloilo-city', '0991000000', 'Synthetic City', 'highly_urbanized_city', null),
     area('psgc-0990100000', '0990100000', 'Synthetic Municipality', 'municipality', 'iloilo-province'),
     area('psgc-0990100001', '0990100001', 'Synthetic Barangay', 'barangay', 'psgc-0990100000'),
+    area('psgc-0990100002', '0990100002', 'Second Village', 'barangay', 'psgc-0990100000'),
+    area('psgc-0990100003', '0990100003', 'Third Village', 'barangay', 'psgc-0990100000'),
   ],
   layers: Object.entries(layers).map(([name, text]) => layer(name, text)),
 });
@@ -193,6 +195,8 @@ const enacted = budget('budget-gaa', [
   project(1, 'Synthetic road, Synthetic Municipality, Iloilo', 'iloilo-province', 2),
   project(2, 'Synthetic city drainage', 'iloilo-city'),
   project(3, 'Synthetic unnamed bridge', 'iloilo-province'),
+  line('2025', 4, 'Synthetic hall, Barangay Second Village, Synthetic Municipality, Iloilo', 'iloilo-province', [['gaa', 100000]], 2),
+  line('2025', 5, 'Synthetic path, Brgy. Second Village to Brgy. Third Village, Synthetic Municipality, Iloilo', 'iloilo-province', [['gaa', 200000]]),
 ]);
 
 const nextYear = budget('budget-2027-proposed', [

@@ -31,7 +31,7 @@ Read from the text. A project takes it from its title, never from its implementi
 - Only records naming "Iloilo".
 - GAA lines have no page citation, and the source merges them by name.
 - A GAA year with a zero amount is not listed.
-- Years are not comparable. Do not sum the lines.
+- Years are not comparable. Do not sum the lines, with one exception below.
 - The FY2027 stages are versions of one budget: compare them, never add them.
 - Some characters are garbled upstream.
 
@@ -53,7 +53,23 @@ Real rows recorded from the URLs above on 2026-12-25, trimmed.
 
 ## Pages
 
-`/budget/` lists the years and `/budget/<year>/` shows every line of one year. No page gives a total. A reported amount with no page citation is shown without a link.
+`/budget/` lists the years and `/budget/<year>/` shows every line of one year. The budget pages give no total. A reported amount with no page citation is shown without a link.
+
+## Exception: totals by town and barangay
+
+BILO-018 and BILO-022 set a rule of no totals, because lines can be merged or nested. On 2026-12-29 Tristan approved one exception (BILO-044): enacted lines, 2022 to 2026, may be added up per town and per barangay, labelled as added up by BetterIloilo. Everything else keeps the rule: no provincial total, no proposed amounts, no FY2027 stages, no infrastructure or irrigation totals.
+
+A line is placed by the barangay names in its title, in one of three buckets:
+
+- **One barangay:** the title names one of the town's barangays and no other place. Only these add to a barangay's amount.
+- **Several barangays:** the line is shared, and gives no barangay money.
+- **Not stated:** no barangay, or a name that could not be settled. It counts for the town only.
+
+A word after a hyphen that is not a known barangay, station number, school or town leaves the line out of one barangay.
+
+Coordinates in a title are not used to place a line.
+
+A town in the province gets only the lines whose title gives it as "<town>, Iloilo" (for a city, also "<town> City, Iloilo"); other lines naming it are not counted. The City's lines are placed by area. A line that gives two towns in full is listed in both and added to neither. A line that names a second town without ", Iloilo" after it is counted whole in one town, so a town's total may include work that also covers a neighbour. What could not be settled, and a check of precision, are in the [matching report](../verification/barangay-matching.md), made by `node pipeline/match-report.ts > docs/verification/barangay-matching.md`.
 
 ## Reconciliation, 2026-12-25
 

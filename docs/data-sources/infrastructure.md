@@ -8,7 +8,7 @@
 - Department of Agriculture lines that name farm-to-market roads. This is budget data, not BAFE data.
 - Irrigation lines of government corporations, mostly the National Irrigation Administration.
 
-Records with one upstream id are one record across years; enacted and proposed records are never merged. No amounts are summed.
+Records with one upstream id are one record across years; enacted and proposed records are never merged. No amounts are summed. Town totals are on the place pages: see the exception in [budget lines](budget.md).
 
 ## Places
 
