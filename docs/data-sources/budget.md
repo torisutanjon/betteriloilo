@@ -71,5 +71,76 @@ Six FY2027 lines compared by hand with the cited PDF pages. Only the stages that
 - No amount mismatched.
 - The Senate citation is Annex A5, whose column header reads "Committee Report, FY 2027 Senate Version", not third reading. For the Miagao line its Senate version column is blank.
 - SHA-256 matches `/api/v1/hgab/2027/documents` for `nep2027-hfep.pdf`, `nep2027-vol-iib.pdf`, `hb10858-3r-vol-ib.pdf` and `hb10858-3r-vol-ic.pdf`. `nep2027-vol-i.pdf` and `hb10858-3r-vol-ia.pdf` are not listed there, so their files were not verified. Senate and bicameral files are not listed either.
-- GAA lines: not reconciled, no page citation.
+- GAA lines carry no page citation. A sample was compared later: see [GAA reconciliation](#gaa-reconciliation-2026-12-29).
 - `budget-assets.bettergov.ph/robots.txt` returned 404 (no rules).
+
+## GAA reconciliation, 2026-12-29
+
+Twelve enacted lines from `budget-gaa`, release `2026-12-25.2`, compared with DBM's published GAA documents. Amounts in pesos.
+
+### Sample rule
+
+Fixed before comparing. Per year, among lines with `mergedLines` 1: the largest amount under State Universities and Colleges (SUCs), and the largest amount under any other agency. No line was swapped afterwards. 2020 and 2023 have no SUC line with `mergedLines` 1, so there are 12 lines, not 14.
+
+### Lines
+
+| line | app amount | DBM document, PDF page | document amount | result |
+|---|---|---|---|---|
+| 2020 `gaa-2020-146f95d4e0df5511` Aganan Flyover, Pavia | 480,000,000 | D20, 824 | 480,000,000 | match |
+| 2020 SUC | | | | no line to sample |
+| 2021 `gaa-2021-146f95d4e0df5511` Aganan Flyover, Pavia | 408,000,000 | D21, 1550 | 408,000,000 | match |
+| 2021 `gaa-2021-6f6fae5d690996bd` UP Visayas masterplan | 2,500,000 | S21, 4 | 2,500,000 | match |
+| 2022 `gaa-2022-bacb8dd5617ce685` PPP expressways, incl. Iloilo-Capiz-Aklan | 1,000,000,000 | D22, 130 | 1,000,000,000 | match |
+| 2022 `gaa-2022-889a19669db9f535` UP Visayas building repair | 25,000,000 | S22, 4 | 25,000,000 | match |
+| 2023 `gaa-2023-f59ebe62c929ab9a` PPP expressways | 1,393,437,000 | D23, 181 | 1,393,437,000 | match |
+| 2023 SUC | | | | no line to sample |
+| 2024 `gaa-2024-c92b25fbedbc4b09` PPP expressways | 1,357,891,000 | D24, 167 | 1,357,891,000 | match |
+| 2024 `gaa-2024-5972271f1b4645f1` UP Visayas College of Law building | 100,000,000 | S24, 3 | 100,000,000 | match |
+| 2025 `gaa-2025-c92b25fbedbc4b09` PPP expressways | 1,398,496,000 | D25, 150 | 1,398,496,000 | match |
+| 2025 `gaa-2025-2b5ae3308c61b30e` UP Visayas Administrative Services Building | 15,000,000 | S25, 4 | 15,000,000 | match |
+| 2026 `gaa-2026-72d5a84873e9ac2e` Jalaur River project, stage II | 5,755,564,000 | B26, 6 | 5,755,564,000 | match |
+| 2026 `gaa-2026-ad8c9ed8d4e29ca3` K-Building, Iloilo City Campus | 40,000,000 | S26, 2 | 40,000,000 | match |
+
+- 12 match, 0 mismatch, 0 not found.
+- The compared pages give amounts in whole pesos. Summary tables headed "In Thousand Pesos" were not used.
+- 2022 to 2025 PPP lines: the app title is a list of projects. The list is in the Public-Private Partnership special provision on PDF page 2 of the same DPWH file. The amount is on the "Public-Private Partnership Strategic Support Fund" line. It is one national fund, not an amount for Iloilo.
+- D21 also has "Aganan Flyover, Iloilo" (50,000,000) and "Aganan Flyover, Iloilo ( Phase 2 )" (72,365,000) on page 418. Their names differ from the sampled line, and the sampled amount matches without them.
+
+### Documents
+
+All under `https://www.dbm.gov.ph/wp-content/uploads/GAA/`.
+
+| key | path | SHA-256 |
+|---|---|---|
+| D20 | `GAA2020/VolumeI/DPWH/DPWHPROG.pdf` | `0d0482cb1b32328d3495d71be62545abdc8482c6089b3327250b3dad617cdcf4` |
+| D21 | `GAA2021/TechGAA2021/DPWH/DPWH.pdf` | `de63b30f6767fe425c4aab9d5fcf8acbab022e2df6250aa18b3e1bfcbf7e796e` |
+| S21 | `GAA2021/TechGAA2021/SUCS/A.pdf` | `fab34f2a33e61d131017618fe32d18c7a1b2ea614b16f5107e7246f9f47a7815` |
+| D22 | `GAA2022/VolumeI/DPWH/DPWH.pdf` | `2912011a5f0e89902138977610d8a33c49d22a800434d1931e89be88ee23d07f` |
+| S22 | `GAA2022/VolumeI/SUCS/A.pdf` | `6e1873ee23f235523b5d6add61992f4e848a760f7f97922b28f31477605da420` |
+| D23 | `GAA2023/VolumeI/DPWH/DPWH.pdf` | `3f759907afcb9efa39f035a00407696e3ba437ec4a8a83cf288c937cb214baa2` |
+| D24 | `GAA2024/VolumeI/DPWH/DPWH.pdf` | `fc14ecc9e338d2a4516aec1f776fd7d5646ed5149163f437e2dfdc615c5375df` |
+| S24 | `GAA2024/VolumeI/SUCS/A.pdf` | `7afb2f4e4d87be665524d8b3b18c965c4c6c4247d57a93e3c85586fa462936ee` |
+| D25 | `GAA2025/VolumeIB/DPWH/DPWH.pdf` | `52ac9791f29d65b493f5e863198ed1426fc29ae31e0bfaf11cc4781c51a6cec3` |
+| S25 | `GAA2025/VolumeIA/SUCS/A.pdf` | `6476d60c49d90002f0f8d582acad1a3ed540f11cbfe584065f02624d1eafb726` |
+| B26 | `GAA2026/VolumeIB/BSGC/L5.pdf` | `64562c42d78a9950e721e31234effbf4b60784db57484122b0426180173642db` |
+| S26 | `GAA2026/VolumeIA/SUCS/J4.pdf` | `c85186cf6e5e0147a24e8efdb683366297e5b38c65e63770c4ab65cb6dba4d7e` |
+
+### Access
+
+- Links came from DBM's GAA pages for FY 2020 to 2026, `https://www.dbm.gov.ph/index.php/<year>/general-appropriations-act-gaa-fy-<year>` (2022 and 2023: `.../general-appropriations-act-fy-<year>`).
+- PDFs were fetched with user agent `betteriloilo-research/0.1`, one request per second. The download script stops on any status other than 200.
+- `https://www.dbm.gov.ph/robots.txt` returned 404.
+- A later `HEAD` request for each of the two 2020 DPWH files returned 403. It was not retried or worked around, and nothing more was requested from DBM.
+- `psa.gov.ph` was not requested.
+
+### Rights
+
+The footer of the saved DBM GAA pages reads: "All content is in the public domain unless otherwise stated." No PDF is stored in this repository.
+
+### Limits
+
+- A sample of 12 lines. It does not show that other lines match.
+- Only lines with `mergedLines` 1 were sampled, so the source's merging by name was not tested.
+- The check runs from the app to the document. It does not look for GAA lines the app is missing.
+- Some pages are scanned images. Their text was read by OCR. The 2020, 2025, 2022 SUC and 2026 SUC amounts were also checked by eye on the rendered page.
+- File completeness was checked by opening each PDF, not against `Content-Length`.
