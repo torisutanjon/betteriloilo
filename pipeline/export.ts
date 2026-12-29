@@ -1,6 +1,6 @@
 // Copies the live release's public files into the built site. Run after next build.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dataDir, readLive } from './store.ts';
@@ -41,4 +41,39 @@ export function exportRelease(dir: string, out: string): void {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) exportRelease(dataDir, 'out');
+const INLINE = /<script\b(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
+const CHARSET = '<meta charSet="utf-8"/>';
+
+// A static export has no server to send headers or nonces, so each page carries the hashes of its own scripts.
+export function withCsp(html: string): string {
+  const hashes = new Set(
+    [...html.matchAll(INLINE)].map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`),
+  );
+  const policy = [
+    "default-src 'self'",
+    ["script-src 'self'", ...hashes].join(' '),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "worker-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "frame-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+  ].join('; ');
+  if (!html.includes(CHARSET)) throw new Error('no charset meta to place the content security policy after');
+  return html.replace(CHARSET, () => `${CHARSET}<meta http-equiv="Content-Security-Policy" content="${policy}"/>`);
+}
+
+export function secureHtml(out: string): void {
+  for (const path of readdirSync(out, { recursive: true, encoding: 'utf8' })) {
+    if (!path.endsWith('.html')) continue;
+    const file = join(out, path);
+    writeFileSync(file, withCsp(readFileSync(file, 'utf8')));
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  exportRelease(dataDir, 'out');
+  secureHtml('out');
+}
