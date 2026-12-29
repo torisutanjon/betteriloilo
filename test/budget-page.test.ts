@@ -80,3 +80,9 @@ test('filtering defers the budget rows so the control paints first', () => {
   assert.match(source, /useDeferredValue\(query\)/);
   assert.match(source, /useDeferredValue\(area\)/);
 });
+
+test('a year page gives no total and says where lines are added up', () => {
+  const html = page('budget/2026/index.html');
+  assert.ok(html.includes('No total is given on this page. The lines are not a sum of what Iloilo receives.'));
+  assert.ok(html.includes('Town and city pages add up enacted lines, 2022 to 2026.'));
+});

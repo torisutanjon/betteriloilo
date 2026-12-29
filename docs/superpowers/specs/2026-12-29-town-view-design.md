@@ -31,7 +31,7 @@ Today `/map/` is a page of checkboxes. A click only outlines a town, and the jum
 - Never make 3D the only way to read a number.
 
 ## 3. Constraints
-- **Existing rule in conflict.** `BILO-018-design` says "No totals: lines can be merged or nested". The site prints "No totals are given" (`lib/strings.ts:112`), and BILO-022 repeats "no pesos summed". A money map needs sums, so Tristan must approve an exception (Q1).
+- **Existing rule in conflict.** `BILO-018-design` says "No totals: lines can be merged or nested". The site prints "No totals are given" (`lib/strings.ts:112`), and BILO-022 repeats "no pesos summed". A money map needs sums, so Tristan must approve an exception (Q1). Approved by Tristan, 2026-12-29.
 - Static export only: no server. GET route handlers marked `force-static` export to files (installed Next docs, 95%).
 - `out/` is 171 MB and 8,171 files; `places/` is 82 MB of that. Do not add content to all 1,946 place pages.
 - Data comes from `public/`, never `private/`. Money is integer centavos; PSGC codes are strings.
@@ -179,6 +179,6 @@ File split inside `app/map/`, JSON field names, class breaks, height factor, eas
 Not verified: phone performance, Archivo's licence and figures, and the final matcher's precision. I read about 50 sample matches by eye; there was no labelled check.
 
 # Questions only Tristan can answer
-1. **May the site add up pesos?** This reverses the recorded "No totals" rule (BILO-018, BILO-022). I recommend yes, for enacted lines per town and barangay only, with the label in section 6. Without a yes, the map can only show line counts.
+1. **May the site add up pesos?** This reverses the recorded "No totals" rule (BILO-018, BILO-022). I recommend yes, for enacted lines per town and barangay only, with the label in section 6. Without a yes, the map can only show line counts. Approved by Tristan, 2026-12-29.
 2. **Is "dark map, light panel" the look you want?** I would show one static mock-up before slice 2.
 3. **Which Android phone can you test on?** The 30 FPS target has never been measured.

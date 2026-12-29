@@ -109,7 +109,8 @@ export const en = {
     stagesNote: 'The stages of one year are versions of one budget: compare them, do not add stages.',
     limits: 'Limits of these figures',
     limitList: [
-      'No totals are given. The lines are not a sum of what Iloilo receives.',
+      'No total is given on this page. The lines are not a sum of what Iloilo receives.',
+      'Town and city pages add up enacted lines, 2022 to 2026.',
       'Years are not comparable.',
       'Only records naming "Iloilo" are included.',
     ],
