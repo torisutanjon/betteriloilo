@@ -5,7 +5,7 @@ import type { Shape } from '../../lib/shapes.ts';
 
 type Bounds = [number, number, number, number];
 
-export const COLOURS = { sea: '#0E1B2A', land: '#1F3347', outline: '#6F8AA3', selected: '#4FB3BF' };
+export const COLOURS = { sea: '#08286e', land: '#123a86', outline: '#8a95aa', selected: '#66a3f3' };
 export const RAMP = ['#C9574F', '#E07A3F', '#F2A93B', '#FFE08A']; // by quarter of the tallest
 export const classOf = (share: number): string => RAMP[Math.min(3, Math.floor(share * 4))];
 export type Form = 'spikes' | 'blocks';
@@ -17,7 +17,7 @@ const WORLD: [number, number][] = [
   [-180, 85],
   [-180, -85],
 ];
-const LABEL = { 'text-color': '#F4F1EA', 'text-halo-color': COLOURS.sea, 'text-halo-width': 1.5 };
+const LABEL = { 'text-color': '#f4f7fc', 'text-halo-color': COLOURS.sea, 'text-halo-width': 1.5 };
 
 // Same source and layer ids as style() in app/hazards/map.tsx, because showHazard() inserts below 'mask'.
 export function darkStyle(holes: [number, number][][]): MapOptions['style'] {

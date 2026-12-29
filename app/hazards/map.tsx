@@ -44,16 +44,16 @@ export function style(holes: Props['holes']): MapOptions['style'] {
       },
     },
     layers: [
-      { id: 'background', type: 'background', paint: { 'background-color': '#f4efe4' } },
-      { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#dbe7f3' } },
-      { id: 'unit-lines', type: 'line', source: 'units', paint: { 'line-color': '#33475b', 'line-width': 1 } },
-      { id: 'city-line', type: 'line', source: 'city', paint: { 'line-color': '#33475b', 'line-width': 2 } },
+      { id: 'background', type: 'background', paint: { 'background-color': '#f4f7fc' } },
+      { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#e6ecf5' } },
+      { id: 'unit-lines', type: 'line', source: 'units', paint: { 'line-color': '#2b3a55', 'line-width': 1 } },
+      { id: 'city-line', type: 'line', source: 'city', paint: { 'line-color': '#2b3a55', 'line-width': 2 } },
       {
         id: 'units-labels',
         type: 'symbol',
         source: 'names',
         layout: { 'text-field': ['get', 'name'], 'text-size': 12 },
-        paint: { 'text-color': '#1a1a1a', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
+        paint: { 'text-color': '#0c1b33', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
       },
     ],
   };

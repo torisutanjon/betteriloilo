@@ -28,9 +28,9 @@ export function Header(): ReactElement {
       <nav aria-label={en.navLabel}>
         <Link href="/" className="brand">
           <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
-            <path fill="#C9574F" d="M3 27 8 14l5 13z" />
-            <path fill="#FFE08A" d="M11 27 16 4l5 23z" />
-            <path fill="#F2A93B" d="M19 27 24 10l5 17z" />
+            <path fill="#ff4d00" d="M3 27 8 14l5 13z" />
+            <path fill="#f9b866" d="M11 27 16 4l5 23z" />
+            <path fill="#f58900" d="M19 27 24 10l5 17z" />
           </svg>
           <span>BetterIloilo</span>
         </Link>

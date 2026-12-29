@@ -1,15 +1,17 @@
 :root {
-  --sea: #0e1b2a;
-  --land: #1f3347;
-  --line: #6f8aa3;
-  --teal: #4fb3bf;
-  --chalk: #f4f1ea;
-  --paper: #fbf8f2;
-  --panel: #f2ede1;
-  --ink: #16202b;
-  --muted: #51606e;
-  --link: #0b5c6b;
-  --rule: #e2dbcc;
+  --sea: #08286e;
+  --land: #123a86;
+  --line: #8a95aa;
+  --teal: #66a3f3;
+  --chalk: #f4f7fc;
+  --paper: #ffffff;
+  --panel: #f4f7fc;
+  --ink: #0c1b33;
+  --muted: #2b3a55;
+  --link: #0b4fd9;
+  --rule: #dbe3ef;
+  --tint: #cce0fb;
+  --soft: #cce0fb;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --type: var(--display), system-ui, sans-serif;
   --header: 4rem;
@@ -179,7 +181,7 @@ nav ul {
 
 .site-header .menu-button {
   padding: 0 0.9rem;
-  border: 1px solid rgb(111 138 163 / 0.6);
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
   background: transparent;
   color: var(--chalk);
@@ -492,7 +494,7 @@ html {
 .hero-fine {
   max-width: 45ch;
   margin: 0.5rem 0;
-  color: #b7c7d8;
+  color: var(--soft);
   font-size: 0.875rem;
 }
 
@@ -508,11 +510,11 @@ html {
 }
 
 .relief .land {
-  filter: drop-shadow(0 12px 0 #050a11);
+  filter: drop-shadow(0 12px 0 #04163d);
 }
 
 .relief .land path {
-  fill: #2b4a63;
+  fill: #1b47a0;
 }
 
 .relief .land a:hover path {
@@ -543,7 +545,7 @@ html {
 .relief figcaption {
   max-width: 70ch;
   margin-top: 1.25rem;
-  color: #b7c7d8;
+  color: var(--soft);
   font-size: 0.8125rem;
 }
 
@@ -627,7 +629,7 @@ summary {
   gap: 1rem;
   overflow-x: auto;
   padding: 0 1rem;
-  border-block: 1px solid rgb(111 138 163 / 0.35);
+  border-block: 1px solid rgb(138 149 170 / 0.35);
   background: var(--sea);
   color: var(--chalk);
   font-size: 0.875rem;
@@ -672,7 +674,7 @@ summary {
 .controls button {
   min-height: 2.25rem;
   padding-inline: 0.75rem;
-  border: 1px solid rgb(111 138 163 / 0.6);
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
   background: transparent;
   color: var(--chalk);
@@ -814,7 +816,7 @@ summary {
 .scroll td {
   min-width: 7rem;
   padding: 0.25rem 0.5rem;
-  border: 1px solid #33475b;
+  border: 1px solid var(--muted);
   text-align: left;
   vertical-align: top;
 }
@@ -871,7 +873,7 @@ summary {
   width: 1rem;
   height: 1rem;
   margin-right: 0.5rem;
-  border: 1px solid #33475b;
+  border: 1px solid var(--muted);
   vertical-align: middle;
 }
 
@@ -893,9 +895,9 @@ summary {
 .hazard-buttons button {
   min-height: 2.75rem;
   padding: 0.5rem 0.9rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
@@ -976,7 +978,7 @@ main :is(input[type='search'], select):not(.atlas *) {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background-color: #fff;
+  background-color: var(--paper);
   color: var(--ink);
   font-size: 1rem;
 }
@@ -1074,9 +1076,9 @@ main ul.columns {
 
 .atlas button {
   padding: 0.5rem 0.9rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   font-weight: 600;
   transition:
@@ -1159,7 +1161,7 @@ main ul.columns {
 
 .atlas .atlas-tools button,
 .atlas .atlas-point button {
-  border-color: rgb(111 138 163 / 0.5);
+  border-color: var(--line);
   background: var(--sea);
   color: var(--chalk);
   font-size: 0.875rem;
@@ -1199,7 +1201,7 @@ main ul.columns {
   position: absolute;
   z-index: 2;
   max-width: min(22rem, calc(100% - 1.5rem));
-  border: 1px solid rgb(111 138 163 / 0.35);
+  border: 1px solid rgb(138 149 170 / 0.35);
   border-radius: 0.75rem;
   background: var(--sea);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
@@ -1248,7 +1250,7 @@ main ul.columns {
   max-width: calc(100% - 1.5rem);
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
-  background: rgb(14 27 42 / 0.86);
+  background: rgb(8 40 110 / 0.86);
   color: var(--chalk);
   font-size: 0.75rem;
 }
@@ -1306,9 +1308,9 @@ main ul.columns {
 .atlas select {
   width: 100%;
   padding: 0.4rem 0.6rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background-color: #fff;
+  background-color: var(--paper);
   color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -1355,12 +1357,12 @@ main ul.columns {
   padding: 0.9rem 1rem;
   border: 1px solid var(--rule);
   border-radius: 0.75rem;
-  background: #f2ede1;
+  background: var(--panel);
 }
 
 .atlas-pick {
-  border-color: var(--teal);
-  background: #e3f1f1;
+  border-color: var(--link);
+  background: var(--tint);
 }
 
 .atlas .atlas-pick h3 {
@@ -1462,7 +1464,7 @@ main ul.columns {
   height: 8rem;
   overflow: hidden;
   border-radius: 0.3rem;
-  background: rgb(111 138 163 / 0.18);
+  background: rgb(138 149 170 / 0.18);
 }
 
 .atlas-stack span {
@@ -1486,12 +1488,12 @@ main ul.columns {
 }
 
 .atlas .atlas-row:hover {
-  background: #f2ede1;
+  background: var(--panel);
 }
 
 .atlas .atlas-row[aria-pressed='true'] {
-  border-color: var(--teal);
-  background: #e3f1f1;
+  border-color: var(--link);
+  background: var(--tint);
   color: var(--ink);
 }
 
