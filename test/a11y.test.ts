@@ -58,3 +58,14 @@ for (const page of pages) {
     assert.equal(labelled.length, controls.length);
   });
 }
+
+const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+
+test('the map canvas keeps its focus ring inside the viewport', () => {
+  assert.match(css, /\.maplibregl-canvas:focus-visible\s*\{\s*outline-offset: -0\.75rem;/);
+  assert.doesNotMatch(css, /\.stage canvas:focus-visible/);
+});
+
+test('a focused control in a card scrolls clear of the chapter bar', () => {
+  assert.match(css, /\.card :is\(a, button, summary, \[tabindex\]\)\s*\{\s*scroll-margin-top: 4rem;/);
+});

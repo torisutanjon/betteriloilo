@@ -333,6 +333,7 @@ export const en = {
     placePage: (name: string): string => `About ${name}`,
     legend: 'Legend',
     download: (name: string): string => `Download the data: ${name}`,
+    list: (name: string): string => `Read as a list: ${name}`,
     hazardData: (name: string): string => `Data catalog: ${name}`,
     selected: 'Selected point',
     osm: 'View in OpenStreetMap',

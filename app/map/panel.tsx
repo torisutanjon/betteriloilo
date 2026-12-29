@@ -179,18 +179,22 @@ function IrrigationList({ irrigation }: { irrigation: Irrigation }): ReactElemen
 
 export function Panel({ state, go, units, totals, town, children }: Props): ReactElement {
   const { atlas: a, townMoney: t } = en;
-  const { place, year, metric } = state;
+  const { place, year, metric, barangay } = state;
   const heading = useRef<HTMLHeadingElement>(null);
-  const last = useRef(place);
+  const last = useRef({ place, year, barangay });
 
-  // Focus follows a change of place, never the first load.
+  // Focus follows a change of place, never the first load. A change of year or barangay
+  // takes it only when the control that held it is gone.
   useEffect(() => {
-    if (last.current === place) return;
-    last.current = place;
-    heading.current?.focus({ preventScroll: true });
-    heading.current?.closest('.atlas-panel')?.scrollTo(0, 0);
-    window.scrollTo(0, 0);
-  }, [place]);
+    const before = last.current;
+    if (before.place === place && before.year === year && before.barangay === barangay) return;
+    last.current = { place, year, barangay };
+    if (before.place !== place) {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.closest('.atlas-panel')?.scrollTo(0, 0);
+      window.scrollTo(0, 0);
+    } else if (document.activeElement === document.body) heading.current?.focus({ preventScroll: true });
+  }, [place, year, barangay]);
 
   // A file of the town shown before is not this town's.
   const file = typeof town === 'object' && town?.psgc === place ? town : null;

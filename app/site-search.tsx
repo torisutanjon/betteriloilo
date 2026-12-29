@@ -40,6 +40,7 @@ export function SiteSearch(): ReactElement {
     const taken =
       entry.open !== undefined &&
       !window.dispatchEvent(new CustomEvent(OPEN, { cancelable: true, detail: entry.open }));
+    if (taken) box.current?.querySelector('input')?.focus();
     setOpen(false);
     setQuery('');
     return taken;
@@ -53,6 +54,7 @@ export function SiteSearch(): ReactElement {
   const keys = (event: KeyboardEvent): void => {
     const input = box.current?.querySelector('input');
     if (event.key === 'Escape') {
+      if (!open || !query.trim()) return;
       // A search input also clears itself on Escape; the first press only closes the list.
       event.preventDefault();
       input?.focus();

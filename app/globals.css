@@ -752,6 +752,10 @@ summary {
   font-size: 0.8125rem;
 }
 
+.card :is(a, button, summary, [tabindex]) {
+  scroll-margin-top: 4rem;
+}
+
 .card > :last-child {
   margin-bottom: 0;
 }
@@ -791,7 +795,7 @@ summary {
 }
 
 /* The map fills the viewport, so an outside focus ring would be off screen. */
-.stage canvas:focus-visible {
+.maplibregl-canvas:focus-visible {
   outline-offset: -0.75rem;
 }
 

@@ -493,7 +493,13 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
                 <a href={`https://www.openstreetmap.org/${point.osmId}`}>{t.osm}</a>
               </p>
             )}
-            <button type="button" onClick={() => setPoint(null)}>
+            <button
+              type="button"
+              onClick={() => {
+                setPoint(null);
+                map.current?.getCanvas().focus();
+              }}
+            >
               {t.close}
             </button>
           </section>
@@ -542,6 +548,11 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
                           <a href={`/data/public/${OVERLAYS[layer].path}`} download>
                             {t.download(t.layers[layer])}
                           </a>
+                        )}
+                        {isOverlay(layer) && layer !== 'barangays' && (
+                          <Link href={layer === 'culture' ? '/culture/' : '/transport/'} prefetch={false}>
+                            {t.list(t.layers[layer])}
+                          </Link>
                         )}
                         {isHazard(layer) && (
                           <Link href="/data/" prefetch={false}>
