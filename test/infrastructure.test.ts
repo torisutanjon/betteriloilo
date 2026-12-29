@@ -78,6 +78,7 @@ test('places are the units the title names before ", Iloilo"', () => {
   assert.deepEqual(placesIn('Road, Leganes, Iloilo-Capiz Rd', areas), []);
   assert.deepEqual(placesIn('Road, Due±as, Iloilo', areas), ['duenas']);
   assert.deepEqual(placesIn('Road, Sta. Barbara, Iloilo', areas), ['santa-barbara']);
+  assert.deepEqual(placesIn('Building, Barangay Zone V, Sta Barbara, Iloilo', areas), ['santa-barbara']);
   assert.deepEqual(placesIn('Road, Miag-ao, Province of Iloilo', areas), ['miagao']);
   assert.deepEqual(placesIn('Road, Passi City, Iloilo; Bridge, Passi, Iloilo', areas), ['passi']);
 });

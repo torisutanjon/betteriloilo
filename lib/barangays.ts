@@ -25,8 +25,8 @@ const JOIN = /^\s*(to\b|and\b|&|\/|-)\s*(?:barangay\b[\s.,]*)?/;
 export const normalise = (text: string): string =>
   fold(text)
     .replace(/[\u2010-\u2015]/g, '-')
-    .replace(/\bsta\.(?!\s*\d)\s*/g, 'santa ')
-    .replace(/\bsto\.\s*/g, 'santo ')
+    .replace(/\bsta\b(?!\.*\s*[-\d])\.?\s*/g, 'santa ')
+    .replace(/\bsto\b\.?\s*/g, 'santo ')
     .replace(/\bpob\b\.?/g, 'poblacion ')
     .replace(/\b(?:brgys?|bgy|bga|barangays)\b\.?\s*/g, 'barangay ')
     .replace(/\b(?=[ivx])(x{0,3})(ix|iv|v?i{0,3})\b(?<=[ivx])/g, (_, tens: string, units: string) =>
