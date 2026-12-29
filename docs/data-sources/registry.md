@@ -164,6 +164,13 @@ See [culture.md](culture.md).
 - `https://huggingface.co/datasets/bettergovph/ph-osm-pmtiles` (OpenStreetMap, HOT export, ODbL 1.0): used, byte ranges only, pinned revision and sha256. Read 2026-12-29.
 - `dot`, `nhcp`: not used.
 
+## Transport (BILO-030)
+
+See [transport.md](transport.md).
+
+- `bettergovph/ph-osm-pmtiles` (as for culture): used, byte ranges only. Read 2026-12-29.
+- LTFRB, LPTRP, SafeTravelPH: not used.
+
 ## Blockers and fallbacks
 
 - DPWH challenged -> bg-data #19 / transparency JSON; or FOI/written request.

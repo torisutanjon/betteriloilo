@@ -21,8 +21,9 @@ The [MIT licence](LICENSE) covers the code. It does not cover data. Each item of
 | `budget-gaa` and `budget-2027-proposed` datasets: [budget lines](docs/data-sources/budget.md) | BetterGov.ph Budget API | CC BY 4.0 | BetterGov.ph Budget API. Selected and reshaped, with amounts in centavos and an area read from the text. |
 | `irrigation` dataset: [irrigation projects](docs/data-sources/agriculture.md) | National Irrigation Administration, NIA Flow | Public domain unless otherwise stated (statement on the NIA site) | National Irrigation Administration (NIA), NIA Flow. Selected and reshaped, with amounts in centavos. |
 | `culture` dataset: [attractions and heritage sites](docs/data-sources/culture.md) | [ph-osm-pmtiles](https://huggingface.co/datasets/bettergovph/ph-osm-pmtiles) at 9877f81 (OpenStreetMap, HOT export) | ODbL 1.0 | © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph. Filtered to Iloilo and reduced to points. |
+| `transport` dataset: [terminals and main roads](docs/data-sources/transport.md) | [ph-osm-pmtiles](https://huggingface.co/datasets/bettergovph/ph-osm-pmtiles) at 9877f81 (OpenStreetMap, HOT export) | ODbL 1.0 | © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph. Filtered to Iloilo; terminals reduced to points, road tags to class and name. |
 
-The `culture` dataset is a database under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/): it is kept in its own file, apart from the CC BY datasets. A public database made from it must be offered under the ODbL too, with the attribution kept.
+The `culture` and `transport` datasets are databases under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/): each is kept in its own files, apart from the CC BY datasets. A public database made from them must be offered under the ODbL too, with the attribution kept.
 
 Each layer file carries the credit, licence, MIT notice and disclaimer. Keep them when reusing a file.
 
