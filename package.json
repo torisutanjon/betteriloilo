@@ -8,7 +8,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "node .stack-check/run.mjs run dev",
     "build": "next build && node pipeline/export.ts",
     "start": "python3 -m http.server 3000 --bind 127.0.0.1 -d out",
     "lint": "oxlint --deny-warnings --react-plugin --jsx-a11y-plugin --nextjs-plugin --ignore-pattern prototype .",
@@ -32,6 +32,12 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "oxlint": "1.99.0",
+    "stack-update-checker": "^0.1.0",
     "typescript": "6.0.3"
+  },
+  "stackUpdateChecker": {
+    "originalScripts": {
+      "dev": "next dev"
+    }
   }
 }
