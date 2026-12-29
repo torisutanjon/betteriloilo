@@ -1,7 +1,7 @@
 import { budgetGaa, budgetProposed } from './adapters/budget.ts';
 import { boundaries } from './adapters/boundaries.ts';
 import { irrigation } from './adapters/irrigation.ts';
-import { culture } from './adapters/osm.ts';
+import { culture, transport } from './adapters/osm.ts';
 import { psgcMirror } from './adapters/psgc-mirror.ts';
 import type { Allowed } from './fetch.ts';
 import type { Adapter } from './types.ts';
@@ -20,4 +20,4 @@ export const allow: Allowed[] = [
 ];
 
 // Registry first: an adapter with areasFrom needs that dataset.
-export const adapters: Adapter[] = [boundaries, psgcMirror, budgetGaa, budgetProposed, irrigation, culture];
+export const adapters: Adapter[] = [boundaries, psgcMirror, budgetGaa, budgetProposed, irrigation, culture, transport];

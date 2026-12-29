@@ -40,6 +40,9 @@ export default function RootLayout({ children }: { children: ReactNode }): React
               <Link href="/culture/">{en.nav.culture}</Link>
             </li>
             <li>
+              <Link href="/transport/">{en.nav.transport}</Link>
+            </li>
+            <li>
               <Link href="/data/">{en.nav.data}</Link>
             </li>
           </ul>
