@@ -184,17 +184,17 @@ export function StoryMap({
         <Link href="/map/" prefetch={false}>
           {en.story.skip}
         </Link>
-        {mode === 'live' && (
-          <button
-            type="button"
-            onClick={() => {
-              if (!paused) map.current?.stop();
-              setPaused(!paused);
-            }}
-          >
-            {paused ? en.story.resume : en.story.pause}
-          </button>
-        )}
+        {/* Hidden, not removed, so the story does not shift when the map goes live. */}
+        <button
+          type="button"
+          style={{ visibility: mode === 'live' ? 'visible' : 'hidden' }}
+          onClick={() => {
+            if (!paused) map.current?.stop();
+            setPaused(!paused);
+          }}
+        >
+          {paused ? en.story.resume : en.story.pause}
+        </button>
         <nav aria-label={en.story.chapters}>
           <ul>
             {scenes.map((scene, i) => (

@@ -179,3 +179,9 @@ test('the sticky map stops at the end of the story', () => {
   const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
   assert.match(/^\.story \{[^}]*\}/m.exec(css)?.[0] ?? '', /overflow: clip;/);
 });
+
+test('the pause button holds its place before the map is live', () => {
+  // Adding it later wraps the controls and shifts the story.
+  const html = readFileSync(new URL('index.html', site), 'utf8');
+  assert.match(html, new RegExp(`<button[^>]*style="visibility:hidden"[^>]*>${en.story.pause}</button>`));
+});
