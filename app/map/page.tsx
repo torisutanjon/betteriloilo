@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
-import { isTown, townFile } from '../../lib/barangays.ts';
-import type { Sum } from '../../lib/barangays.ts';
 import { readBudget } from '../../lib/budget.ts';
 import { mapPaths, readPlaces, unitShapes } from '../../lib/places.ts';
 import { en } from '../../lib/strings.ts';
 import { tileNames } from '../../lib/tiles.ts';
-import { addUp, inYear, YEARS } from '../../lib/town.ts';
+import { townTotals } from '../../lib/totals.ts';
 import { dataDir, readLive } from '../../pipeline/store.ts';
 import { Provenance } from '../provenance.tsx';
 import { Explorer } from './explorer.tsx';
@@ -21,18 +19,7 @@ export default function MapPage(): ReactElement {
   const tiles = tileNames(readLive(dataDir)?.datasets.find((d) => d.id === 'hazards')?.files ?? []);
   const budget = places && readBudget(dataDir);
   const dataset = budget?.datasets.find((d) => d.id === 'budget-gaa');
-  // Each town's own total, for all years and for each year. Never added across towns.
-  const totals: Record<string, Record<string, Sum>> = {};
-  if (places && budget && dataset)
-    for (const town of places.areas.filter(isTown)) {
-      const file = townFile(budget.lines, town, places.areas, '');
-      totals[file.psgc] = Object.fromEntries(
-        ['all', ...YEARS].map((year) => {
-          const view = inYear(file, year);
-          return [year, addUp(view.lines, view.twoTowns, file.barangays).total];
-        }),
-      );
-    }
+  const totals = places && budget && dataset ? townTotals(places, budget.lines) : {};
   return (
     <main>
       <div className="atlas-frame">

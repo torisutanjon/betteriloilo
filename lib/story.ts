@@ -23,11 +23,11 @@ const CLOSE_CAMERA: Scene['camera'] = { bounds: ILOILO, zoomBy: -0.3, pitch: 45,
 
 // Map classes for record counts, lowest first.
 export const CLASSES: { min: number; label: string; color: string }[] = [
-  { min: 0, label: '0', color: '#ffffff' },
-  { min: 1, label: '1-49', color: '#d9e8f5' },
-  { min: 50, label: '50-99', color: '#a6c8e4' },
-  { min: 100, label: '100-199', color: '#6a9fce' },
-  { min: 200, label: '200+', color: '#3a75ad' },
+  { min: 0, label: '0', color: '#1F3347' },
+  { min: 1, label: '1-49', color: '#C9574F' },
+  { min: 50, label: '50-99', color: '#E07A3F' },
+  { min: 100, label: '100-199', color: '#F2A93B' },
+  { min: 200, label: '200+', color: '#FFE08A' },
 ];
 
 export const colorOf = (n: number): string => CLASSES.reduce((color, c) => (n >= c.min ? c.color : color), '');

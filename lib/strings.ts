@@ -68,6 +68,13 @@ export const en = {
     issue: (dataset: string, date: string): string => `Issue for the ${dataset} correction of ${date}`,
     history: 'A correction is published as a new release. Old releases are not overwritten.',
   },
+  hero: {
+    lead: 'Making public data about Iloilo Province and Iloilo City easier to find and check.',
+    development: 'This site is in development.',
+    unofficial: 'This is not an official government website. It is not endorsed by BetterGov.',
+    caption: (year: string, name: string, v: string): string =>
+      `Height shows the money in enacted ${year} budget lines naming each town. Tallest: ${name}, ${v}. Colour changes at each quarter of the tallest.`,
+  },
   homePlaces: 'Browse places',
   homeMap: 'See the map',
   noRelease: 'No data release is included in this build.',
@@ -442,6 +449,7 @@ export const en = {
       stage: 'Stage',
       enacted: 'Enacted',
       proposed: 'Proposed',
+      chart: 'Budget lines per year: number of lines, not pesos. Years are not comparable.',
     },
     building: { list: 'Enacted records by place', classes: 'Map classes (records)' },
     economy: {

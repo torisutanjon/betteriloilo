@@ -421,33 +421,250 @@ html {
   overflow-x: clip;
 }
 
+/* Home: the hero. */
+.hero {
+  display: grid;
+  gap: 1.5rem 3rem;
+  align-items: center;
+  padding: clamp(2rem, 6vw, 4rem) max(1rem, (100% - 84rem) / 2) 3rem;
+  background: var(--sea);
+  color: var(--chalk);
+}
+
+.hero h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-stretch: 100%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.hero-lead {
+  max-width: 30ch;
+  margin: 0 0 2rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.hero-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding-inline: 1.75rem;
+  border-radius: 0.75rem;
+  background: var(--teal);
+  color: var(--sea);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 200ms var(--ease);
+}
+
+.hero-button:hover {
+  background: var(--chalk);
+}
+
+.hero :focus-visible {
+  outline-color: var(--chalk);
+}
+
+.hero-fine {
+  max-width: 45ch;
+  margin: 0.5rem 0;
+  color: #b7c7d8;
+  font-size: 0.875rem;
+}
+
+.relief {
+  min-width: 0;
+  margin: 0;
+}
+
+.relief svg {
+  display: block;
+  max-height: calc(100svh - var(--header) - 9rem);
+  border-radius: 0;
+}
+
+.relief .land {
+  filter: drop-shadow(0 12px 0 #050a11);
+}
+
+.relief .land path {
+  fill: #2b4a63;
+}
+
+.relief .land a:hover path {
+  fill: var(--teal);
+}
+
+.relief polygon {
+  stroke: var(--sea);
+  stroke-width: 1;
+  pointer-events: none;
+  transform-origin: 0 0;
+  animation: rise 700ms var(--ease) backwards;
+  animation-delay: calc(var(--i) * 12ms);
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relief polygon {
+    animation: none;
+  }
+}
+
+.relief figcaption {
+  max-width: 70ch;
+  margin-top: 1.25rem;
+  color: #b7c7d8;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    min-height: calc(100svh - var(--header));
+    box-sizing: border-box;
+    padding-block: 2rem;
+  }
+}
+
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 3rem;
+  font-weight: 600;
+}
+
+/* Graphs. A dark track, so the pale top colour stays visible on paper. */
+.bars {
+  max-width: 42rem;
+  margin: 1.5rem 0;
+}
+
+.bars figcaption {
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.bars ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+}
+
+.bar {
+  display: block;
+  height: 0.5rem;
+  margin-top: 0.2rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sea);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+}
+
+summary {
+  min-height: 2.75rem;
+  padding-top: 0.75rem;
+  box-sizing: border-box;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .story {
   /* The sticky stage would otherwise hang past the story; clip, unlike hidden, keeps it sticky. */
   overflow: clip;
+  background: var(--sea);
 }
 
+/* One row, scrolled sideways where it does not fit. */
 .controls {
   position: sticky;
   top: var(--header);
   z-index: 2;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 1rem;
+  gap: 1rem;
+  overflow-x: auto;
   padding: 0 1rem;
-  background: #fff;
+  border-block: 1px solid rgb(111 138 163 / 0.35);
+  background: var(--sea);
+  color: var(--chalk);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) var(--sea);
+}
+
+.controls > * {
+  flex: none;
 }
 
 .controls nav ul {
-  margin: 0.5rem 0;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.controls a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.4rem;
+  color: var(--chalk);
+  text-decoration: none;
+}
+
+.controls a:hover {
+  text-decoration: underline;
+}
+
+.controls > a {
+  font-weight: 700;
 }
 
 .controls a[aria-current] {
-  font-weight: bold;
+  font-weight: 700;
+  text-decoration: underline 3px var(--teal);
+  text-underline-offset: 0.45em;
 }
 
 .controls button {
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  border: 1px solid rgb(111 138 163 / 0.6);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--chalk);
   font: inherit;
+  cursor: pointer;
+}
+
+.controls :focus-visible {
+  outline-color: var(--teal);
+  outline-offset: -3px;
 }
 
 .stage {
@@ -465,6 +682,13 @@ html {
   height: 100%;
 }
 
+/* The flat map starts under the chapter bar. */
+.stage > svg {
+  top: 4rem;
+  height: calc(100% - 5rem);
+  border-radius: 0;
+}
+
 .stage[data-live='true'] > svg,
 .stage[data-live='false'] > div {
   visibility: hidden;
@@ -475,53 +699,76 @@ html {
   z-index: 1;
   display: flex;
   align-items: flex-end;
+  box-sizing: border-box;
   min-height: calc(100svh - var(--header));
   /* Narrow screens: the card starts in the lower half, so the map shows above it. */
-  padding: 50svh 1rem 1rem;
-  scroll-margin-top: 6rem;
+  padding: 50svh 0.75rem 1rem;
   pointer-events: none;
 }
 
 .card {
-  max-width: 22rem;
-  padding: 1rem;
-  border: 1px solid #33475b;
-  background: #fff;
-  pointer-events: auto;
-  /* A card fits the viewport below the sticky controls. */
   box-sizing: border-box;
-  max-height: calc(100svh - var(--header) - 7rem);
-  overflow-y: auto;
+  width: 100%;
+  max-width: 25rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
+  pointer-events: auto;
 }
 
+.card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.875rem;
+  font-weight: 800;
+}
+
+.card h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.card .fine {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.sources {
+  margin-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8125rem;
+}
+
+.sources h3 {
+  display: inline;
+  font-size: 0.875rem;
+}
+
+.sources ul {
+  padding-left: 1.1rem;
+}
+
+/* A swipe scrolls the row; a scrollbar would only take height from the map. */
 @media (max-width: 699px) {
-  /* Keeps the sticky controls shorter than the chapters' scroll margin. */
   .controls {
-    padding-block: 0.25rem;
-    font-size: 0.875rem;
-  }
-
-  .controls nav ul {
-    gap: 0 0.5rem;
-    margin: 0.25rem 0 0;
-  }
-
-  .controls button {
-    font-size: inherit;
+    scrollbar-width: none;
   }
 }
 
 @media (min-width: 700px) {
   .chapter {
     align-items: center;
-    padding-top: 1rem;
-    /* The controls are one line here, so a tall card needs less room above it. */
-    scroll-margin-top: 2.5rem;
+    padding: 5rem 1.5rem 2rem;
   }
 
   .stage > svg {
-    left: 26rem;
-    width: calc(100% - 27rem);
+    left: 28rem;
+    width: calc(100% - 29rem);
   }
 }
 
@@ -555,10 +802,9 @@ html {
   font-weight: normal;
 }
 
-/* Long tables and lists scroll inside their card, so a card fits the viewport. */
+/* A card grows with its table: nothing scrolls inside it. */
 .card .scroll {
-  max-height: 30svh;
-  overflow: auto;
+  max-height: none;
 }
 
 .card .scroll th,
@@ -572,9 +818,30 @@ html {
   font-size: 0.8125rem;
 }
 
+.card .scroll caption {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  text-align: left;
+}
+
+.card .scroll th,
+.card .scroll td {
+  border-width: 0 0 1px;
+  border-color: var(--rule);
+}
+
+.card .scroll thead th {
+  border-bottom: 2px solid var(--ink);
+  vertical-align: bottom;
+}
+
 .classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
   padding: 0;
   list-style: none;
+  font-size: 0.8125rem;
 }
 
 .classes span {
