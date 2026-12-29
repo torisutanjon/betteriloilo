@@ -7,6 +7,7 @@ Downloads a pinned source, validates it and writes a versioned release under `da
 | command | does |
 |---|---|
 | `yarn data:ingest` | run every adapter and print the report. Exits 1 if any dataset is `failed` or `quarantined` |
+| `yarn data:ingest --scheduled` | run only the permitted sources that are due, as the [scheduled workflow](runbooks/data.md) does |
 | `yarn data:ingest --accept <sha256>` | publish the quarantined bundle with that fingerprint |
 | `yarn data:rollback` | point `current` back at the previous release and print its version |
 
@@ -21,9 +22,9 @@ A dataset ends as `published`, `unchanged`, `quarantined` (the data was refused)
 | `releases/<version>/private/` | every bundle, whatever its rights |
 | `current` | the live version |
 | `quarantine/<dataset>/<fingerprint>.json` | refused bundles and the reasons |
-| `report.json` | the last run |
+| `report.json` | the last run, and when each dataset was last checked |
 
-Publish only `public/`. `data/` is not committed and has no backup.
+Publish only `public/`. `data/` is not committed. Set `BILO_DATA_DIR` to use another directory.
 
 ## Site export
 
@@ -81,5 +82,5 @@ A target may name the URL of its next page. A run stops with `failed` past 50 fi
 
 - A rights downgrade is withdrawn by the next run, even if that run is refused or fails. Older releases still hold their files, and a rollback can point `current` back at one until the next run.
 - Snapshot provenance records the first retrieval of identical bytes, so a re-pin to a new URL with the same content keeps the old URL.
-- `data/` has no backup.
-- One run at a time: there is no lock.
+- The only copies of `data/` are yours and the [workflow's saved state](runbooks/data.md).
+- One run at a time: there is no lock. The workflow's concurrency group covers CI runs only.

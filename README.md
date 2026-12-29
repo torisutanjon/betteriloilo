@@ -50,5 +50,6 @@ Iloilo Province and the City of Iloilo, reported separately. Guimaras is not inc
 - [Security](SECURITY.md)
 - [Decisions](docs/adr/)
 - [Data pipeline](docs/data-pipeline.md)
+- [Data runbook](docs/runbooks/data.md)
 - [Data source feasibility](docs/data-sources/feasibility.md)
 - [Prototype](prototype/README.md)
