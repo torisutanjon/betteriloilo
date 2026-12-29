@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 import { matches } from '../../../lib/catalog.ts';
 import { en } from '../../../lib/strings.ts';
@@ -23,10 +23,44 @@ export function Lines({ year, stages, rows }: { year: string; stages: string[]; 
   const [area, setArea] = useState<AreaKey | 'all'>('all');
   const [query, setQuery] = useState('');
   // Rows are hidden, not removed, so the exported HTML holds every line.
-  const shown = rows.map(
-    (r) =>
-      (area === 'all' || r.area === area) &&
-      matches({ id: r.id, text: `${r.title} ${r.agency} ${r.office ?? ''}`, downloadable: false }, query.trim(), 'all'),
+  // Deferred and memoised so that the control paints before 1,000+ rows update.
+  const deferredArea = useDeferredValue(area);
+  const deferredQuery = useDeferredValue(query);
+  const shown = useMemo(
+    () =>
+      rows.map(
+        (r) =>
+          (deferredArea === 'all' || r.area === deferredArea) &&
+          matches(
+            { id: r.id, text: `${r.title} ${r.agency} ${r.office ?? ''}`, downloadable: false },
+            deferredQuery.trim(),
+            'all',
+          ),
+      ),
+    [rows, deferredArea, deferredQuery],
+  );
+  const body = useMemo(
+    () =>
+      rows.map((r, i) => (
+        <tr key={r.id} hidden={!shown[i]}>
+          <th scope="row">
+            {r.title}
+            {r.merged > 1 && <small> ({en.budget.covers(r.merged)})</small>}
+            {r.expenseClass && (
+              <>
+                <br />
+                <small>{en.budget.expenseClass(r.expenseClass)}</small>
+              </>
+            )}
+          </th>
+          <td>{en.budget.areas[r.area]}</td>
+          <td>{[r.agency, r.office].filter(Boolean).join(', ')}</td>
+          {r.cells.map(([text, url], stage) => (
+            <td key={stages[stage]}>{url ? <a href={url}>{text}</a> : text}</td>
+          ))}
+        </tr>
+      )),
+    [rows, stages, shown],
   );
   return (
     <>
@@ -64,27 +98,7 @@ export function Lines({ year, stages, rows }: { year: string; stages: string[]; 
               ))}
             </tr>
           </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.id} hidden={!shown[i]}>
-                <th scope="row">
-                  {r.title}
-                  {r.merged > 1 && <small> ({en.budget.covers(r.merged)})</small>}
-                  {r.expenseClass && (
-                    <>
-                      <br />
-                      <small>{en.budget.expenseClass(r.expenseClass)}</small>
-                    </>
-                  )}
-                </th>
-                <td>{en.budget.areas[r.area]}</td>
-                <td>{[r.agency, r.office].filter(Boolean).join(', ')}</td>
-                {r.cells.map(([text, url], stage) => (
-                  <td key={stages[stage]}>{url ? <a href={url}>{text}</a> : text}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
+          <tbody>{body}</tbody>
         </table>
       </section>
     </>

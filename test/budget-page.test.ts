@@ -73,3 +73,10 @@ test('a proposed year shows every stage, never as enacted', () => {
 test('the navigation links to the budget', () => {
   assert.match(page('index.html'), /<nav\b[\s\S]*href="\/budget\/"[\s\S]*<\/nav>/);
 });
+
+test('filtering defers the budget rows so the control paints first', () => {
+  // 1,000+ rows: updating them inside the keystroke missed the 200 ms INP target (docs/verification/).
+  const source = readFileSync(new URL('../app/budget/[year]/filter.tsx', import.meta.url), 'utf8');
+  assert.match(source, /useDeferredValue\(query\)/);
+  assert.match(source, /useDeferredValue\(area\)/);
+});
