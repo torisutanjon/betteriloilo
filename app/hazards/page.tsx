@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import type { ReactElement } from 'react';
 import { HAZARD_COLOURS } from '../../lib/format.ts';
-import { readPlaces } from '../../lib/places.ts';
+import { readPlaces, unitShapes } from '../../lib/places.ts';
 import { en } from '../../lib/strings.ts';
+import { tileNames } from '../../lib/tiles.ts';
 import { dataDir, readLive } from '../../pipeline/store.ts';
 import { Provenance } from '../provenance.tsx';
 import { HazardMap } from './map.tsx';
@@ -21,27 +22,9 @@ export default function HazardsPage(): ReactElement {
       </main>
     );
 
-  const polygons = places.units.map(({ properties, geometry: g }) => ({
-    name: properties.name,
-    rings: g.type === 'Polygon' ? [g.coordinates] : g.coordinates,
-  }));
   // The units are the municipalities, the component city and Iloilo City.
-  const units = polygons
-    .map(({ name, rings }) => {
-      const points = rings.flat(2);
-      const xs = points.map(([x]) => x);
-      const ys = points.map(([, y]) => y);
-      const bounds: [number, number, number, number] = [
-        Math.min(...xs),
-        Math.min(...ys),
-        Math.max(...xs),
-        Math.max(...ys),
-      ];
-      return { name, bounds };
-    })
-    .toSorted((a, b) => a.name.localeCompare(b.name));
-  // The outer rings of Iloilo, cut out of the mask.
-  const holes = polygons.flatMap(({ rings }) => rings.map((polygon) => polygon[0]));
+  const { units, holes } = unitShapes(places.units);
+  const tiles = tileNames(dataset.files);
   const { published, upstreamRevision } = dataset.snapshots[0];
 
   return (
@@ -53,7 +36,7 @@ export default function HazardsPage(): ReactElement {
         ))}
       </ul>
       <p>{t.edition(published ?? '', upstreamRevision?.slice(0, 7) ?? '')}</p>
-      <HazardMap units={units} holes={holes} />
+      <HazardMap units={units} holes={holes} tiles={tiles} />
       <h2>{t.legend}</h2>
       {Object.entries(t.layers).map(([id, layer]) => (
         <section key={id}>

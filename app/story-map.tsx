@@ -8,6 +8,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { colorOf, DURATION } from '../lib/story.ts';
 import type { LayerId, Scene } from '../lib/story.ts';
 import { en } from '../lib/strings.ts';
+import { loadMapLibre } from './maplibre.ts';
 
 type View = Pick<Scene, 'id' | 'camera' | 'layers'>;
 
@@ -24,7 +25,7 @@ const STYLE_LAYERS: Record<LayerId, string[]> = {
 type Counts = Record<string, number> | null;
 
 // Fill layers for record counts; none without counts.
-function recordLayers(counts: Counts): Extract<MapOptions['style'], object>['layers'] {
+export function recordLayers(counts: Counts): Extract<MapOptions['style'], object>['layers'] {
   const pairs = Object.entries(counts ?? {}).flatMap(([psgc, n]) => [psgc, colorOf(n)]);
   if (pairs.length === 0) return [];
   const color = ['match', ['get', 'psgc'], ...pairs, colorOf(0)] as unknown as ExpressionSpecification;
@@ -113,11 +114,8 @@ export function StoryMap({
     const start = async (): Promise<void> => {
       // Any failure leaves the flat map in place.
       try {
-        const maplibre = await import('maplibre-gl');
+        const maplibre = await loadMapLibre();
         if (cancelled || !box.current) return;
-        maplibre.setWorkerUrl(
-          new URL('../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href,
-        );
         const created = new maplibre.Map({
           container: box.current,
           style: style(counts),

@@ -6,10 +6,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { HAZARD_COLOURS } from '../../lib/format.ts';
 import { en } from '../../lib/strings.ts';
+import { loadMapLibre } from '../maplibre.ts';
 
-type HazardId = keyof typeof en.hazards.layers;
+export type HazardId = keyof typeof en.hazards.layers;
 type Bounds = [number, number, number, number];
-type Props = { units: { name: string; bounds: Bounds }[]; holes: [number, number][][] };
+type Props = { units: { name: string; bounds: Bounds }[]; holes: [number, number][][]; tiles: string[] };
 
 // Layer name inside the tiles and the property holding the level.
 const TILES: Record<HazardId, { layer: string; property: string }> = {
@@ -27,7 +28,7 @@ const WORLD: [number, number][] = [
   [-180, -85],
 ];
 
-function style(holes: Props['holes']): MapOptions['style'] {
+export function style(holes: Props['holes']): MapOptions['style'] {
   return {
     version: 8,
     sources: {
@@ -55,14 +56,28 @@ function style(holes: Props['holes']): MapOptions['style'] {
   };
 }
 
-// Replaces the hazard on the map; MapLibre then asks only for the tiles in view.
-function show(map: MapLibreMap, id: HazardId): void {
+// MapLibre reports nothing for a 404 tile, so tiles are fetched here and a listed one that fails is an error.
+export function checkTiles(maplibre: typeof import('maplibre-gl'), names: string[]): void {
+  maplibre.addProtocol('hazard', async ({ url }, { signal }) => {
+    const address = url.slice('hazard://'.length);
+    const response = await fetch(address, { signal });
+    if (response.ok) return { data: await response.arrayBuffer() };
+    const name = address.slice(address.lastIndexOf('/') + 1, -'.pbf'.length);
+    if (response.status !== 404 || names.includes(name)) throw new Error(`hazard tile did not load: ${name}`);
+    // Not in the release: the source has no data there.
+    return { data: new ArrayBuffer(0) };
+  });
+}
+
+// Replaces or removes the hazard on the map; MapLibre then asks only for the tiles in view.
+export function showHazard(map: MapLibreMap, id: HazardId | null): void {
   if (map.getLayer('hazard')) map.removeLayer('hazard');
   if (map.getSource('hazard')) map.removeSource('hazard');
+  if (!id) return;
   const { layer, property } = TILES[id];
   map.addSource('hazard', {
     type: 'vector',
-    tiles: [`${window.location.origin}/data/public/hazards/${id}-{z}-{x}-{y}.pbf`],
+    tiles: [`hazard://${window.location.origin}/data/public/hazards/${id}-{z}-{x}-{y}.pbf`],
     minzoom: 10,
     maxzoom: 10,
     bounds: TILE_BOUNDS,
@@ -83,7 +98,7 @@ function show(map: MapLibreMap, id: HazardId): void {
   );
 }
 
-export function HazardMap({ units, holes }: Props): ReactElement {
+export function HazardMap({ units, holes, tiles }: Props): ReactElement {
   const [mode, setMode] = useState<'static' | 'live' | 'lost'>('static');
   const [failed, setFailed] = useState(false);
   const [hazard, setHazard] = useState<HazardId | null>(null);
@@ -99,11 +114,9 @@ export function HazardMap({ units, holes }: Props): ReactElement {
     const start = async (): Promise<void> => {
       // Any failure before the first load leaves the text in place of the map.
       try {
-        const maplibre = await import('maplibre-gl');
+        const maplibre = await loadMapLibre();
         if (cancelled || !box.current) return;
-        maplibre.setWorkerUrl(
-          new URL('../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href,
-        );
+        checkTiles(maplibre, tiles);
         const created = new maplibre.Map({
           container: box.current,
           style: style(holes),
@@ -129,6 +142,9 @@ export function HazardMap({ units, holes }: Props): ReactElement {
           loaded = true;
           setMode('live');
         });
+        created.on('movestart', () => {
+          if (created.getSource('hazard')) setLoading(true);
+        });
         created.on('idle', () => setLoading(false));
         created.on('webglcontextlost', () => setMode('lost'));
         created.on('webglcontextrestored', () => setMode('live'));
@@ -142,14 +158,14 @@ export function HazardMap({ units, holes }: Props): ReactElement {
       map.current?.remove();
       map.current = null;
     };
-  }, [holes]);
+  }, [holes, tiles]);
 
   const choose = (id: HazardId): void => {
     if (!map.current || id === hazard) return;
     setHazard(id);
     setLoading(true);
     setIncomplete(false);
-    show(map.current, id);
+    showHazard(map.current, id);
   };
   const live = mode === 'live' && !failed;
 

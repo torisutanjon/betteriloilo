@@ -255,3 +255,14 @@ html {
   font-weight: bold;
   outline: 2px solid #0b4f9c;
 }
+
+.layers label {
+  display: block;
+}
+
+/* Without JavaScript there is no map to make room for. */
+@media (scripting: none) {
+  .hazard-map {
+    display: none;
+  }
+}

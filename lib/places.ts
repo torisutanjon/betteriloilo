@@ -75,3 +75,28 @@ export function mapPaths(units: Feature[]): {
     })),
   };
 }
+
+type Bounds = [number, number, number, number];
+
+// The bounds of every unit for the jump controls, and the outer rings to cut out of a map mask.
+export function unitShapes(units: Feature[]): {
+  units: { psgc: string; name: string; bounds: Bounds }[];
+  holes: [number, number][][];
+} {
+  const polygons = units.map(({ properties, geometry: g }) => ({
+    ...properties,
+    rings: g.type === 'Polygon' ? [g.coordinates] : g.coordinates,
+  }));
+  return {
+    units: polygons
+      .map(({ psgc, name, rings }) => {
+        const points = rings.flat(2);
+        const xs = points.map(([x]) => x);
+        const ys = points.map(([, y]) => y);
+        const bounds: Bounds = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        return { psgc, name, bounds };
+      })
+      .toSorted((a, b) => a.name.localeCompare(b.name)),
+    holes: polygons.flatMap(({ rings }) => rings.map((polygon) => polygon[0])),
+  };
+}
