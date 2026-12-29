@@ -67,7 +67,7 @@ Download the newer assets before you delete them, then delete every asset newer 
 
 ## A dataset's rights are downgraded
 
-A scheduled run skips a source that is not `permitted`, so it does **not** withdraw files already released. Disable the schedule, delete the `data-state` release and its assets, then bootstrap again.
+The next run, scheduled or not, publishes a release without its public files. That does not remove everything: older releases and the private copy stay in `data/`, so they are still in the public `data-state` assets. To remove them, disable the schedule, delete the `data-state` release and its assets, then bootstrap again. Rebuild and publish the site as well.
 
 ## Disable the schedule
 

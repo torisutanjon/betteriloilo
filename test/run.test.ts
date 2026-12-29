@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -185,6 +186,27 @@ test('a rights downgrade withdraws public data even when the run is refused or f
     assert.deepEqual(readCurrent(dir)?.release.datasets[0].files, [], what);
     assert.deepEqual(readdirSync(join(dir, 'releases', report.version!, 'public')), ['release.json'], what);
   }
+});
+
+test('a scheduled run withdraws a downgraded dataset it does not run', async (t) => {
+  const dir = temp(t);
+  await run(dir, csv, { rights: { ...psgcMirror.rights, status: 'permitted', note: null } });
+  const at = new Date().toISOString();
+  const checks = Object.fromEntries(adapters.map((a) => [a.id, { at, status: 'published' }]));
+  writeFileSync(join(dir, 'report.json'), JSON.stringify({ checks }));
+  const scheduledRun = (): void => {
+    execFileSync('node', ['pipeline/cli.ts', 'ingest', '--scheduled'], { env: { ...process.env, BILO_DATA_DIR: dir } });
+  };
+  const before = readCurrent(dir)!.release.version;
+
+  scheduledRun();
+  const { release } = readCurrent(dir)!;
+  assert.notEqual(release.version, before);
+  assert.deepEqual(release.datasets[0].files, []);
+  assert.equal(release.datasets[0].rights.status, 'unverified');
+
+  scheduledRun();
+  assert.equal(readCurrent(dir)!.release.version, release.version);
 });
 
 test('quarantines a bundle that was rolled back', async (t) => {
