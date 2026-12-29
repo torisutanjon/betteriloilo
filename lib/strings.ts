@@ -168,7 +168,7 @@ export const en = {
       `No enacted line naming ${name} was found, 2022 to 2026. That does not mean it received nothing.`,
     buckets: {
       one: 'Names one barangay',
-      several: 'Names several barangays (shared, not split)',
+      several: 'Names more than one place (shared, not split)',
       town: 'Town-wide, or barangay not clearly stated',
     } satisfies Record<Bucket, string>,
     count: (n: number): string => `${n} budget ${n === 1 ? 'line' : 'lines'}`,
