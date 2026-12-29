@@ -68,7 +68,7 @@ test('the map links every unit and the City, in the drawing and in a list', () =
 
 test('every new page has the navigation links', () => {
   for (const path of ['index.html', 'places/index.html', 'places/0990100001/index.html', 'map/index.html']) {
-    const nav = /<nav\b[\s\S]*?<\/nav>/.exec(page(path))?.[0] ?? '';
+    const nav = (page(path).match(/<nav\b[\s\S]*?<\/nav>/g) ?? []).join('');
     for (const href of ['/', '/places/', '/map/', '/data/']) assert.ok(nav.includes(`href="${href}"`), `${path} ${href}`);
   }
 });

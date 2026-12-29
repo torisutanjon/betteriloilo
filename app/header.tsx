@@ -35,7 +35,10 @@ export function Header(): ReactElement {
           <span>BetterIloilo</span>
         </Link>
         <ul className="nav-main">{MAIN.map(link)}</ul>
-        <button type="button" popoverTarget="site-menu">
+      </nav>
+      <SiteSearch />
+      <nav aria-label={en.menu}>
+        <button type="button" popoverTarget="site-menu" className="menu-button">
           {en.menu}
         </button>
         {/* key: a new page gets a new, closed menu */}
@@ -48,7 +51,6 @@ export function Header(): ReactElement {
           ))}
         </div>
       </nav>
-      <SiteSearch />
     </header>
   );
 }
