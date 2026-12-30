@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { ReactElement } from 'react';
 import { isTown, townMoney } from '../../../lib/barangays.ts';
 import { readBudget } from '../../../lib/budget.ts';
+import { readFacilities } from '../../../lib/facilities.ts';
 import { day } from '../../../lib/format.ts';
 import { readPlaces } from '../../../lib/places.ts';
 import type { Places } from '../../../lib/places.ts';
@@ -121,6 +122,13 @@ export default async function PlacePage(props: Props): Promise<ReactElement> {
         <p>
           <Link className="button-link" href={`/map/?place=${area.psgc.code}`} prefetch={false}>
             {en.townMoney.in3d}
+          </Link>
+        </p>
+      )}
+      {isTown(area) && readFacilities(dataDir) && (
+        <p>
+          <Link href={`/facilities/${area.psgc.code}/`} prefetch={false}>
+            {en.facilities.link}
           </Link>
         </p>
       )}

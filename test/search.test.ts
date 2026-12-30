@@ -121,6 +121,7 @@ test('the build exports a topic for every page', () => {
   const topics = JSON.parse(file('.fixture-out/topics.json')) as Topic[];
   for (const { href } of topics) assert.ok(file(`.fixture-out${href}index.html`), href);
   assert.equal(rank(topics, 'Synthetic Highway')[0]?.href, '/transport/');
+  assert.equal(rank(topics, 'hospital')[0]?.href, '/facilities/');
 });
 
 test('a page opened from the results remembers them', () => {

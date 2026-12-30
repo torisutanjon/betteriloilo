@@ -9,7 +9,7 @@ const header = (path: string): string => {
 const hrefs = (html: string): string[] => [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
 const groups = [
   '/budget/', '/infrastructure/', '/agriculture/',
-  '/places/', '/culture/', '/transport/',
+  '/places/', '/facilities/', '/culture/', '/transport/',
   '/hazards/', '/earthquakes/', '/typhoons/',
   '/data/', '/about/', '/feedback/',
 ];

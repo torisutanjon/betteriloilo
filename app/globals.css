@@ -485,6 +485,16 @@ select {
   max-height: 80svh;
 }
 
+.map.facilities {
+  max-height: 80svh;
+}
+
+.map path.dots {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
 .map circle.quake {
   fill: #f58900;
   fill-opacity: 0.5;

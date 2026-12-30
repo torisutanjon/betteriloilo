@@ -154,8 +154,12 @@ test('the homepage tells the story without JavaScript or WebGL', () => {
   assert.ok(section('contracts').includes('No procurement source with clear reuse rights is in this release.'));
   assert.doesNotMatch(section('contracts'), new RegExp(`<h3>${en.source}</h3>`));
 
-  assert.ok(section('services').includes(en.story.status.missing));
-  assert.ok(section('services').includes('No facility source with clear reuse rights is in this release.'));
+  const services = section('services');
+  for (const bar of ['Schools: 22 facilities', 'Health facilities: 1 facility', 'Fire stations: 0 facilities'])
+    assert.ok(services.includes(`${bar}<`), bar);
+  assert.match(services, /<a[^>]*href="\/facilities\/"/);
+  assert.ok(services.includes('not evidence that there is none'));
+  assert.ok(services.includes('Synthetic credit for facilities'));
   const economy = section('economy');
   assert.match(economy, /Synthetic Municipality: 2 projects</);
   assert.match(economy, /<a[^>]*href="\/agriculture\/"/);

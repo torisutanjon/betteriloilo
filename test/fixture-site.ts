@@ -1,7 +1,7 @@
 // Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts, test/places.test.ts
 // test/budget-page.test.ts
 // test/infrastructure-page.test.ts, test/irrigation.test.ts, test/osm.test.ts, test/hazard.test.ts, test/earthquakes-page.test.ts
-// and test/typhoons-page.test.ts.
+// test/typhoons-page.test.ts and test/facilities-page.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -278,6 +278,22 @@ const transport = dataset('transport', 'permitted', {
   layers: Object.entries(transportLayers).map(([name, text]) => layer(name, text)),
 });
 
+// Synthetic facilities: enough schools in one town for a second page of the list, and no fire station.
+const facility = (n: number, name: string, kind: string, areaId = 'psgc-0990100000', lon = 122.45): object =>
+  spot(`node/${n}`, name, kind, areaId, lon);
+const facilityLayers = Object.fromEntries(
+  Object.entries({
+    schools: Array.from({ length: 22 }, (_, i) => facility(100 + i, `Synthetic school ${i + 1}`, 'school')),
+    health: [facility(200, 'Synthetic hospital', 'hospital', 'iloilo-city', 122.55)],
+    police: [facility(300, 'Unnamed', 'police')],
+  }).map(([name, features]) => [name, JSON.stringify({ type: 'FeatureCollection', features })]),
+);
+const facilities = dataset('facilities', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: Object.entries(facilityLayers).map(([name, text]) => layer(name, text)),
+});
+
 // Two empty synthetic tiles.
 const tiles = { 'flood-100yr-10-858-478': Buffer.from([1]), 'landslide-10-859-479': Buffer.from([2]) };
 const hazards = dataset('hazards', 'permitted', {
@@ -359,6 +375,7 @@ try {
       { ...irrigation, layers: { 'irrigation-projects': projects } },
       { ...culture, layers: { 'culture-places': spots } },
       { ...transport, layers: transportLayers },
+      { ...facilities, layers: facilityLayers },
       { ...hazards, layers: tiles },
       { ...earthquakes, layers: { earthquakes: quakes } },
       { ...typhoons, layers: { typhoons: tracks } },

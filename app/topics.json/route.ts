@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { readBudget } from '../../lib/budget.ts';
+import { readFacilities } from '../../lib/facilities.ts';
 import { readInfrastructure } from '../../lib/infrastructure.ts';
 import { readLayers } from '../../lib/layers.ts';
 import { wordsOf } from '../../lib/search.ts';
@@ -13,10 +14,11 @@ export const dynamic = 'force-static';
 
 type Page = keyof typeof en.nav;
 
-// Words people type that the page may not use. Every one must be true of the page. No "health", "hospital", "disease".
+// Words people type that the page may not use. Every one must be true of the page. No "disease".
 const ALSO: Partial<Record<Page, string>> = {
   places: 'towns municipalities barangays',
   map: '3d',
+  facilities: 'schools hospitals clinics health centers police fire stations public services',
   budget: 'money funds spending pesos',
   infrastructure: 'roads bridges schools buildings construction projects dpwh public works flood control farm to market',
   agriculture: 'farms farming nia',
@@ -33,6 +35,7 @@ const DETAIL: Record<Page, string> = {
   home: en.hero.lead,
   places: en.province,
   map: en.mapHeading,
+  facilities: en.facilities.title,
   budget: en.budget.title,
   infrastructure: en.infrastructure.title,
   agriculture: en.agriculture.title,
@@ -65,6 +68,7 @@ function pageText(): Record<Page, string[]> {
     home: strings(en.story.scenes),
     places: strings(en.places),
     map: strings(en.explorer.layers),
+    facilities: [...strings(en.facilities), ...named(readFacilities(dataDir)?.facilities ?? [])],
     budget: strings(en.budget),
     infrastructure: strings(en.infrastructure),
     agriculture: [

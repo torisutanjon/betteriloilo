@@ -11,7 +11,7 @@ import { SiteSearch } from './site-search.tsx';
 // Every page, for both layouts. The map is a direct link before the groups.
 const GROUPS = {
   money: ['budget', 'infrastructure', 'agriculture'],
-  places: ['places', 'culture', 'transport'],
+  places: ['places', 'facilities', 'culture', 'transport'],
   hazards: ['hazards', 'earthquakes', 'typhoons'],
   about: ['data', 'about', 'feedback'],
 } as const;

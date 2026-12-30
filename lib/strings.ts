@@ -1,3 +1,4 @@
+import type { Category } from '../pipeline/adapters/osm.ts';
 import type { Bucket } from './barangays.ts';
 import type { Area, Stage } from './schemas.ts';
 import type { SceneId } from './story.ts';
@@ -6,7 +7,7 @@ import type { SceneId } from './story.ts';
 export const en = {
   skip: 'Skip to content',
   navLabel: 'Main',
-  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', hazards: 'Hazards', earthquakes: 'Earthquakes', typhoons: 'Typhoons', data: 'Data', about: 'About', feedback: 'Feedback' },
+  nav: { home: 'Home', places: 'Places', facilities: 'Facilities', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', hazards: 'Hazards', earthquakes: 'Earthquakes', typhoons: 'Typhoons', data: 'Data', about: 'About', feedback: 'Feedback' },
   menu: 'Menu',
   navGroups: { money: 'Money', places: 'Places', hazards: 'Hazards', about: 'About' },
   siteSearch: {
@@ -57,7 +58,7 @@ export const en = {
       'Boundaries: Philippines - Subnational Administrative Boundaries (COD-AB), NAMRIA and PSA via OCHA, CC BY 3.0 IGO; PSGC matching and simplification by James Faeldon (MIT). Modified. Boundaries are simplified and approximate: not a legal or survey reference, and they imply no endorsement by NAMRIA, PSA or OCHA.',
       'Budget lines: BetterGov.ph Budget API, CC BY 4.0. Selected and reshaped.',
       'Irrigation projects: National Irrigation Administration (NIA), NIA Flow. Selected and reshaped.',
-      'Attractions, heritage sites, terminals and roads: © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph. ODbL 1.0. Filtered and reduced.',
+      'Facilities, attractions, heritage sites, terminals and roads: © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph. ODbL 1.0. Filtered and reduced.',
       'Hazard maps: Project NOAH and contributors; PMTiles packaging by BetterGov.ph. ODbL 1.0.',
       'Earthquakes: U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat), U.S. public domain; ISC-GEM Global Instrumental Earthquake Catalogue, International Seismological Centre and GEM Foundation, CC BY-SA 3.0. Selected and reshaped.',
       'Typhoon tracks: International Best Track Archive for Climate Stewardship (IBTrACS), version 04r01, NOAA National Centers for Environmental Information, doi:10.25921/82ty-9e16. Selected and reshaped.',
@@ -270,6 +271,36 @@ export const en = {
     approximate: 'approximate position',
     chart: 'Mapped places per area: number of places. Coverage is uneven: a low count may mean unmapped.',
     count: (n: number): string => `${n} ${n === 1 ? 'place' : 'places'}`,
+  },
+  facilities: {
+    title: 'Schools, health facilities, police and fire stations in Iloilo',
+    place: (name: string): string => `Facilities: ${name}`,
+    notes: [
+      'Volunteer-mapped in OpenStreetMap: not an official list.',
+      'A missing place is not evidence that there is none. A low count may mean unmapped.',
+      'Not for emergencies. No evacuation centres are shown: ask your city or municipal government (LGU).',
+    ],
+    categories: {
+      schools: 'Schools',
+      health: 'Health facilities',
+      police: 'Police stations',
+      fire: 'Fire stations',
+    } satisfies Record<Category, string>,
+    map: (n: number): string => `Map with ${n} mapped facilities as dots, counted by category below`,
+    attribution: '© OpenStreetMap contributors.',
+    licence: 'Export by the Humanitarian OpenStreetMap Team (HOT). Data licensed ODbL 1.0.',
+    chart: 'Mapped facilities per town: number of facilities. Coverage is uneven: a low count may mean unmapped.',
+    count: (n: number): string => `${n} ${n === 1 ? 'facility' : 'facilities'}`,
+    kind: 'Kind',
+    allKinds: 'All kinds',
+    search: 'Search facilities by name or kind',
+    results: (shown: number, total: number): string => `Showing ${shown} of ${total} facilities`,
+    noScript: 'Search is off without JavaScript. Every facility is listed below.',
+    approximate: 'approximate position',
+    none: (name: string): string => `No facility is mapped for ${name}. That does not mean there is none.`,
+    back: 'All towns',
+    about: (name: string): string => `About ${name}`,
+    link: 'Schools, health facilities, police and fire stations mapped here',
   },
   transport: {
     title: 'Transport terminals and main roads in Iloilo',
@@ -522,9 +553,10 @@ export const en = {
       },
       services: {
         title: 'Services',
-        text: 'Facility records would show where public services such as schools and health facilities are.',
+        text: 'Schools, health facilities, police and fire stations mapped by OpenStreetMap volunteers, counted by category.',
         legend: 'No values are drawn on the map.',
-        limits: 'No facility source with clear reuse rights is in this release.',
+        limits:
+          'Volunteer-mapped, not an official list. A missing place is not evidence that there is none, and a low count may mean unmapped. Not for emergencies. No evacuation centres are shown: ask your LGU.',
       },
       economy: {
         title: 'Economy',
@@ -559,6 +591,7 @@ export const en = {
       projects: (n: number): string => `${n} ${n === 1 ? 'project' : 'projects'}`,
       link: 'See every irrigation project',
     },
+    services: { list: 'Mapped facilities by category', link: 'See the facilities map and lists' },
     risk: { list: 'Hazard maps', link: 'Open the hazard maps' },
   },
 };
