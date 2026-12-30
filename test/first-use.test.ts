@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
-import { firstUse } from '../app/maplibre.ts';
+import { firstUse, loadMapLibre } from '../app/maplibre.ts';
 
 const state = async (promise: Promise<void>): Promise<boolean> => {
   let done = false;
@@ -34,4 +34,17 @@ test('firstUse removes every listener after the first one', async (t) => {
   target.dispatchEvent(new Event('wheel'));
   await used;
   assert.ok(signals.every((signal) => signal?.aborted));
+});
+
+test('loadMapLibre waits for use unless asked for at once', async (t) => {
+  const window = new EventTarget();
+  const added = t.mock.method(window, 'addEventListener');
+  Object.assign(globalThis, { window });
+  t.after(() => Reflect.deleteProperty(globalThis, 'window'));
+  // Only the listening matters here, not whether the library loads under Node.
+  const asked = loadMapLibre(true).catch(() => {});
+  assert.equal(added.mock.callCount(), 0);
+  void loadMapLibre();
+  assert.equal(added.mock.callCount(), 5);
+  await asked;
 });

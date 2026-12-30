@@ -16,9 +16,9 @@ export function firstUse(target: EventTarget, alreadyActive: boolean): Promise<v
 }
 
 // Loads MapLibre in the browser and points it at its worker file.
-export async function loadMapLibre(): Promise<typeof import('maplibre-gl')> {
-  // A visitor who tapped a link to get here has already asked.
-  await firstUse(window, navigator.userActivation?.hasBeenActive ?? false);
+export async function loadMapLibre(now = false): Promise<typeof import('maplibre-gl')> {
+  // A visitor who tapped a link to get here, or asked for a place by URL, has already asked.
+  await firstUse(window, now || (navigator.userActivation?.hasBeenActive ?? false));
   const maplibre = await import('maplibre-gl');
   maplibre.setWorkerUrl(new URL('../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href);
   return maplibre;

@@ -231,7 +231,7 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
     const start = async (): Promise<void> => {
       // Any failure before the first load leaves the flat map in place.
       try {
-        const maplibre = await loadMapLibre();
+        const maplibre = await loadMapLibre(new URLSearchParams(window.location.search).has('place'));
         if (cancelled || !box.current) return;
         checkTiles(maplibre, tiles);
         const created = new maplibre.Map({
