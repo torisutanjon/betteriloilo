@@ -12,7 +12,7 @@ import { SiteSearch } from './site-search.tsx';
 const GROUPS = {
   money: ['budget', 'infrastructure', 'agriculture'],
   places: ['places', 'culture', 'transport'],
-  hazards: ['hazards'],
+  hazards: ['hazards', 'earthquakes'],
   about: ['data', 'about', 'feedback'],
 } as const;
 

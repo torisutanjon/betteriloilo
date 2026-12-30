@@ -1,6 +1,6 @@
 // Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts, test/places.test.ts
 // test/budget-page.test.ts
-// test/infrastructure-page.test.ts, test/irrigation.test.ts, test/osm.test.ts and test/hazard.test.ts.
+// test/infrastructure-page.test.ts, test/irrigation.test.ts, test/osm.test.ts, test/hazard.test.ts and test/earthquakes-page.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -294,6 +294,28 @@ hazards.entry.snapshots[0].upstreamRevision = '3820095a7e40b6bc852390d43a8c6d368
 hazards.entry.snapshots[0].published = '2026-04-11';
 hazards.entry.rights = { status: 'permitted', licence: 'ODbL 1.0', attribution: 'Project NOAH and contributors', note: null };
 
+// Synthetic earthquakes: near the synthetic town unless said otherwise.
+const quake = (id: string, time: string, mag: number, at: [number, number], extra: object = {}): object => ({
+  type: 'Feature',
+  properties: { id, time, mag, magType: 'mb', magError: 0.1, depth: 33, place: 'Synthetic place', catalogue: 'USGS', ...extra },
+  geometry: { type: 'Point', coordinates: at },
+});
+const quakes = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    quake('synthold', '1950-01-02T00:00:00.000Z', 5, [122.45, 10.75], { catalogue: 'ISC-GEM' }),
+    quake('synthsmall', '2000-01-02T00:00:00.000Z', 4.6, [122.45, 10.75]),
+    quake('synthfar', '2010-01-02T00:00:00.000Z', 6.2, [124.4, 12.9], { place: 'Synthetic, comma place' }),
+    quake('synthnear', '2020-03-04T00:00:00.000Z', 5.5, [122.5, 10.8], { magError: null }),
+  ],
+});
+const earthquakes = dataset('earthquakes', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: [layer('earthquakes', quakes)],
+});
+earthquakes.entry.rights.licence = 'U.S. public domain (USGS); events marked ISC-GEM: CC BY-SA 3.0';
+
 const dir = mkdtempSync(join(tmpdir(), 'bilo-site-'));
 try {
   publish(
@@ -309,6 +331,7 @@ try {
       { ...culture, layers: { 'culture-places': spots } },
       { ...transport, layers: transportLayers },
       { ...hazards, layers: tiles },
+      { ...earthquakes, layers: { earthquakes: quakes } },
     ],
     new Date('2026-01-05T00:00:00Z'),
   );

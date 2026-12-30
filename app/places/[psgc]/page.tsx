@@ -4,11 +4,15 @@ import { notFound } from 'next/navigation';
 import type { ReactElement } from 'react';
 import { isTown, townMoney } from '../../../lib/barangays.ts';
 import { readBudget } from '../../../lib/budget.ts';
+import { day } from '../../../lib/format.ts';
 import { readPlaces } from '../../../lib/places.ts';
 import type { Places } from '../../../lib/places.ts';
+import { km, RADIUS_KM } from '../../../lib/region.ts';
 import type { Area } from '../../../lib/schemas.ts';
+import { centre, toShapes } from '../../../lib/shapes.ts';
 import { en } from '../../../lib/strings.ts';
 import { dataDir } from '../../../pipeline/store.ts';
+import { readQuakes } from '../../earthquakes/read.ts';
 import { Provenance } from '../../provenance.tsx';
 import { Money } from './money.tsx';
 
@@ -40,6 +44,25 @@ const link = (a: Area): ReactElement => (
     {a.name}
   </Link>
 );
+
+function Earthquakes({ places, area }: { places: Places; area: Area }): ReactElement | null {
+  const data = readQuakes(dataDir);
+  const unit = toShapes(places.units).find((s) => s.psgc === area.psgc.code);
+  if (!data || !unit) return null;
+  const at = centre(unit.polygons);
+  const near = data.events.filter((e) => e.mag >= 5 && km(at, e.at) <= RADIUS_KM);
+  const strongest = near.toSorted((a, b) => b.mag - a.mag)[0];
+  const t = en.earthquakes;
+  return (
+    <p>
+      {t.near(near.length, day(data.events[0].time).slice(0, 4))}
+      {strongest && ` ${t.strongest(strongest.mag, day(strongest.time))}`}{' '}
+      <Link href={`/earthquakes/?place=${area.psgc.code}`} prefetch={false}>
+        {t.all}
+      </Link>
+    </p>
+  );
+}
 
 export default async function PlacePage(props: Props): Promise<ReactElement> {
   const found = await find(props);
@@ -81,6 +104,7 @@ export default async function PlacePage(props: Props): Promise<ReactElement> {
           </Link>
         </p>
       )}
+      {isTown(area) && <Earthquakes places={places} area={area} />}
       {money && <Money name={area.name} money={money} byTitle={area.id !== 'iloilo-city'} />}
       {children.length > 0 && (
         <>

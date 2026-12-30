@@ -481,6 +481,23 @@ select {
   stroke-width: 3;
 }
 
+.map.region {
+  max-height: 80svh;
+}
+
+.map circle.quake {
+  fill: #f58900;
+  fill-opacity: 0.5;
+  stroke: var(--chalk);
+}
+
+.map .ring {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .map path {
     transition: none;
