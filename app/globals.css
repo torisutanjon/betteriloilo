@@ -15,7 +15,11 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --type: var(--display), system-ui, sans-serif;
   --header: 4rem;
+  --search-gap: max(0.75rem, env(safe-area-inset-bottom));
+  /* What the floating search takes from the bottom of the screen. */
+  --dock: calc(3.25rem + var(--search-gap));
   scroll-padding-top: calc(var(--header) + 1rem);
+  scroll-padding-bottom: var(--dock);
   scrollbar-color: var(--line) var(--paper);
   accent-color: var(--link);
   caret-color: var(--link);
@@ -295,11 +299,12 @@ nav ul {
   font-weight: 800;
 }
 
+/* Fixed to the screen, though it stays in the header for the tab order. */
 .site-search {
-  position: relative;
-  flex: 1;
-  max-width: 26rem;
-  margin-left: auto;
+  position: fixed;
+  inset: auto 0 var(--search-gap);
+  width: min(30rem, 100% - 1.5rem);
+  margin-inline: auto;
 }
 
 .site-search input {
@@ -311,6 +316,13 @@ nav ul {
   border-radius: 0.6rem;
   background: var(--paper);
   color: var(--ink);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);
+}
+
+/* Inside the box: it floats over light and dark pages alike. */
+.site-search input:focus-visible {
+  outline-color: var(--link);
+  outline-offset: -3px;
 }
 
 .site-search input::placeholder {
@@ -319,11 +331,11 @@ nav ul {
 
 .site-results {
   position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
   box-sizing: border-box;
   width: 100%;
-  max-height: 70svh;
+  max-height: calc(100svh - var(--header) - var(--dock) - 0.5rem);
   padding: 0.35rem;
   overflow: auto;
 }
@@ -374,7 +386,7 @@ nav ul {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 2rem;
-  padding: 1.5rem 1.25rem 2rem;
+  padding: 1.5rem 1.25rem calc(1rem + var(--dock));
   background: var(--sea);
   color: var(--chalk);
   font-size: 0.875rem;
@@ -408,6 +420,7 @@ nav ul {
   .site-header .nav-menu {
     display: flex;
     gap: 0.75rem;
+    margin-left: auto;
   }
 
   .site-header {
@@ -424,27 +437,6 @@ nav ul {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  /* The whole placeholder fits beside the menu button. */
-  .site-search input {
-    padding-inline: 0.6rem;
-  }
-
-  .site-search input::placeholder {
-    font-size: 0.8125rem;
-    text-overflow: ellipsis;
-  }
-
-  /* The list spans the screen, not only the box. */
-  .site-search {
-    position: static;
-  }
-
-  .site-results {
-    top: var(--header);
-    right: 0.5rem;
-    width: calc(100% - 1rem);
   }
 }
 
@@ -747,7 +739,7 @@ summary {
   top: 100%;
   inset-inline: 0;
   display: block;
-  max-height: calc(100svh - var(--header) - 7rem);
+  max-height: calc(100svh - var(--header) - var(--dock) - 3.5rem);
   overflow-y: auto;
   margin: 0;
   padding: 0.25rem 0.5rem;
@@ -823,7 +815,7 @@ summary {
 /* The flat map starts under the chapter bar. */
 .stage > svg {
   top: 6.5rem;
-  height: calc(100% - 7.5rem);
+  height: calc(100% - 6.5rem - var(--dock));
   border-radius: 0;
 }
 
@@ -840,7 +832,7 @@ summary {
   box-sizing: border-box;
   min-height: calc(100svh - var(--header));
   /* Narrow screens: the card starts in the lower half, so the map shows above it. */
-  padding: 50svh 0.75rem 1rem;
+  padding: 50svh 0.75rem var(--dock);
   pointer-events: none;
 }
 
@@ -898,7 +890,7 @@ summary {
 @media (min-width: 700px) {
   .chapter {
     align-items: center;
-    padding: 5rem 1.5rem 2rem;
+    padding: 5rem 1.5rem var(--dock);
   }
 
   .controls nav {
@@ -909,7 +901,7 @@ summary {
     top: 4rem;
     left: 28rem;
     width: calc(100% - 29rem);
-    height: calc(100% - 5rem);
+    height: calc(100% - 4rem - var(--dock));
   }
 }
 
@@ -1245,7 +1237,7 @@ main ul.columns {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 5rem 1.25rem 1.25rem;
+  padding: 5rem 1.25rem var(--dock);
   background: var(--sea);
 }
 
@@ -1335,7 +1327,7 @@ main ul.columns {
 
 .atlas-key {
   right: 0.75rem;
-  bottom: 3.25rem;
+  bottom: calc(var(--dock) + 2.5rem);
   padding: 0.75rem 0.9rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1357,7 +1349,7 @@ main ul.columns {
 }
 
 .atlas-point {
-  bottom: 3.25rem;
+  bottom: calc(var(--dock) + 2.5rem);
   left: 0.75rem;
   padding: 0 0.9rem 0.9rem;
 }
@@ -1368,7 +1360,7 @@ main ul.columns {
 
 .atlas-status {
   position: absolute;
-  bottom: 0.75rem;
+  bottom: var(--dock);
   left: 0.75rem;
   z-index: 3;
   max-width: calc(100% - 1.5rem);
@@ -1405,6 +1397,7 @@ main ul.columns {
 .atlas-panel {
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-bottom: var(--dock);
   scrollbar-color: var(--line) var(--paper);
   background: var(--paper);
   color: var(--ink);
@@ -1412,7 +1405,7 @@ main ul.columns {
 }
 
 .atlas-body {
-  padding: 1.25rem 1.5rem 3rem;
+  padding: 1.25rem 1.5rem calc(2rem + var(--dock));
 }
 
 .atlas-controls {
