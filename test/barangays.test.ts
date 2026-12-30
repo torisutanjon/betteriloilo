@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { matchBarangays, townMoney, YEARS } from '../lib/barangays.ts';
+import { matchBarangays, normalise, townMoney, YEARS } from '../lib/barangays.ts';
 import type { Bucket, TownMoney } from '../lib/barangays.ts';
 import { readBudget } from '../lib/budget.ts';
 import { placeIds } from '../lib/infrastructure.ts';
@@ -28,7 +28,7 @@ const barangays: Record<string, string[]> = {
   Cabatuan: ['Tigbauan Road', 'Zone I Pob.', 'Zone X Pob.', 'Zone XI Pob.'],
   Carles: ['Bancal', 'Tinigban'],
   'San Miguel': ['Bgy. 1 Pob.', 'Bgy. 10', 'Bgy. 11 Pob.'],
-  Maasin: ['Tubang'],
+  Maasin: ['Tubang', 'Santa Rita'],
   Guimbal: ['Igcocolo'],
   Jordan: ['Manganese', 'Jamog'],
   Ajuy: ['Barrido'],
@@ -136,6 +136,14 @@ test('a station, a school or a town after a hyphen leaves one barangay', () =>
     ['Jordan', 'Concreting of Brgy. Jamog - Elementary School FMR, Brgy. Jamog', 'one', 'Jamog'],
     ['Jordan', 'Road, Barangay Jamog - Jordan, Iloilo', 'one', 'Jamog'],
   ]));
+
+test('Sta without a dot is Santa, but not before a station number', () => {
+  check([
+    ['Maasin', 'Building, Barangay Sta Rita', 'one', 'Santa Rita'],
+    ['Maasin', 'Road, Barangay Tubang, Maasin, Iloilo - Sta 0+000 - Sta 0+750', 'one', 'Tubang'],
+  ]);
+  for (const text of ['Sta. 1+000', 'Sta 1+000', 'Sta - 5+504']) assert.ok(!normalise(text).includes('santa'), text);
+});
 
 test('a qualifier after a name makes it an unlisted place', () =>
   check([
@@ -317,16 +325,16 @@ test('the live release adds up', { skip: readLive(dataDir)?.version !== '2026-12
   const money = new Map(units.map((u) => [u.name, townMoney(lines, u, places.areas)]));
   const sumOf = (pick: (m: TownMoney) => number): number => [...money.values()].reduce((t, m) => t + pick(m), 0);
 
-  // Santa Barbara: all 50 titles were read by hand.
+  // Santa Barbara: 50 titles were read by hand, the 51st by an AI agent.
   const santaBarbara = money.get('Santa Barbara')!;
   assert.deepEqual(santaBarbara.buckets, {
-    one: { centavos: 26_400_000_000, lines: 37 },
+    one: { centavos: 26_700_000_000, lines: 38 },
     several: { centavos: 25_458_700_000, lines: 5 },
     town: { centavos: 17_780_000_000, lines: 8 },
   });
-  assert.deepEqual(santaBarbara.total, { centavos: 69_638_700_000, lines: 50 });
+  assert.deepEqual(santaBarbara.total, { centavos: 69_938_700_000, lines: 51 });
   // All 44 units (43 in the province, and the City).
-  assert.equal(sumOf((m) => m.total.lines), 2238);
+  assert.equal(sumOf((m) => m.total.lines), 2239);
   assert.equal(sumOf((m) => m.twoTowns.length), 2); // one line, seen from two towns
   const ones = sumOf((m) => m.buckets.one.lines);
   console.log(

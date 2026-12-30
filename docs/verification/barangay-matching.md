@@ -4,16 +4,16 @@ Release `2026-12-29.4`. Enacted lines, 2022 to 2026. Made by `node pipeline/matc
 
 ## Hand check
 
-An AI agent, not a person, read 131 one-barangay titles against the matched barangay on 2026-12-29, from an earlier set of 1,190 matches: all 56 with no marker, all 20 with coordinates outside it, and every 20th of the other 1,114 (55), in town name order then page order. 131 read, 0 wrong. A later review found hyphenated titles wrongly placed. The rule was then tightened, which only removed matches (3), leaving 1,187; the reading was not repeated. It is a sample, not an error rate for all lines. It checks the name against the title, not where the work is, and does not check lines left unplaced.
+An AI agent, not a person, read 131 one-barangay titles against the matched barangay on 2026-12-29, from an earlier set of 1,190 matches: all 56 with no marker, all 20 with coordinates outside it, and every 20th of the other 1,114 (55), in town name order then page order. 131 read, 0 wrong. A later review found hyphenated titles wrongly placed. The rule was then tightened, which only removed matches (3), leaving 1,187; the reading was not repeated. It is a sample, not an error rate for all lines. It checks the name against the title, not where the work is, and does not check lines left unplaced. On 2026-12-30 "Sta" and "Sto" without a dot were read as Santa and Santo, which added 3 matches (1,190); an AI agent read those 3, 0 wrong.
 
 ## Lines per bucket
 
 | bucket | lines |
 | --- | --- |
-| one barangay | 1187 |
-| several barangays | 150 |
-| barangay not stated | 901 |
-| all | 2238 |
+| one barangay | 1190 |
+| several barangays | 151 |
+| barangay not stated | 898 |
+| all | 2239 |
 | naming two towns, in no bucket | 1 |
 
 ## Towns
@@ -35,7 +35,7 @@ Pesos, added up by BetterIloilo.
 | Cabatuan | 46 | 57% | 123,381,000 | 86,000,000 | 821,000,000 |
 | Calinog | 63 | 57% | 171,925,000 | 278,900,000 | 608,350,000 |
 | Carles | 61 | 90% | 501,395,000 | 0 | 145,300,000 |
-| City of Iloilo | 259 | 24% | 1,417,464,000 | 50,000,000 | 7,789,634,000 |
+| City of Iloilo | 259 | 24% | 1,422,464,000 | 50,000,000 | 7,784,634,000 |
 | City of Passi | 50 | 42% | 416,943,000 | 199,074,000 | 621,336,000 |
 | Concepcion | 48 | 79% | 303,137,000 | 10,000,000 | 85,800,000 |
 | Dingle | 17 | 24% | 65,000,000 | 15,000,000 | 122,500,000 |
@@ -49,11 +49,11 @@ Pesos, added up by BetterIloilo.
 | Leganes | 34 | 65% | 601,150,000 | 74,569,000 | 135,925,000 |
 | Lemery | 39 | 79% | 106,069,000 | 0 | 91,603,000 |
 | Leon | 63 | 83% | 592,700,000 | 15,000,000 | 222,800,000 |
-| Maasin | 56 | 52% | 153,400,000 | 68,275,000 | 879,800,000 |
+| Maasin | 56 | 54% | 156,600,000 | 68,275,000 | 876,600,000 |
 | Miagao | 102 | 15% | 178,783,000 | 198,216,000 | 2,040,411,000 |
 | Mina | 55 | 67% | 282,769,000 | 104,138,000 | 444,692,000 |
 | New Lucena | 10 | 80% | 36,550,000 | 0 | 15,300,000 |
-| Oton | 51 | 24% | 67,660,000 | 88,000,000 | 1,498,473,000 |
+| Oton | 51 | 24% | 67,660,000 | 113,000,000 | 1,473,473,000 |
 | Pavia | 34 | 41% | 147,200,000 | 15,000,000 | 506,576,000 |
 | Pototan | 87 | 64% | 795,074,000 | 191,672,000 | 1,001,330,000 |
 | San Dionisio | 30 | 73% | 230,000,000 | 15,000,000 | 85,250,000 |
@@ -61,7 +61,7 @@ Pesos, added up by BetterIloilo.
 | San Joaquin | 60 | 23% | 163,000,000 | 258,500,000 | 983,449,000 |
 | San Miguel | 27 | 44% | 71,000,000 | 325,306,000 | 90,344,000 |
 | San Rafael | 16 | 88% | 59,000,000 | 5,000,000 | 5,250,000 |
-| Santa Barbara | 50 | 74% | 264,000,000 | 254,587,000 | 177,800,000 |
+| Santa Barbara | 51 | 75% | 267,000,000 | 254,587,000 | 177,800,000 |
 | Sara | 59 | 85% | 212,500,000 | 0 | 450,300,000 |
 | Tigbauan | 55 | 45% | 211,000,000 | 140,000,000 | 904,982,000 |
 | Tubungan | 30 | 30% | 41,000,000 | 42,000,000 | 331,831,000 |
@@ -146,7 +146,6 @@ A barangay is marked in the title, but the line is not placed in one.
 - 2024 City of Iloilo `gaa-2024-395b559476edc3db` Installation of Signage - Warning, Advisory and Regulatory Signs, Pavement Markings, and Pedestrian Fencing along Mandurriao - Pakiad Road  ( S00084PN )  - K0006 + 511 - K0007 + 515, Barangay Calajunan, Iloilo City
 - 2023 City of Iloilo `gaa-2023-4bb3f8d7d72d12be` Jibao-an Flyover, Brgy. Jibao-an Norte, Mandurriao, Iloilo City
 - 2023 City of Iloilo `gaa-2023-0d50f2442755e7c8` Construction of Multipurpose Building, Brgy. Tanza Baybay, City Proper, Iloilo City
-- 2023 City of Iloilo `gaa-2023-06a212a8d5aa1a75` Construction of Roads, Brgy. Sto Nino Sur, Arevalo, Iloilo City
 - 2023 City of Iloilo `gaa-2023-80f4d9a279726965` Construction/Improvement of Multi-Purpose Bldg. (Pavilion) at Brgy. San Lorenzo, Lapuz, Iloilo City
 - 2022 City of Iloilo `gaa-2022-4bb3f8d7d72d12be` Jibao-an Flyover, Brgy. Jibao-an Norte, Mandurriao, Iloilo City
 - 2022 City of Iloilo `gaa-2022-575ed17fd74d438d` Construction of Multi-Purpose Building (Evacuation Facility), Barangay Esperanza, Iloilo City, Iloilo
@@ -183,11 +182,9 @@ A barangay is marked in the title, but the line is not placed in one.
 - 2022 Lemery `gaa-2022-56df9837f654d480` Construction of Multi-Purpose Building, Brgy. Poblacion Northwest Zone, Lemery, Iloilo
 - 2026 Maasin `gaa-2026-809ed85bfbe7a0cf` Construction (Completion) of Multi-Purpose Building of Barangay Mabriz, Maasin, Iloilo (10.889398, 122.430265)
 - 2025 Maasin `gaa-2025-74b22092502c7816` Rehabilitation of Multi-Purpose Building, Barangay Mabriz, Maasin, Iloilo
-- 2022 Maasin `gaa-2022-137cbddcee85242c` Construction (Completion) of Multi-Purpose Building, Barangay Sta Rita, Maasin, Iloilo
 - 2025 Miagao `gaa-2025-d42d2871a748a5be` Construction of Road including Facilites, Barangay Guibuangan, Miagao, Iloilo
 - 2024 Miagao `gaa-2024-7c434afc7368826a` Construction of Multi - Purpose Building  ( People's Center )  with Pavement, Barangay Poblacion, Miagao, Iloilo
 - 2023 Miagao `gaa-2023-1a71b7146373168a` Construction of Multi-Purpose Building (People's Center) with Pavement, Barangay Poblacion, Miagao, Iloilo
-- 2024 Oton `gaa-2024-27cdde2fc6fe1855` Concreting of Brgy. Sta Rita to Brgy. Sta Monica Road, Oton, Iloilo
 - 2025 Pavia `gaa-2025-578cf518cf0531e7` Construction of Multi-Purpose Building, Barangay Poblacion, Pavia, Iloilo
 - 2024 Pavia `gaa-2024-63f40338ee1192f8` Construction of Multi - Purpose Building, Barangay Poblacion  ( Pavia Legislative Building ) , Pavia, Iloilo
 - 2026 Pototan `gaa-2026-47e6604914bb2ddf` Construction of Road, Barangay Agmanaphao, Mina to Barangay Cahaguikican, Pototan, Iloilo - Station 0+000 - Station 1+340

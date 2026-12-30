@@ -7,7 +7,7 @@ export default function NotFound(): ReactElement {
     <main>
       <h1>{en.notFound.title}</h1>
       <p>
-        <Link href="/">{en.notFound.home}</Link>
+        <Link href="/" prefetch={false}>{en.notFound.home}</Link>
       </p>
     </main>
   );

@@ -39,7 +39,7 @@ export const fold = (text: string): string =>
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/\bsta\. barbara\b/g, 'santa barbara')
+    .replace(/\bsta\.? barbara\b/g, 'santa barbara')
     .replace(/\bmiag-ao\b/g, 'miagao');
 
 export function placesIn(title: string, areas: Area[]): string[] {

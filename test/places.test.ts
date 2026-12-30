@@ -68,7 +68,7 @@ test('the map links every unit and the City, in the drawing and in a list', () =
 
 test('every new page has the navigation links', () => {
   for (const path of ['index.html', 'places/index.html', 'places/0990100001/index.html', 'map/index.html']) {
-    const nav = /<nav\b[\s\S]*?<\/nav>/.exec(page(path))?.[0] ?? '';
+    const nav = (page(path).match(/<nav\b[\s\S]*?<\/nav>/g) ?? []).join('');
     for (const href of ['/', '/places/', '/map/', '/data/']) assert.ok(nav.includes(`href="${href}"`), `${path} ${href}`);
   }
 });
@@ -91,4 +91,26 @@ test('map paths handle multipolygons and put north at the top', async () => {
   assert.match(viewBox, /^0 0 \d+(\.\d+)? \d+(\.\d+)?$/);
   const [south, north] = [...paths[0].d.matchAll(/M[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1]));
   assert.ok(north < south);
+});
+
+test('map paths keep one decimal, which an 800 wide view cannot tell from two', async () => {
+  const { mapPaths } = await import('../lib/places.ts');
+  const { viewBox, paths } = mapPaths([
+    {
+      type: 'Feature',
+      properties: { psgc: '0990100000', name: 'A', type: 'municipality' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [122, 10],
+            [122.0317, 10],
+            [122.07, 10.0913],
+            [122, 10],
+          ],
+        ],
+      },
+    },
+  ]);
+  assert.doesNotMatch(`${viewBox} ${paths[0].d}`, /\.\d\d/);
 });

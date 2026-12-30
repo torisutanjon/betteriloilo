@@ -213,7 +213,7 @@ const BicamPage = z.object({
         house_php: z.number(),
         senate_php: z.number(),
         bicam_php: z.number(),
-        pdf_pages: z.partialRecord(z.enum(STAGES), z.string()).optional(),
+        pdf_pages: z.partialRecord(z.enum(STAGES), z.string().regex(/^https:\/\/budget-assets\.bettergov\.ph\//)).optional(),
       }),
     ),
   }),

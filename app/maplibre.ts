@@ -1,8 +1,24 @@
 import { toShapes } from '../lib/shapes.ts';
 import type { Shape } from '../lib/shapes.ts';
 
+// Resolves on the first sign that someone is using the page.
+export function firstUse(target: EventTarget, alreadyActive: boolean): Promise<void> {
+  if (alreadyActive) return Promise.resolve();
+  return new Promise((resolve) => {
+    const listening = new AbortController();
+    const used = (): void => {
+      listening.abort();
+      resolve();
+    };
+    for (const type of ['pointerdown', 'keydown', 'wheel', 'scroll', 'click'])
+      target.addEventListener(type, used, { capture: true, passive: true, signal: listening.signal });
+  });
+}
+
 // Loads MapLibre in the browser and points it at its worker file.
-export async function loadMapLibre(): Promise<typeof import('maplibre-gl')> {
+export async function loadMapLibre(now = false): Promise<typeof import('maplibre-gl')> {
+  // A visitor who tapped a link to get here, or asked for a place by URL, has already asked.
+  await firstUse(window, now || (navigator.userActivation?.hasBeenActive ?? false));
   const maplibre = await import('maplibre-gl');
   maplibre.setWorkerUrl(new URL('../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href);
   return maplibre;

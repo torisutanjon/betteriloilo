@@ -54,7 +54,7 @@ test('the total says what it may include and what it leaves out', () => {
 test('all three buckets are shown with their amounts', () => {
   for (const [label, amount] of [
     ['Names one barangay', '₱1,000.00'],
-    ['Names several barangays (shared, not split)', '₱2,000.00'],
+    ['Names more than one place (shared, not split)', '₱2,000.00'],
     ['Town-wide, or barangay not clearly stated', '₱4,000.00'],
   ])
     assert.ok(town.includes(`<div><dt>${label}</dt><dd>${amount}, 1 budget line</dd></div>`), label);
@@ -79,7 +79,7 @@ test('every line has its year, bucket and source link', () => {
   for (const r of lines) {
     assert.match(r, /href="https:\/\/example\.org\//);
     assert.match(r, /2025/);
-    assert.match(r, /Names one barangay|Names several barangays|Town-wide/);
+    assert.match(r, /Names one barangay|Names more than one place|Town-wide/);
   }
   assert.ok(row(lines, 'Synthetic hall').includes('covers 2 lines'));
 });

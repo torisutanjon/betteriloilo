@@ -25,7 +25,14 @@ export type Report = {
   results: Result[];
   checks: Record<string, Check>;
 };
-export type Options = { dir: string; adapters: Adapter[]; net: Net; accept?: string; now?: Date };
+export type Options = {
+  dir: string;
+  adapters: Adapter[];
+  registry?: Adapter[]; // every known adapter, run or not: their rights are applied too
+  net: Net;
+  accept?: string;
+  now?: Date;
+};
 
 const sha256 = (text: string | Buffer): string => createHash('sha256').update(text).digest('hex');
 
@@ -63,6 +70,9 @@ export function drift(prev: Omit<Records, 'layers'>, next: Omit<Records, 'layers
   const compared = (l: BudgetLine): unknown => [
     l.year,
     l.title,
+    l.agency,
+    l.program,
+    l.office,
     l.areaId,
     l.amounts.map(({ stage, measure }) => ({ stage, measure })),
   ];
@@ -248,12 +258,13 @@ export async function ingest(options: Options): Promise<Report> {
     if (dataset) {
       datasets.set(adapter.id, dataset);
       fresh = true;
-      continue;
     }
-    // A downgrade must not wait for a good run: the carried-forward files are withdrawn now.
-    const old = datasets.get(adapter.id);
-    if (old?.entry.rights.status === 'permitted' && adapter.rights.status !== 'permitted') {
-      datasets.set(adapter.id, { ...old, entry: { ...old.entry, rights: adapter.rights } });
+  }
+  // A downgrade must not wait for a good run: the carried-forward files are withdrawn now.
+  for (const { id, rights } of options.registry ?? adapters) {
+    const old = datasets.get(id);
+    if (old?.entry.rights.status === 'permitted' && rights.status !== 'permitted') {
+      datasets.set(id, { ...old, entry: { ...old.entry, rights } });
       fresh = true;
     }
   }

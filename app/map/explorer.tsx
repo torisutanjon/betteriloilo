@@ -231,7 +231,7 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
     const start = async (): Promise<void> => {
       // Any failure before the first load leaves the flat map in place.
       try {
-        const maplibre = await loadMapLibre();
+        const maplibre = await loadMapLibre(new URLSearchParams(window.location.search).has('place'));
         if (cancelled || !box.current) return;
         checkTiles(maplibre, tiles);
         const created = new maplibre.Map({
@@ -493,7 +493,13 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
                 <a href={`https://www.openstreetmap.org/${point.osmId}`}>{t.osm}</a>
               </p>
             )}
-            <button type="button" onClick={() => setPoint(null)}>
+            <button
+              type="button"
+              onClick={() => {
+                setPoint(null);
+                map.current?.getCanvas().focus();
+              }}
+            >
               {t.close}
             </button>
           </section>
@@ -542,6 +548,11 @@ export function Explorer({ units, holes, totals, tiles, children }: Props): Reac
                           <a href={`/data/public/${OVERLAYS[layer].path}`} download>
                             {t.download(t.layers[layer])}
                           </a>
+                        )}
+                        {isOverlay(layer) && layer !== 'barangays' && (
+                          <Link href={layer === 'culture' ? '/culture/' : '/transport/'} prefetch={false}>
+                            {t.list(t.layers[layer])}
+                          </Link>
                         )}
                         {isHazard(layer) && (
                           <Link href="/data/" prefetch={false}>

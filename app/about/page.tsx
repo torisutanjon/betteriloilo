@@ -29,10 +29,10 @@ export default function About(): ReactElement {
       </ul>
       <p>{t.codeLicence}</p>
       <p>
-        <Link href="/data/">{t.catalog}</Link>
+        <Link href="/data/" prefetch={false}>{t.catalog}</Link>
       </p>
       <p>
-        <Link href="/feedback/">{en.report}</Link>
+        <Link href="/feedback/" prefetch={false}>{en.report}</Link>
       </p>
     </main>
   );

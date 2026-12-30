@@ -8,7 +8,7 @@ import type { byYear, Metric } from '../../lib/town.ts';
 import { classOf } from './stage.ts';
 
 const BUCKETS: readonly Bucket[] = ['one', 'several', 'town'];
-const BUCKET_COLOURS: Record<Bucket, string> = { one: '#C9574F', several: '#0B5C6B', town: '#6F8AA3' };
+const BUCKET_COLOURS: Record<Bucket, string> = { one: '#C9574F', several: '#0066eb', town: '#8a95aa' };
 
 const short = (sum: Sum, metric: Metric): string =>
   metric === 'money' ? pesoShort(sum.centavos) : en.townMoney.count(sum.lines);

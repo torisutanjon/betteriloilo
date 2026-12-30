@@ -64,7 +64,7 @@ The map at `/map/` and the files `/map/towns/<code>.json` use the same sums. The
 A line is placed by the barangay names in its title, in one of three buckets:
 
 - **One barangay:** the title names one of the town's barangays and no other place. Only these add to a barangay's amount.
-- **Several barangays:** the line is shared, and gives no barangay money.
+- **More than one place:** several barangays, or one and a place that could not be matched. The line is shared, and gives no barangay money.
 - **Not stated:** no barangay, or a name that could not be settled. It counts for the town only.
 
 A word after a hyphen that is not a known barangay, station number, school or town leaves the line out of one barangay.

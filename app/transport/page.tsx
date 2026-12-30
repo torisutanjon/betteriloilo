@@ -80,7 +80,7 @@ export default function TransportPage(): ReactElement {
         {stops.map((s) => {
           const [cx, cy] = map.point(s.coordinates).split(' ');
           return (
-            <circle key={s.osmId} cx={cx} cy={cy} r={4} fill="#F2A93B" stroke="#0E1B2A">
+            <circle key={s.osmId} cx={cx} cy={cy} r={4} fill="#f58900" stroke="#08286e">
               <title>{s.name}</title>
             </circle>
           );
@@ -108,11 +108,16 @@ export default function TransportPage(): ReactElement {
       {classes.map((c) => (
         <section key={c.highway}>
           <h3>{t.highway[c.highway]}</h3>
-          <ul>
-            {c.names.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
+          {c.names.length > 0 && (
+            <details>
+              <summary>{t.roadCount(c.names.length)}</summary>
+              <ul className="columns">
+                {c.names.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       ))}
       <Provenance places={{ dataset: data.dataset, disclaimer: places.disclaimer }} />

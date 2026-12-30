@@ -60,7 +60,7 @@ export function mapPaths(units: Feature[]): {
   // Equirectangular: a degree of longitude is shorter than one of latitude.
   const squeeze = Math.cos((((minY + maxY) / 2) * Math.PI) / 180);
   const scale = WIDTH / ((maxX - minX) * squeeze);
-  const round = (n: number): number => Math.round(n * 100) / 100;
+  const round = (n: number): number => Math.round(n * 10) / 10;
   const point = ([x, y]: [number, number]): string =>
     `${round((x - minX) * squeeze * scale)} ${round((maxY - y) * scale)}`;
   return {

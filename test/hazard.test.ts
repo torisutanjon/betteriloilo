@@ -4,9 +4,11 @@ import test from 'node:test';
 import { PbfWriter } from 'pbf';
 import { hazards } from '../pipeline/adapters/hazard.ts';
 import { checkUrl } from '../pipeline/fetch.ts';
+import { en } from '../lib/strings.ts';
 import { allow } from '../pipeline/sources.ts';
 import type { Raw } from '../pipeline/types.ts';
 import { archive } from './pmtiles-fixture.ts';
+import { load } from './render.ts';
 
 // A tile with one polygon carrying one numeric property.
 const tile = (layerName: string, key: string, value: number): Buffer => {
@@ -122,4 +124,19 @@ test('the data page counts tiles instead of linking each one', () => {
   assert.doesNotMatch(html, /\.pbf/);
   assert.match(html, /href="\/data\/public\/hazards\.json"/);
   assert.ok(readFileSync(new URL('../.fixture-out/data/public/hazards/flood-100yr-10-858-478.pbf', import.meta.url)));
+});
+
+test('the hazards map writes one name per town, not one per island', async () => {
+  type Style = { sources: Record<string, unknown>; layers: { type: string; source?: string }[] };
+  const { style } = await load<{ style: (holes: []) => Style }>('../app/hazards/map.tsx');
+  const { layers, sources } = style([]);
+  // Point labels, filled from labels() once the shapes arrive.
+  assert.deepEqual(layers.filter((l) => l.type === 'symbol').map((l) => l.source), ['names']);
+  assert.ok(sources.names);
+});
+
+test('a lost hazards map is announced on its own', async () => {
+  type Status = { lost: boolean; hazard: 'landslide'; loading: boolean; incomplete: boolean };
+  const { statusOf } = await load<{ statusOf: (s: Status) => string }>('../app/hazards/map.tsx');
+  assert.equal(statusOf({ lost: true, hazard: 'landslide', loading: true, incomplete: false }), en.hazards.lost);
 });

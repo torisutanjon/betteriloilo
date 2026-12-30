@@ -13,7 +13,7 @@ const [command] = positionals;
 
 if (command === 'ingest' && positionals.length === 1) {
   const due = values.scheduled ? scheduled(adapters, readChecks(dir), new Date(), values.accept) : adapters;
-  const report = await ingest({ dir, adapters: due, net: { allow }, accept: values.accept });
+  const report = await ingest({ dir, adapters: due, registry: adapters, net: { allow }, accept: values.accept });
   console.log(JSON.stringify(report, null, 2));
   if (report.results.some((r) => r.status === 'failed' || r.status === 'quarantined')) process.exitCode = 1;
 } else if (command === 'rollback' && positionals.length === 1 && values.accept === undefined && !values.scheduled) {

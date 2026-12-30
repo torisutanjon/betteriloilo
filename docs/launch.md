@@ -16,6 +16,8 @@ Nothing here has been done. Nothing is deployed, no message is sent, and hosting
 - [ ] Build reproduced from a fresh clone: `yarn install --frozen-lockfile`, restore or ingest `data/`, `yarn build`
 - [ ] Take-down rehearsed
 - [ ] Production checked after publishing: pages, downloads, `/data/release.json`, a hazard tile
+- [ ] Host sets `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and HSTS (GitHub Pages cannot set custom headers)
+- [ ] Private vulnerability reporting, Dependabot alerts and a branch ruleset are on
 
 ## Data manifest review
 

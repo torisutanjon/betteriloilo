@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
@@ -25,4 +26,20 @@ test('a build without data says so and keeps the 404 page', { skip: withData }, 
     assert.match(html, /No data release is included in this build\./, page);
   }
   assert.ok(readFileSync(new URL('../out/404.html', import.meta.url), 'utf8'));
+});
+
+test('every page has a content security policy that allows only its own scripts', () => {
+  for (const page of ['index.html', 'map/index.html', 'hazards/index.html', '404.html', 'search/index.html']) {
+    const html = readFileSync(new URL(`../out/${page}`, import.meta.url), 'utf8');
+    const metas = [...html.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"\/>/g)];
+    assert.equal(metas.length, 1, page);
+    assert.ok(metas[0].index < html.indexOf('<script'), page);
+    const policy = metas[0][1];
+    const scriptSrc = policy.split('; ').find((d) => d.startsWith('script-src '))!;
+    assert.doesNotMatch(scriptSrc, /unsafe-inline|unsafe-eval/, page);
+    const inline = [...html.matchAll(/<script\b(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+    assert.ok(inline.length > 0, page);
+    for (const [, code] of inline)
+      assert.ok(scriptSrc.includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`), page);
+  }
 });

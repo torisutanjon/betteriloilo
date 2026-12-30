@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactElement, ReactNode } from 'react';
 import { en } from '../lib/strings.ts';
 import './globals.css';
+import { BackToResults } from './back-to-results.tsx';
 import { Header } from './header.tsx';
 
 // Downloaded at build and served by us.
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
         </a>
         <Header />
         <div id="main" tabIndex={-1}>
+          <BackToResults />
           {children}
         </div>
         <footer className="site-footer">
@@ -30,7 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
           <ul>
             {(['data', 'about', 'feedback'] as const).map((key) => (
               <li key={key}>
-                <Link href={`/${key}/`}>{en.nav[key]}</Link>
+                <Link href={`/${key}/`} prefetch={false}>{en.nav[key]}</Link>
               </li>
             ))}
           </ul>
