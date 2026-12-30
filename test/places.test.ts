@@ -92,3 +92,25 @@ test('map paths handle multipolygons and put north at the top', async () => {
   const [south, north] = [...paths[0].d.matchAll(/M[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1]));
   assert.ok(north < south);
 });
+
+test('map paths keep one decimal, which an 800 wide view cannot tell from two', async () => {
+  const { mapPaths } = await import('../lib/places.ts');
+  const { viewBox, paths } = mapPaths([
+    {
+      type: 'Feature',
+      properties: { psgc: '0990100000', name: 'A', type: 'municipality' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [122, 10],
+            [122.0317, 10],
+            [122.07, 10.0913],
+            [122, 10],
+          ],
+        ],
+      },
+    },
+  ]);
+  assert.doesNotMatch(`${viewBox} ${paths[0].d}`, /\.\d\d/);
+});
