@@ -403,8 +403,11 @@ export const en = {
     failed: "This town's budget lines did not load.",
   },
   story: {
-    skip: 'Skip the story: open the map',
+    skip: 'Skip the story',
     chapters: 'Chapters',
+    previous: 'Previous',
+    next: 'Next',
+    position: (title: string, n: number, total: number): string => `${title}, ${n} of ${total}`,
     pause: 'Pause motion',
     resume: 'Resume motion',
     overview: 'Flat map of Iloilo',

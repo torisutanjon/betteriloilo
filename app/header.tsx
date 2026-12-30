@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import type { ReactElement } from 'react';
 import { en } from '../lib/strings.ts';
+import { useDismiss } from './dismiss.ts';
 import { SiteSearch } from './site-search.tsx';
 
 // Every page, for both layouts. The map is a direct link before the groups.
@@ -34,24 +35,7 @@ export function Header(): ReactElement {
   );
   const link = (key: keyof typeof en.nav): ReactElement => <li key={key}>{anchor(key)}</li>;
 
-  // Escape and a click elsewhere close the open dropdown.
-  useEffect(() => {
-    const close = (event: Event): void => {
-      const open = bar.current?.querySelector<HTMLDetailsElement>('details[open]');
-      if (!open) return;
-      if (event instanceof KeyboardEvent) {
-        if (event.key !== 'Escape') return;
-        if (open.contains(document.activeElement)) open.querySelector('summary')?.focus();
-      } else if (open.contains(event.target as Node)) return;
-      open.open = false;
-    };
-    document.addEventListener('keydown', close);
-    document.addEventListener('pointerdown', close);
-    return () => {
-      document.removeEventListener('keydown', close);
-      document.removeEventListener('pointerdown', close);
-    };
-  }, []);
+  useDismiss(bar);
 
   return (
     <header className="site-header">

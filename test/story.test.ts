@@ -234,3 +234,20 @@ test('each town on the flat story map links to it on the explorer', () => {
   for (const psgc of ['0990100000', '0991000000'])
     assert.match(stage, new RegExp(`<a[^>]*href="/map/\\?place=${psgc}"[^>]*><title>[^<]+</title><path `));
 });
+
+test('the chapter bar shows one chapter, with its neighbours and the full list behind it', () => {
+  const html = readFileSync(new URL('index.html', site), 'utf8')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+    .replaceAll('<!-- -->', '');
+  const nav = /<nav\b[^>]*aria-label="Chapters"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
+  const link = (name: string): string => new RegExp(`<a[^>]*>${name}</a>`).exec(nav)?.[0] ?? '';
+  // The first chapter has nothing before it; the link holds its place.
+  assert.match(link(en.story.previous), /style="visibility:hidden"/);
+  assert.match(link(en.story.next), /href="#discover"/);
+  assert.doesNotMatch(link(en.story.next), /visibility/);
+  // <details> opens without JavaScript.
+  const title = en.story.position(en.story.scenes.where.title, 1, 10);
+  assert.match(nav, new RegExp(`<details[^>]*><summary>${title}</summary><ul>`));
+  assert.equal(/<ul>[\s\S]*<\/ul>/.exec(nav)?.[0].match(/<li>/g)?.length, 10);
+  assert.match(nav, /<a[^>]*href="#where"[^>]*aria-current="true"/);
+});
