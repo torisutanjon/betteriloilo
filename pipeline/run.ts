@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { Bundle, Snapshot } from '../lib/schemas.ts';
@@ -8,7 +8,7 @@ import { download } from './fetch.ts';
 import type { Net } from './fetch.ts';
 import { findRaw, publish, readChecks, readCurrent, rolledBack, saveRaw, writeAtomic } from './store.ts';
 import type { Check, Current, Dataset } from './store.ts';
-import type { Adapter, Records } from './types.ts';
+import type { Adapter, Records, Target } from './types.ts';
 
 export type Result = {
   dataset: string;
@@ -107,6 +107,15 @@ function previousReasons(previous: Dataset, next: Bundle, max: number): string[]
   return [...missing, ...layers, ...drift(prev, next, max)];
 }
 
+// A file target reads only a committed, pinned input: never another path on this machine.
+function readInput({ file, sha256: pinned, maxBytes }: Target & { file: NonNullable<Target['file']> }): Buffer {
+  if (pinned === null || !/^pipeline\/inputs\/[a-z0-9-]+\.csv$/.test(file.path))
+    throw new Error(`not a pinned file in pipeline/inputs/: ${file.path}`);
+  const body = readFileSync(new URL(`../${file.path}`, import.meta.url));
+  if (body.length > maxBytes) throw new Error(`body over ${maxBytes} bytes at ${file.path}`);
+  return body;
+}
+
 async function ingestOne(
   { dir, net, accept, now = new Date() }: Options,
   adapter: Adapter,
@@ -144,10 +153,16 @@ async function ingestOne(
     const raws = [];
     const queue = [...targets];
     for (const target of queue) {
-      const prior = findRaw(dir, adapter.source.id, target.url);
-      const got = await download(target, prior?.etag ?? null, net);
+      const { file } = target;
+      const prior = file ? null : findRaw(dir, adapter.source.id, target.url);
+      const got = file
+        ? { body: readInput({ ...target, file }), etag: null }
+        : await download(target, prior?.etag ?? null, net);
       // download() only answers not-modified when an etag was sent, so prior exists.
-      const raw = got === 'not-modified' ? prior! : saveRaw(dir, adapter.source.id, target, got, now);
+      const raw =
+        got === 'not-modified'
+          ? prior!
+          : saveRaw(dir, adapter.source.id, target, got, file ? new Date(file.retrievedAt) : now);
       if (target.sha256 !== null && raw.sha256 !== target.sha256)
         return quarantine([`sha256 ${raw.sha256} is not the pinned ${target.sha256}`]);
       raws.push(raw);

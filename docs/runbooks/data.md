@@ -12,7 +12,7 @@ A scheduled run checks a source when it was never checked, its last check failed
 |---|---|
 | `budget-2027-proposed`, `irrigation` | 7 |
 | `budget-gaa`, `culture`, `transport` | 28 |
-| `boundaries`, `hazards`, `earthquakes` | 90 |
+| `boundaries`, `hazards`, `earthquakes`, `typhoons` | 90 |
 | `population-2024` | 90, but never run: its rights are `unverified` |
 
 A run with `accept` checks every permitted dataset.

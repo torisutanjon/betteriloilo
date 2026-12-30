@@ -12,6 +12,7 @@ The [MIT licence](LICENSE) covers the code. It does not cover data. Each item of
 | Population fixture [population-2024.json](test/fixtures/population-2024.json), two areas | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. |
 | Population fixture [psgc-mirror.csv](test/fixtures/psgc-mirror.csv), header and two rows | Philippine Statistics Authority, 2024 Census of Population (as of 1 July 2024), via the philippines-psgc-shapefiles mirror (MIT) | PSA population terms NOT VERIFIED | Do not treat as cleared for reuse. |
 | Budget fixtures [budget-gaa.json](test/fixtures/budget-gaa.json) and [budget-2027.json](test/fixtures/budget-2027.json), a few rows | BetterGov.ph Budget API, retrieved 2026-12-25 | CC BY 4.0, with attribution | Trimmed: see [budget](docs/data-sources/budget.md). |
+| Typhoon tracks [ibtracs-iloilo.csv](pipeline/inputs/ibtracs-iloilo.csv) and the `typhoons` dataset made from it: [recorded tracks](docs/data-sources/typhoons.md) | IBTrACS v04r01, NOAA National Centers for Environmental Information, downloaded 2026-12-30 | Not a named licence: "full and open access", "open for distribution to contribute to global tropical cyclone research"; commercial use under WMO Resolution 40 | International Best Track Archive for Climate Stewardship (IBTrACS), version 04r01, NOAA NCEI, doi:10.25921/82ty-9e16. Selected and reshaped. |
 
 ## Downloaded at build, not committed
 
