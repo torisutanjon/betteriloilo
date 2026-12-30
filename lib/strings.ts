@@ -8,7 +8,7 @@ export const en = {
   navLabel: 'Main',
   nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', hazards: 'Hazards', data: 'Data', about: 'About', feedback: 'Feedback' },
   menu: 'Menu',
-  navGroups: { explore: 'Explore', money: 'Money', ground: 'On the ground', project: 'This project' },
+  navGroups: { money: 'Money', places: 'Places', hazards: 'Hazards', about: 'About' },
   siteSearch: {
     label: 'Search this site',
     placeholder: 'Search a topic or place',

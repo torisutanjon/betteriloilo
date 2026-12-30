@@ -144,6 +144,7 @@ nav ul {
 
 .site-header nav > a,
 .nav-main a,
+.nav-main summary,
 #site-menu a,
 .site-header button {
   display: inline-flex;
@@ -152,18 +153,21 @@ nav ul {
 }
 
 .site-header nav > a,
-.nav-main a {
+.nav-main > li > a,
+.nav-main summary {
   color: var(--chalk);
   font-weight: 600;
   text-decoration: none;
 }
 
 .site-header nav > a:hover,
-.nav-main a:hover {
+.nav-main a:hover,
+.nav-main summary:hover {
   text-decoration: underline;
 }
 
-.nav-main a[aria-current] {
+.nav-main > li > a[aria-current],
+.nav-main summary[aria-current] {
   text-decoration: underline 3px var(--teal);
   text-underline-offset: 0.45em;
 }
@@ -177,6 +181,52 @@ nav ul {
 
 .nav-main {
   margin: 0;
+}
+
+.nav-main summary {
+  gap: 0.4rem;
+  padding-top: 0;
+  cursor: pointer;
+}
+
+.nav-main summary::after {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  margin-top: -0.2em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.nav-main details {
+  position: relative;
+}
+
+.nav-main details ul {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  display: grid;
+  gap: 0;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+}
+
+.nav-main details a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-main details a[aria-current] {
+  font-weight: 800;
+}
+
+/* Phones only: the desktop bar holds these. */
+.site-header .nav-menu {
+  display: none;
 }
 
 .site-header .menu-button {
@@ -195,6 +245,7 @@ nav ul {
 }
 
 #site-menu,
+.nav-main details ul,
 .site-results {
   border: 1px solid var(--rule);
   border-radius: 0.75rem;
@@ -204,6 +255,7 @@ nav ul {
 }
 
 #site-menu :focus-visible,
+.nav-main details ul :focus-visible,
 .site-results :focus-visible {
   outline-color: var(--link);
 }
@@ -213,8 +265,8 @@ nav ul {
   box-sizing: border-box;
   position: fixed;
   inset: var(--header) 1rem auto auto;
-  grid-template-columns: repeat(2, minmax(9rem, 1fr));
-  gap: 1rem 2rem;
+  grid-template-columns: repeat(2, minmax(8rem, 1fr));
+  gap: 1rem;
   max-width: calc(100% - 2rem);
   max-height: calc(100svh - var(--header) - 1rem);
   margin: 0;
@@ -351,6 +403,11 @@ nav ul {
 
   .nav-main {
     display: none;
+  }
+
+  .site-header .nav-menu {
+    display: flex;
+    gap: 0.75rem;
   }
 
   .site-header {
