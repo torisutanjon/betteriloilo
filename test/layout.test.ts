@@ -16,3 +16,10 @@ test('the search page starts its footer below the fold, so arriving results do n
   assert.match(read('../app/search/page.tsx'), /<main className="search-page">/);
   assert.match(css, /\.search-page \{\s*align-content: start;\s*min-height: calc\(100svh - var\(--header\)\);\s*\}/);
 });
+
+test('a narrow map holds the panel space only until the panel mounts, and only with scripts', () => {
+  assert.match(
+    css,
+    /@media \(max-width: 899px\) and \(scripting: enabled\) \{\s*\.atlas\[data-panel='false'\] \{\s*min-height: 100svh;/,
+  );
+});

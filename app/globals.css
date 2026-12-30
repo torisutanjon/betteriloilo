@@ -1640,6 +1640,13 @@ main ul.columns {
   }
 }
 
+/* The panel mounts with the scripts: hold its place so the text below does not jump. */
+@media (max-width: 899px) and (scripting: enabled) {
+  .atlas[data-panel='false'] {
+    min-height: 100svh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .atlas-frame * {
     transition: none !important;
