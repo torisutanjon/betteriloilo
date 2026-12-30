@@ -7,13 +7,14 @@ import { readBudget } from '../../../lib/budget.ts';
 import { day } from '../../../lib/format.ts';
 import { readPlaces } from '../../../lib/places.ts';
 import type { Places } from '../../../lib/places.ts';
-import { km, RADIUS_KM } from '../../../lib/region.ts';
+import { km, kmToTrack, RADIUS_KM } from '../../../lib/region.ts';
 import type { Area } from '../../../lib/schemas.ts';
 import { centre, toShapes } from '../../../lib/shapes.ts';
 import { en } from '../../../lib/strings.ts';
 import { dataDir } from '../../../pipeline/store.ts';
 import { readQuakes } from '../../earthquakes/read.ts';
 import { Provenance } from '../../provenance.tsx';
+import { readTyphoons } from '../../typhoons/read.ts';
 import { Money } from './money.tsx';
 
 type Props = { params: Promise<{ psgc: string }> };
@@ -64,6 +65,25 @@ function Earthquakes({ places, area }: { places: Places; area: Area }): ReactEle
   );
 }
 
+function Typhoons({ places, area }: { places: Places; area: Area }): ReactElement | null {
+  const data = readTyphoons(dataDir);
+  const unit = toShapes(places.units).find((s) => s.psgc === area.psgc.code);
+  if (!data || !unit) return null;
+  const at = centre(unit.polygons);
+  const near = data.storms.filter((s) => kmToTrack(at, s.line) <= RADIUS_KM);
+  const latest = near.at(-1);
+  const t = en.typhoons;
+  return (
+    <p>
+      {t.near(near.length, day(data.storms[0].date).slice(0, 4))}
+      {latest && ` ${t.latest(t.named(latest.name), day(latest.date))}`}{' '}
+      <Link href={`/typhoons/?place=${area.psgc.code}`} prefetch={false}>
+        {t.all}
+      </Link>
+    </p>
+  );
+}
+
 export default async function PlacePage(props: Props): Promise<ReactElement> {
   const found = await find(props);
   if (!found)
@@ -105,6 +125,7 @@ export default async function PlacePage(props: Props): Promise<ReactElement> {
         </p>
       )}
       {isTown(area) && <Earthquakes places={places} area={area} />}
+      {isTown(area) && <Typhoons places={places} area={area} />}
       {money && <Money name={area.name} money={money} byTitle={area.id !== 'iloilo-city'} />}
       {children.length > 0 && (
         <>

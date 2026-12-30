@@ -24,6 +24,7 @@ const ALSO: Partial<Record<Page, string>> = {
   transport: 'buses jeepneys ferries ports highways',
   hazards: 'typhoons disasters floods baha noah',
   earthquakes: 'lindol quakes seismic magnitude epicentre',
+  typhoons: 'bagyo typhoon storm path',
   data: 'downloads sources licences',
   feedback: 'contact corrections',
 };
@@ -39,6 +40,7 @@ const DETAIL: Record<Page, string> = {
   transport: en.transport.title,
   hazards: en.hazards.title,
   earthquakes: en.earthquakes.title,
+  typhoons: en.typhoons.title,
   data: 'Data catalog',
   about: en.aboutPage.title,
   feedback: en.feedback.title,
@@ -73,6 +75,7 @@ function pageText(): Record<Page, string[]> {
     transport: [...strings(en.transport), ...named(stops), ...roads.flatMap((r) => r.name ?? [])],
     hazards: strings(en.hazards),
     earthquakes: strings(en.earthquakes),
+    typhoons: strings(en.typhoons),
     data: (readLive(dataDir)?.datasets ?? []).map((d) => d.title),
     about: strings(en.aboutPage),
     feedback: strings(en.feedback),

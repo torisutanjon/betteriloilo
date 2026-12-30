@@ -491,6 +491,14 @@ select {
   stroke: var(--chalk);
 }
 
+.map polyline.track {
+  fill: none;
+  stroke: #f58900;
+  stroke-opacity: 0.5;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
 .map .ring {
   fill: none;
   stroke: var(--chalk);

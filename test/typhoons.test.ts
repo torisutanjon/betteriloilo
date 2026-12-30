@@ -54,7 +54,8 @@ test('one line per storm, with times and winds; a blank wind is null, never 0', 
 test('a bad file is refused', () => {
   assert.throws(() => typhoons.parse([{ body: Buffer.from(csv([row()], COLUMNS.slice(1))) } as Raw]), /SID/);
   assert.throws(() => featuresOf([row()]), /2000001N10122/);
-  for (const extra of [{ LAT: '' }, { LON: 'x' }, { TOKYO_WIND: 'x' }, { ISO_TIME: 'x' }])
+  const bad: Record<string, string>[] = [{ LAT: '' }, { LON: 'x' }, { TOKYO_WIND: 'x' }, { ISO_TIME: 'x' }];
+  for (const extra of bad)
     assert.throws(() => featuresOf([row(), row({ ...later, ...extra })]), JSON.stringify(extra));
 });
 

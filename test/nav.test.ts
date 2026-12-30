@@ -10,7 +10,7 @@ const hrefs = (html: string): string[] => [...html.matchAll(/href="([^"]*)"/g)].
 const groups = [
   '/budget/', '/infrastructure/', '/agriculture/',
   '/places/', '/culture/', '/transport/',
-  '/hazards/', '/earthquakes/',
+  '/hazards/', '/earthquakes/', '/typhoons/',
   '/data/', '/about/', '/feedback/',
 ];
 

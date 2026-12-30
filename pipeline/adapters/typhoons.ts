@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { REGION } from '../../lib/region.ts';
-import { COLUMNS } from '../ibtracs.ts';
 import type { Adapter } from '../types.ts';
 import { parseCsv } from './psgc-mirror.ts';
 
@@ -16,6 +15,7 @@ const LICENCE =
 const CREDIT =
   'International Best Track Archive for Climate Stewardship (IBTrACS), version 04r01, NOAA National Centers for Environmental Information, doi:10.25921/82ty-9e16. Selected and reshaped.';
 
+export const COLUMNS = ['SID', 'SEASON', 'NAME', 'ISO_TIME', 'NATURE', 'LAT', 'LON', 'TRACK_TYPE', 'TOKYO_WIND', 'TOKYO_PRES'] as const;
 export type Row = Record<(typeof COLUMNS)[number], string>;
 
 // What the layer holds for one storm: each list has one entry per point of its line.

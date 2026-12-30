@@ -1,6 +1,7 @@
 // Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts, test/places.test.ts
 // test/budget-page.test.ts
-// test/infrastructure-page.test.ts, test/irrigation.test.ts, test/osm.test.ts, test/hazard.test.ts and test/earthquakes-page.test.ts.
+// test/infrastructure-page.test.ts, test/irrigation.test.ts, test/osm.test.ts, test/hazard.test.ts, test/earthquakes-page.test.ts
+// and test/typhoons-page.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -316,6 +317,34 @@ const earthquakes = dataset('earthquakes', 'permitted', {
 });
 earthquakes.entry.rights.licence = 'U.S. public domain (USGS); events marked ISC-GEM: CC BY-SA 3.0';
 
+// Synthetic storm tracks: the first and last pass the synthetic town between their points.
+const storm = (sid: string, name: string | null, date: string, winds: (number | null)[], coordinates: [number, number][]): object => ({
+  type: 'Feature',
+  properties: {
+    sid,
+    season: Number(date.slice(0, 4)),
+    name,
+    times: winds.map((_, i) => `${date}T0${i}:00:00Z`),
+    winds,
+    pressures: winds.map(() => null),
+    natures: winds.map(() => 'TS'),
+  },
+  geometry: { type: 'LineString', coordinates },
+});
+const tracks = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    storm('1950001N10122', 'SYNTHOLD', '1950-01-02', [null, null], [[121, 10.75], [124, 10.75]]),
+    storm('2010001N12124', 'SYNTHFAR', '2010-01-02', [80, 70], [[124, 12.9], [124.4, 12.9]]),
+    storm('2020001N10122', 'UNNAMED', '2020-03-04', [40, 30, 90], [[124, 10.9], [121, 10.9], [119, 10.9]]),
+  ],
+});
+const typhoons = dataset('typhoons', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: [layer('typhoons', tracks)],
+});
+
 const dir = mkdtempSync(join(tmpdir(), 'bilo-site-'));
 try {
   publish(
@@ -332,6 +361,7 @@ try {
       { ...transport, layers: transportLayers },
       { ...hazards, layers: tiles },
       { ...earthquakes, layers: { earthquakes: quakes } },
+      { ...typhoons, layers: { typhoons: tracks } },
     ],
     new Date('2026-01-05T00:00:00Z'),
   );

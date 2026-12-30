@@ -6,8 +6,8 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { REGION } from '../lib/region.ts';
 import { parseCsv } from './adapters/psgc-mirror.ts';
+import { COLUMNS } from './adapters/typhoons.ts';
 
-export const COLUMNS = ['SID', 'SEASON', 'NAME', 'ISO_TIME', 'NATURE', 'LAT', 'LON', 'TRACK_TYPE', 'TOKYO_WIND', 'TOKYO_PRES'] as const;
 const MAIN = ['main', 'PROVISIONAL', 'US-PROVISIONAL'];
 const SPUR = ['spur-merge', 'spur-split', 'spur-other'];
 const MARGIN = 3; // degrees around REGION
