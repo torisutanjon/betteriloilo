@@ -1655,6 +1655,11 @@ main ul.columns {
 }
 
 /* Search results, their pager and the way back to them. */
+.search-page {
+  align-content: start;
+  min-height: calc(100svh - var(--header));
+}
+
 .found li {
   margin-bottom: 0.75rem;
 }

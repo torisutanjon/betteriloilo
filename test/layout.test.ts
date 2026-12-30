@@ -11,3 +11,8 @@ test('the wide map gives the way back to results its height', () => {
     /@media \(min-width: 900px\) \{\s*#main:has\(> \.back-to-results\) \.atlas \{\s*height: calc\(100svh - var\(--header\) - 2\.75rem\);/,
   );
 });
+
+test('the search page starts its footer below the fold, so arriving results do not move it', () => {
+  assert.match(read('../app/search/page.tsx'), /<main className="search-page">/);
+  assert.match(css, /\.search-page \{\s*align-content: start;\s*min-height: calc\(100svh - var\(--header\)\);\s*\}/);
+});

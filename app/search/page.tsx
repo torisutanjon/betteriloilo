@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Search - BetterIloilo' };
 
 export default function SearchPage(): ReactElement {
   return (
-    <main>
+    <main className="search-page">
       <h1>{en.searchPage.title}</h1>
       <noscript>
         <p>
