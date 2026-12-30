@@ -3,7 +3,7 @@ import { boundaries } from './adapters/boundaries.ts';
 import { earthquakes } from './adapters/earthquakes.ts';
 import { hazards } from './adapters/hazard.ts';
 import { irrigation } from './adapters/irrigation.ts';
-import { culture, transport } from './adapters/osm.ts';
+import { culture, facilities, transport } from './adapters/osm.ts';
 import { psgcMirror } from './adapters/psgc-mirror.ts';
 import { typhoons } from './adapters/typhoons.ts';
 import type { Allowed } from './fetch.ts';
@@ -26,7 +26,7 @@ export const allow: Allowed[] = [
 ];
 
 // Registry first: an adapter with areasFrom needs that dataset.
-export const adapters: Adapter[] = [boundaries, psgcMirror, budgetGaa, budgetProposed, irrigation, culture, transport, hazards, earthquakes, typhoons];
+export const adapters: Adapter[] = [boundaries, psgcMirror, budgetGaa, budgetProposed, irrigation, culture, transport, facilities, hazards, earthquakes, typhoons];
 
 // How often a scheduled run checks each source.
 export const EVERY_DAYS: Record<string, number> = {
@@ -37,6 +37,7 @@ export const EVERY_DAYS: Record<string, number> = {
   irrigation: 7,
   culture: 28,
   transport: 28,
+  facilities: 28,
   hazards: 90,
   earthquakes: 90,
   typhoons: 90,

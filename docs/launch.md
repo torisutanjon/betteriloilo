@@ -21,7 +21,7 @@ Nothing here has been done. Nothing is deployed, no message is sent, and hosting
 
 ## Data manifest review
 
-Release `2026-12-29.4` (published 2026-12-29), the current local release. No release is deployed. Rights are as the release manifest states them. Review again if the release published differs.
+Release `2026-12-29.4` (published 2026-12-29), the local release when this was written; `facilities` was added in `2026-12-30.3`. No release is deployed. Rights are as the release manifest states them. Review again if the release published differs.
 
 | dataset | records | period | rights | licence | attribution | files | reviewed |
 |---|---|---|---|---|---|---|---|
@@ -32,6 +32,7 @@ Release `2026-12-29.4` (published 2026-12-29), the current local release. No rel
 | `irrigation` | 19 | 2026 | permitted | Public domain unless otherwise stated (statement on the NIA site) | National Irrigation Administration (NIA), NIA Flow | 2 | [ ] |
 | `culture` | 168 | 2026-10 | permitted | ODbL 1.0 | © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph | 2 | [ ] |
 | `transport` | 418 | 2026-10 | permitted | ODbL 1.0 | © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph | 3 | [ ] |
+| `facilities` | 1556 | 2026-10 | permitted | ODbL 1.0 | © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph | 5 | [ ] |
 | `hazards` | 420 | 2026-04 | permitted | ODbL 1.0 | Project NOAH and contributors; PMTiles packaging by BetterGov.ph | 73 | [ ] |
 
 ## Take-down

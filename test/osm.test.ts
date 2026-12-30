@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PbfWriter } from 'pbf';
-import { culture, transport } from '../pipeline/adapters/osm.ts';
+import { culture, facilities, transport } from '../pipeline/adapters/osm.ts';
 import { checkUrl } from '../pipeline/fetch.ts';
 import { allow } from '../pipeline/sources.ts';
 import type { Area } from '../lib/schemas.ts';
@@ -214,6 +214,98 @@ test('main roads are lines with only highway and name, joined by both', () => {
   );
   // Five decimals.
   assert.deepEqual(main[1].geometry.coordinates[0][0], [-180, 85.05113]);
+});
+
+const facilitiesOf = (...tiles: [string, Synthetic[]][]): Record<string, any[]> => {
+  const raws = archive(tiles.map(([name, features], i): [number, number, Buffer] => [Z12 + i, 1, tile(features, name)]));
+  const { layers = [] } = facilities.normalize(facilities.parse(raws), [{ id: 'snap' }] as never, registry);
+  return Object.fromEntries(
+    layers.map((l) => {
+      const collection = JSON.parse(String(l.text));
+      assert.equal(collection.licence, 'ODbL 1.0');
+      assert.match(collection.attribution, /OpenStreetMap contributors.*HOT/);
+      assert.equal(l.features, collection.features.length);
+      return [l.name, collection.features];
+    }),
+  );
+};
+const summary = (features: any[]): unknown[] =>
+  features.map((f) => [f.properties.osmId, f.properties.name, f.properties.kind, f.properties.areaId]);
+
+test('facilities reuse the pinned culture ranges under the same source and licence', () => {
+  assert.deepEqual(facilities.discover(), culture.discover());
+  assert.equal(facilities.source, culture.source);
+  assert.equal(facilities.rights, culture.rights);
+  assert.deepEqual([facilities.period, facilities.maxDrift, facilities.areasFrom], ['2026-10', 0, 'boundaries']);
+});
+
+test('keeps schools, health, police and fire stations of Iloilo, once each', () => {
+  const poi = (id: string, amenity: string, extra: Record<string, string> = {}): Synthetic =>
+    mapped(id, { amenity, ...extra });
+  const layers = facilitiesOf(
+    [
+      'points_of_interest',
+      [
+        poi('node/1', 'school'),
+        poi('node/2', 'kindergarten'),
+        poi('node/3', 'college'),
+        poi('node/4', 'university', { adm3_pcode: 'PH0603022' }),
+        poi('node/5', 'hospital'),
+        poi('node/6', 'clinic'),
+        poi('node/7', 'doctors'),
+        poi('node/8', 'health_post'),
+        { tags: { id: 'node/9', amenity: 'police', adm2_pcode: 'PH06030', adm3_pcode: 'PH0603001' } },
+        poi('node/10', 'fire_station'),
+        poi('node/20', 'pharmacy'),
+        poi('node/21', 'dentist'),
+        poi('node/22', 'school', { adm2_pcode: 'PH06079' }),
+        poi('node/23', 'police', { name: 'Synthetic Tanod Outpost' }),
+        poi('node/24', 'police', { name: 'Synthetic BATTALION Camp' }),
+      ],
+    ],
+    ['points_of_interest', [poi('node/1', 'school')]],
+    [
+      'health_facilities',
+      [
+        mapped('node/30', { healthcare: 'birthing_centre' }),
+        mapped('node/31', { healthcare: 'yes' }),
+        mapped('node/32', { healthcare: 'midwife' }),
+        mapped('node/33', { healthcare: 'laboratory' }),
+        mapped('node/34', { healthcare: 'hospital', amenity: 'pharmacy' }),
+      ],
+    ],
+    ['education_facilities', [poi('node/40', 'school')]],
+  );
+  assert.deepEqual(Object.keys(layers), ['schools', 'health', 'police', 'fire']);
+  const city = 'iloilo-city';
+  const town = 'psgc-0603001000';
+  const row = (n: number, kind: string, areaId = town, name = `Synthetic node/${n}`): unknown[] =>
+    [`node/${n}`, name, kind, areaId];
+  assert.deepEqual(summary(layers.schools), [
+    row(1, 'school'),
+    row(2, 'kindergarten'),
+    row(3, 'college'),
+    row(4, 'university', city),
+  ]);
+  assert.deepEqual(summary(layers.health), [
+    row(30, 'birthing_centre'),
+    row(31, 'health_facility'),
+    row(32, 'midwife'),
+    row(5, 'hospital'),
+    row(6, 'clinic'),
+    row(7, 'doctors'),
+    row(8, 'health_post'),
+  ]);
+  assert.deepEqual(summary(layers.police), [row(9, 'police', town, 'Unnamed')]);
+  assert.deepEqual(summary(layers.fire), [row(10, 'fire_station')]);
+  assert.deepEqual(Object.keys(layers.schools[0].properties), ['osmId', 'name', 'kind', 'areaId']);
+});
+
+test('a facility area is one approximate point, and an empty category has no layer', () => {
+  const ring: [number, number][] = [[0, 0], [4096, 0], [4096, 4096], [0, 4096]];
+  const layers = facilitiesOf(['points_of_interest', [{ ...mapped('way/2', { amenity: 'school' }), ring }]]);
+  assert.deepEqual(Object.keys(layers), ['schools']);
+  assert.equal(layers.schools[0].geometry.approximate, true);
 });
 
 // .fixture-out/ is built from synthetic data by test/fixture-site.ts.

@@ -105,6 +105,16 @@ function place(feature: VectorTileFeature, x: number, y: number): [number, numbe
   return [Math.round(lon * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6];
 }
 
+// One point per place, ordered by id.
+function pointFeatures(rows: Row[], registry: Area[]): object[] {
+  return rows
+    .toSorted((a, b) => (a.osmId < b.osmId ? -1 : 1))
+    .map(({ adm3, coordinates, approximate, ...row }) => {
+      const geometry = { type: 'Point', coordinates, ...(approximate && { approximate }) };
+      return { type: 'Feature', properties: Place.parse({ ...row, areaId: areaOf(adm3, registry) }), geometry };
+    });
+}
+
 export const culture: Adapter<Row> = {
   id: 'culture',
   title: 'Attractions and heritage sites in Iloilo mapped in OpenStreetMap',
@@ -149,12 +159,7 @@ export const culture: Adapter<Row> = {
   },
 
   normalize(rows, _snapshots, registry = []) {
-    const features = rows
-      .toSorted((a, b) => (a.osmId < b.osmId ? -1 : 1))
-      .map(({ adm3, coordinates, approximate, ...row }) => {
-        const geometry = { type: 'Point', coordinates, ...(approximate && { approximate }) };
-        return { type: 'Feature', properties: Place.parse({ ...row, areaId: areaOf(adm3, registry) }), geometry };
-      });
+    const features = pointFeatures(rows, registry);
     return { areas: [], observations: [], evidence: [], layers: [collection('culture-places', features)] };
   },
 };
@@ -250,13 +255,7 @@ export const transport: Adapter<TransportRow> = {
   },
 
   normalize(rows, _snapshots, registry = []) {
-    const terminals = rows
-      .flatMap((r) => ('terminal' in r ? [r.terminal] : []))
-      .toSorted((a, b) => (a.osmId < b.osmId ? -1 : 1))
-      .map(({ adm3, coordinates, approximate, ...row }) => {
-        const geometry = { type: 'Point', coordinates, ...(approximate && { approximate }) };
-        return { type: 'Feature', properties: Place.parse({ ...row, areaId: areaOf(adm3, registry) }), geometry };
-      });
+    const terminals = pointFeatures(rows.flatMap((r) => ('terminal' in r ? [r.terminal] : [])), registry);
     const roads = rows.flatMap((r) =>
       'road' in r
         ? [{ type: 'Feature', properties: Road.parse(r.road), geometry: { type: 'MultiLineString', coordinates: r.lines } }]
@@ -268,5 +267,105 @@ export const transport: Adapter<TransportRow> = {
       evidence: [],
       layers: [collection('terminals', terminals), collection('main-roads', roads)],
     };
+  },
+};
+
+export const FACILITIES = ['schools', 'health', 'police', 'fire'] as const;
+export type Category = (typeof FACILITIES)[number];
+
+const AMENITIES: Record<string, Category> = {
+  school: 'schools',
+  kindergarten: 'schools',
+  college: 'schools',
+  university: 'schools',
+  hospital: 'health',
+  clinic: 'health',
+  doctors: 'health',
+  health_post: 'health',
+  police: 'police',
+  fire_station: 'fire',
+};
+const HEALTHCARE = ['hospital', 'clinic', 'health_post', 'birthing_centre', 'midwife', 'yes'];
+// Village watch posts and army or police camps are not police stations.
+const NOT_A_STATION = /\b(tanod|battalion)\b/i;
+
+type FacilityRow = Row & { category: Category };
+type Found = { category: Category; kind: string } | null;
+
+// Each layer that holds facilities, and what a feature there counts as.
+const FACILITY_LAYERS: [string, (tags: VectorTileFeature['properties']) => Found][] = [
+  [
+    'points_of_interest',
+    (tags) => {
+      const kind = String(tags.amenity ?? '');
+      return Object.hasOwn(AMENITIES, kind) ? { category: AMENITIES[kind], kind } : null;
+    },
+  ],
+  // With an amenity it is judged as a point of interest.
+  [
+    'health_facilities',
+    (tags) => {
+      const kind = String(tags.healthcare ?? '');
+      if (tags.amenity || !HEALTHCARE.includes(kind)) return null;
+      return { category: 'health', kind: kind === 'yes' ? 'health_facility' : kind };
+    },
+  ],
+];
+
+export const facilities: Adapter<FacilityRow> = {
+  id: 'facilities',
+  title: 'Schools, health facilities, police and fire stations in Iloilo mapped in OpenStreetMap',
+  source: SOURCE,
+  rights: RIGHTS,
+  areasFrom: 'boundaries',
+  period: '2026-10',
+  coverage: 'Schools, health facilities, police and fire stations in Iloilo Province and Iloilo City',
+  gaps: [
+    'Volunteer-mapped: not an official list, and not checked on the ground by this project',
+    'Public and private facilities are mixed and not told apart',
+    'Only what OpenStreetMap volunteers have mapped: a missing place is not evidence that there is none',
+    'One facility can appear more than once, when it is mapped as more than one feature',
+    'Day care centres are sometimes tagged as schools',
+    'Pharmacies, dentists, laboratories, tanod outposts and evacuation centres are left out',
+    'Each facility is one point; for a mapped area it is an approximate centre',
+    'Export of 2026-10-13: later OpenStreetMap edits are not included',
+  ],
+  maxDrift: 0,
+
+  discover: () => targets(PARTS),
+
+  parse(raws) {
+    const found = new Map<string, FacilityRow>();
+    for (const { x, y, body } of tiles(raws, ZOOM)) {
+      const { layers } = new VectorTile(new PbfReader(body));
+      for (const [layer, facilityOf] of FACILITY_LAYERS)
+        for (let i = 0; i < (layers[layer]?.length ?? 0); i++) {
+          const feature = layers[layer].feature(i);
+          const tags = feature.properties;
+          const osmId = String(tags.id);
+          const facility = facilityOf(tags);
+          if (tags.adm2_pcode !== ILOILO || !facility || found.has(osmId)) continue;
+          const name = String(tags.name ?? '').trim() || 'Unnamed';
+          if (facility.category === 'police' && NOT_A_STATION.test(name)) continue;
+          found.set(osmId, {
+            osmId,
+            name,
+            ...facility,
+            adm3: String(tags.adm3_pcode),
+            coordinates: place(feature, x, y),
+            approximate: feature.type !== 1,
+          });
+        }
+    }
+    return [...found.values()];
+  },
+
+  normalize(rows, _snapshots, registry = []) {
+    // A layer must hold at least one feature.
+    const layers = FACILITIES.flatMap((name) => {
+      const features = pointFeatures(rows.filter((r) => r.category === name), registry);
+      return features.length > 0 ? [collection(name, features)] : [];
+    });
+    return { areas: [], observations: [], evidence: [], layers };
   },
 };
