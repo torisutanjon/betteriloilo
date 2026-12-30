@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
           <ul>
             {(['data', 'about', 'feedback'] as const).map((key) => (
               <li key={key}>
-                <Link href={`/${key}/`}>{en.nav[key]}</Link>
+                <Link href={`/${key}/`} prefetch={false}>{en.nav[key]}</Link>
               </li>
             ))}
           </ul>

@@ -33,7 +33,7 @@ export default function Home(): ReactElement {
           <p className="hero-lead">{en.hero.lead}</p>
           {places && mapPaths(places.units).paths.length > 0 && (
             <p>
-              <Link href="/map/" className="hero-button">
+              <Link href="/map/" className="hero-button" prefetch={false}>
                 {en.homeMap}
               </Link>
             </p>
@@ -58,8 +58,8 @@ export default function Home(): ReactElement {
         />
       )}
       <p className="home-links">
-        <Link href="/places/">{en.homePlaces}</Link>
-        <Link href="/data/">Browse the data catalog and downloads</Link>
+        <Link href="/places/" prefetch={false}>{en.homePlaces}</Link>
+        <Link href="/data/" prefetch={false}>Browse the data catalog and downloads</Link>
       </p>
       <Provenance places={places} />
     </main>

@@ -120,7 +120,7 @@ export function SiteSearch(): ReactElement {
             {found.length === 0 && places !== null && places !== 'failed' && <p>{t.none(query.trim())}</p>}
             {places === 'failed' && (
               <p>
-                {t.failed} <Link href="/places/">{en.homePlaces}</Link>
+                {t.failed} <Link href="/places/" prefetch={false}>{en.homePlaces}</Link>
               </p>
             )}
             <button type="submit">{t.all(query.trim())}</button>

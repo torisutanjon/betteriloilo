@@ -18,7 +18,7 @@ export function Header(): ReactElement {
   const path = usePathname();
   const link = (key: keyof typeof en.nav): ReactElement => (
     <li key={key}>
-      <Link href={`/${key}/`} aria-current={path.startsWith(`/${key}`) ? 'page' : undefined}>
+      <Link href={`/${key}/`} aria-current={path.startsWith(`/${key}`) ? 'page' : undefined} prefetch={false}>
         {en.nav[key]}
       </Link>
     </li>
@@ -26,7 +26,7 @@ export function Header(): ReactElement {
   return (
     <header className="site-header">
       <nav aria-label={en.navLabel}>
-        <Link href="/" className="brand">
+        <Link href="/" className="brand" prefetch={false}>
           <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
             <path fill="#ff4d00" d="M3 27 8 14l5 13z" />
             <path fill="#f9b866" d="M11 27 16 4l5 23z" />

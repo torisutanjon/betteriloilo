@@ -89,7 +89,7 @@ export default function DataCatalog(): ReactElement {
     <main>
       <h1>Data catalog</h1>
       <p>
-        <Link href="/feedback/">{en.report}</Link>
+        <Link href="/feedback/" prefetch={false}>{en.report}</Link>
       </p>
       {release === null ? (
         <p>No data release is included in this build.</p>

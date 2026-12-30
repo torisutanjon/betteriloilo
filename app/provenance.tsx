@@ -54,7 +54,7 @@ export function Provenance({ places }: { places: Pick<Places, 'dataset' | 'discl
       </dl>
       <Checked check={readChecks(dataDir)[places.dataset.id]} />
       <p>
-        <Link href="/feedback/">{en.report}</Link>
+        <Link href="/feedback/" prefetch={false}>{en.report}</Link>
       </p>
     </section>
   );

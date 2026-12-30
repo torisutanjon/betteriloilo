@@ -43,8 +43,8 @@ export default function MapPage(): ReactElement {
       {map && shapes && (
         <>
           <p>
-            {en.explorer.notOnMap} <Link href="/budget/">{en.explorer.budgetLink}</Link>,{' '}
-            <Link href="/agriculture/">{en.explorer.irrigationLink}</Link>.
+            {en.explorer.notOnMap} <Link href="/budget/" prefetch={false}>{en.explorer.budgetLink}</Link>,{' '}
+            <Link href="/agriculture/" prefetch={false}>{en.explorer.irrigationLink}</Link>.
           </p>
           <p>
             <a href="https://www.openstreetmap.org/copyright">{en.culture.attribution}</a> {en.culture.licence}

@@ -13,7 +13,7 @@ export default function SearchPage(): ReactElement {
       <h1>{en.searchPage.title}</h1>
       <noscript>
         <p>
-          {en.searchPage.noScript} <Link href="/places/">{en.homePlaces}</Link>
+          {en.searchPage.noScript} <Link href="/places/" prefetch={false}>{en.homePlaces}</Link>
         </p>
       </noscript>
       <Suspense fallback={null}>
