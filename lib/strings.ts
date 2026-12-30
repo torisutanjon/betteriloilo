@@ -334,7 +334,7 @@ export const en = {
     failed: 'Some hazard tiles did not load. Do not read a blank area as no hazard.',
     showing: (name: string): string => `Showing: ${name}`,
     fallback:
-      'The map needs JavaScript and WebGL. If it does not appear, ask your city or municipal disaster risk reduction office for the hazard maps of your area.',
+      'Tap or scroll to load the map. It needs JavaScript and WebGL. If it does not appear, ask your city or municipal disaster risk reduction office for the hazard maps of your area.',
     attribution: 'Hazard data © Project NOAH and contributors.',
     licence: 'Data licensed ODbL 1.0 (share-alike). Tiles packaged by BetterGov.ph.',
   },
