@@ -1730,6 +1730,7 @@ main ul.columns {
 
 .found a,
 .pager a,
+.pager button,
 .back-to-results a {
   display: inline-flex;
   align-items: center;
@@ -1748,6 +1749,21 @@ main ul.columns {
   align-items: center;
   gap: 0.5rem 1.5rem;
   border-top: 1px solid var(--rule);
+}
+
+.pager button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pager button[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: default;
 }
 
 .back-to-results {

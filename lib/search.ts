@@ -89,11 +89,15 @@ export function rank(topics: Topic[], query: string): Topic[] {
     .map(({ topic }) => topic);
 }
 
-export function paginate<T>(all: T[], page: string | null): { items: T[]; page: number; pages: number } {
-  const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+export function paginate<T>(
+  all: T[],
+  page: string | null,
+  size = PER_PAGE,
+): { items: T[]; page: number; pages: number } {
+  const pages = Math.max(1, Math.ceil(all.length / size));
   const n = Number(page);
   const current = Number.isInteger(n) ? Math.min(Math.max(n, 1), pages) : 1;
-  return { items: all.slice((current - 1) * PER_PAGE, current * PER_PAGE), page: current, pages };
+  return { items: all.slice((current - 1) * size, current * size), page: current, pages };
 }
 
 export const searchHref = (q: string, page = 1): string =>
