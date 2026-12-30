@@ -1057,6 +1057,13 @@ main ul.columns {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* The way back to results sits above the map and takes its own height from it. */
+@media (min-width: 900px) {
+  #main:has(> .back-to-results) .atlas {
+    height: calc(100svh - var(--header) - 2.75rem);
+  }
+}
+
 .atlas h2,
 .atlas h3,
 .atlas h4 {
