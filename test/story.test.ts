@@ -201,3 +201,36 @@ test('a missing page is styled like the rest of the site', () => {
   assert.match(html, /<main[^>]*><h1>Page not found<\/h1>/);
   assert.match(html, /<main[\s\S]*<a[^>]*href="\/"/);
 });
+
+test('clicking a town on the live map opens it on the explorer', async () => {
+  type Handler = (e: { features?: { properties: { psgc?: string } }[] }) => void;
+  const { linkTowns } = await load<{ linkTowns: (map: object, go: (href: string) => void) => void }>(
+    '../app/story-map.tsx',
+  );
+  const handlers: Record<string, Handler> = {};
+  const canvas = { style: { cursor: '' } };
+  const went: string[] = [];
+  linkTowns(
+    {
+      on: (event: string, layer: string, handler: Handler) => (handlers[`${event} ${layer}`] = handler),
+      getCanvas: () => canvas,
+    },
+    (href) => went.push(href),
+  );
+  for (const layer of ['units', 'city']) {
+    handlers[`mouseenter ${layer}`]({});
+    assert.equal(canvas.style.cursor, 'pointer');
+    handlers[`mouseleave ${layer}`]({});
+    assert.equal(canvas.style.cursor, '');
+    handlers[`click ${layer}`]({ features: [{ properties: { psgc: layer } }] });
+    handlers[`click ${layer}`]({ features: [] });
+  }
+  assert.deepEqual(went, ['/map/?place=units', '/map/?place=city']);
+});
+
+test('each town on the flat story map links to it on the explorer', () => {
+  const html = readFileSync(new URL('index.html', site), 'utf8');
+  const stage = /<div[^>]*class="stage"[^>]*>\s*(<svg\b[\s\S]*?<\/svg>)/.exec(html)?.[1] ?? '';
+  for (const psgc of ['0990100000', '0991000000'])
+    assert.match(stage, new RegExp(`<a[^>]*href="/map/\\?place=${psgc}"[^>]*><title>[^<]+</title><path `));
+});

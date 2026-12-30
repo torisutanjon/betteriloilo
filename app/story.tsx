@@ -176,7 +176,10 @@ export function Story({
       >
         <svg className="map" viewBox={map.viewBox} role="img" aria-label={en.story.overview}>
           {map.paths.map((p) => (
-            <path key={p.psgc} d={p.d} className={p.type === 'highly_urbanized_city' ? 'city' : undefined} />
+            <a key={p.psgc} href={`/map/?place=${p.psgc}`} tabIndex={-1}>
+              <title>{p.name}</title>
+              <path d={p.d} className={p.type === 'highly_urbanized_city' ? 'city' : undefined} />
+            </a>
           ))}
         </svg>
       </StoryMap>

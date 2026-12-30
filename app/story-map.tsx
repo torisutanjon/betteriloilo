@@ -96,6 +96,21 @@ function show(map: MapLibreMap, view: View, animate: boolean): void {
   else map.jumpTo(target);
 }
 
+export function linkTowns(map: Pick<MapLibreMap, 'on' | 'getCanvas'>, go: (href: string) => void): void {
+  for (const layer of ['units', 'city']) {
+    map.on('click', layer, (e) => {
+      const psgc = e.features?.[0]?.properties.psgc;
+      if (psgc) go(`/map/?place=${psgc}`);
+    });
+    map.on('mouseenter', layer, () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', layer, () => {
+      map.getCanvas().style.cursor = '';
+    });
+  }
+}
+
 export function StoryMap({
   scenes,
   counts,
@@ -127,6 +142,7 @@ export function StoryMap({
           attributionControl: false,
         });
         map.current = created;
+        linkTowns(created, (href) => window.location.assign(href));
         created.on('error', () => {
           failed = true;
           setMode('static');
