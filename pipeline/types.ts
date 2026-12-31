@@ -8,11 +8,13 @@ export type Target = {
   upstreamRevision: string | null;
   published: Period | null;
   maxBytes: number;
+  // A committed, pinned file under pipeline/inputs/, read instead of requesting the URL.
+  file?: { path: string; retrievedAt: string };
   // URL of the following page, read from this one; null on the last.
   next?: (body: Buffer) => string | null;
 };
 
-export type Retrieval = Omit<Target, 'served' | 'maxBytes' | 'sha256' | 'next'> & {
+export type Retrieval = Omit<Target, 'served' | 'maxBytes' | 'sha256' | 'next' | 'file'> & {
   sha256: string;
   retrievedAt: string;
   bytes: number;

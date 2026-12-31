@@ -9,6 +9,7 @@ import { labels } from '../lib/shapes.ts';
 import { colorOf, DURATION } from '../lib/story.ts';
 import type { LayerId, Scene } from '../lib/story.ts';
 import { en } from '../lib/strings.ts';
+import { useDismiss } from './dismiss.ts';
 import { loadMapLibre, shapesIn } from './maplibre.ts';
 
 type View = Pick<Scene, 'id' | 'camera' | 'layers'>;
@@ -96,6 +97,21 @@ function show(map: MapLibreMap, view: View, animate: boolean): void {
   else map.jumpTo(target);
 }
 
+export function linkTowns(map: Pick<MapLibreMap, 'on' | 'getCanvas'>, go: (href: string) => void): void {
+  for (const layer of ['units', 'city']) {
+    map.on('click', layer, (e) => {
+      const psgc = e.features?.[0]?.properties.psgc;
+      if (psgc) go(`/map/?place=${psgc}`);
+    });
+    map.on('mouseenter', layer, () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', layer, () => {
+      map.getCanvas().style.cursor = '';
+    });
+  }
+}
+
 export function StoryMap({
   scenes,
   counts,
@@ -111,6 +127,7 @@ export function StoryMap({
   const box = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
+  useDismiss(bar);
 
   useEffect(() => {
     let cancelled = false;
@@ -127,6 +144,7 @@ export function StoryMap({
           attributionControl: false,
         });
         map.current = created;
+        linkTowns(created, (href) => window.location.assign(href));
         created.on('error', () => {
           failed = true;
           setMode('static');
@@ -176,13 +194,6 @@ export function StoryMap({
     return () => observer.disconnect();
   }, [scenes]);
 
-  // Keeps the current chapter in view where the row is wider than the screen.
-  useEffect(() => {
-    const row = bar.current;
-    const link = row?.querySelector<HTMLElement>('[aria-current]');
-    if (row && link && current > 0) row.scrollTo({ left: link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2 });
-  }, [current]);
-
   useEffect(() => {
     if (mode === 'live' && !paused && map.current) show(map.current, scenes[current], true);
   }, [mode, paused, current, scenes]);
@@ -196,6 +207,20 @@ export function StoryMap({
       live.off('resize', refit);
     };
   }, [mode, paused, current, scenes]);
+
+  // With motion paused the camera still follows a chapter the reader picks.
+  const jump = (scene: View): void => {
+    if (mode === 'live' && paused && map.current) show(map.current, scene, false);
+  };
+  const step = (by: -1 | 1, label: string): ReactElement => {
+    const target = scenes[current + by];
+    const scene = target ?? scenes[current];
+    return (
+      <a href={`#${scene.id}`} style={target ? undefined : { visibility: 'hidden' }} onClick={() => jump(scene)}>
+        {label}
+      </a>
+    );
+  };
 
   return (
     <>
@@ -215,21 +240,27 @@ export function StoryMap({
           {paused ? en.story.resume : en.story.pause}
         </button>
         <nav aria-label={en.story.chapters}>
-          <ul>
-            {scenes.map((scene, i) => (
-              <li key={scene.id}>
-                <a
-                  href={`#${scene.id}`}
-                  aria-current={i === current ? 'true' : undefined}
-                  onClick={() => {
-                    if (mode === 'live' && paused && map.current) show(map.current, scene, false);
-                  }}
-                >
-                  {en.story.scenes[scene.id].title}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {step(-1, en.story.previous)}
+          <details>
+            <summary>{en.story.position(en.story.scenes[scenes[current].id].title, current + 1, scenes.length)}</summary>
+            <ul>
+              {scenes.map((scene, i) => (
+                <li key={scene.id}>
+                  <a
+                    href={`#${scene.id}`}
+                    aria-current={i === current ? 'true' : undefined}
+                    onClick={(event) => {
+                      event.currentTarget.closest('details')?.removeAttribute('open');
+                      jump(scene);
+                    }}
+                  >
+                    {en.story.scenes[scene.id].title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+          {step(1, en.story.next)}
         </nav>
         <output>{mode === 'lost' ? en.story.lost : ''}</output>
       </div>

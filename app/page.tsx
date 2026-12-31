@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { readBudget } from '../lib/budget.ts';
+import { readFacilities } from '../lib/facilities.ts';
 import { enactedCounts, lineCounts, readInfrastructure } from '../lib/infrastructure.ts';
 import { readLayers } from '../lib/layers.ts';
 import { mapPaths, readPlaces } from '../lib/places.ts';
@@ -8,6 +9,7 @@ import { en } from '../lib/strings.ts';
 import { LATEST } from '../lib/town.ts';
 import { townTotals } from '../lib/totals.ts';
 import { Project } from '../pipeline/adapters/irrigation.ts';
+import { FACILITIES } from '../pipeline/adapters/osm.ts';
 import { dataDir, readLive } from '../pipeline/store.ts';
 import { Provenance } from './provenance.tsx';
 import { Relief } from './relief.tsx';
@@ -21,6 +23,7 @@ export default function Home(): ReactElement {
   const byMunicipality = new Map<string, number>();
   for (const { properties } of irrigation?.layers['irrigation-projects'] ?? [])
     byMunicipality.set(properties.municipality, (byMunicipality.get(properties.municipality) ?? 0) + 1);
+  const facilities = readFacilities(dataDir)?.facilities;
   // Without budget data the hero draws the land alone.
   const totals =
     places && budget?.datasets.some((d) => d.id === 'budget-gaa') ? townTotals(places, budget.lines) : {};
@@ -49,6 +52,14 @@ export default function Home(): ReactElement {
           datasets={readLive(dataDir)?.datasets}
           counts={infrastructure && enactedCounts(infrastructure.projects, infrastructure.places.areas)}
           lines={budget && lineCounts(budget.lines)}
+          services={
+            facilities
+              ? FACILITIES.map((c) => ({
+                  name: en.facilities.categories[c],
+                  count: facilities.filter((f) => f.category === c).length,
+                }))
+              : null
+          }
           irrigation={
             irrigation &&
             [...byMunicipality]

@@ -15,7 +15,11 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --type: var(--display), system-ui, sans-serif;
   --header: 4rem;
+  --search-gap: max(0.75rem, env(safe-area-inset-bottom));
+  /* What the floating search takes from the bottom of the screen. */
+  --dock: calc(3.25rem + var(--search-gap));
   scroll-padding-top: calc(var(--header) + 1rem);
+  scroll-padding-bottom: var(--dock);
   scrollbar-color: var(--line) var(--paper);
   accent-color: var(--link);
   caret-color: var(--link);
@@ -144,6 +148,7 @@ nav ul {
 
 .site-header nav > a,
 .nav-main a,
+.nav-main summary,
 #site-menu a,
 .site-header button {
   display: inline-flex;
@@ -152,18 +157,21 @@ nav ul {
 }
 
 .site-header nav > a,
-.nav-main a {
+.nav-main > li > a,
+.nav-main summary {
   color: var(--chalk);
   font-weight: 600;
   text-decoration: none;
 }
 
 .site-header nav > a:hover,
-.nav-main a:hover {
+.nav-main a:hover,
+.nav-main summary:hover {
   text-decoration: underline;
 }
 
-.nav-main a[aria-current] {
+.nav-main > li > a[aria-current],
+.nav-main summary[aria-current] {
   text-decoration: underline 3px var(--teal);
   text-underline-offset: 0.45em;
 }
@@ -177,6 +185,52 @@ nav ul {
 
 .nav-main {
   margin: 0;
+}
+
+.nav-main summary {
+  gap: 0.4rem;
+  padding-top: 0;
+  cursor: pointer;
+}
+
+.nav-main summary::after {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  margin-top: -0.2em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.nav-main details {
+  position: relative;
+}
+
+.nav-main details ul {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  display: grid;
+  gap: 0;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+}
+
+.nav-main details a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-main details a[aria-current] {
+  font-weight: 800;
+}
+
+/* Phones only: the desktop bar holds these. */
+.site-header .nav-menu {
+  display: none;
 }
 
 .site-header .menu-button {
@@ -195,6 +249,7 @@ nav ul {
 }
 
 #site-menu,
+.nav-main details ul,
 .site-results {
   border: 1px solid var(--rule);
   border-radius: 0.75rem;
@@ -204,6 +259,7 @@ nav ul {
 }
 
 #site-menu :focus-visible,
+.nav-main details ul :focus-visible,
 .site-results :focus-visible {
   outline-color: var(--link);
 }
@@ -213,8 +269,8 @@ nav ul {
   box-sizing: border-box;
   position: fixed;
   inset: var(--header) 1rem auto auto;
-  grid-template-columns: repeat(2, minmax(9rem, 1fr));
-  gap: 1rem 2rem;
+  grid-template-columns: repeat(2, minmax(8rem, 1fr));
+  gap: 1rem;
   max-width: calc(100% - 2rem);
   max-height: calc(100svh - var(--header) - 1rem);
   margin: 0;
@@ -243,11 +299,12 @@ nav ul {
   font-weight: 800;
 }
 
+/* Fixed to the screen, though it stays in the header for the tab order. */
 .site-search {
-  position: relative;
-  flex: 1;
-  max-width: 26rem;
-  margin-left: auto;
+  position: fixed;
+  inset: auto 0 var(--search-gap);
+  width: min(30rem, 100% - 1.5rem);
+  margin-inline: auto;
 }
 
 .site-search input {
@@ -259,6 +316,13 @@ nav ul {
   border-radius: 0.6rem;
   background: var(--paper);
   color: var(--ink);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);
+}
+
+/* Inside the box: it floats over light and dark pages alike. */
+.site-search input:focus-visible {
+  outline-color: var(--link);
+  outline-offset: -3px;
 }
 
 .site-search input::placeholder {
@@ -267,11 +331,11 @@ nav ul {
 
 .site-results {
   position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
   box-sizing: border-box;
   width: 100%;
-  max-height: 70svh;
+  max-height: calc(100svh - var(--header) - var(--dock) - 0.5rem);
   padding: 0.35rem;
   overflow: auto;
 }
@@ -322,7 +386,7 @@ nav ul {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 2rem;
-  padding: 1.5rem 1.25rem 2rem;
+  padding: 1.5rem 1.25rem calc(1rem + var(--dock));
   background: var(--sea);
   color: var(--chalk);
   font-size: 0.875rem;
@@ -353,6 +417,12 @@ nav ul {
     display: none;
   }
 
+  .site-header .nav-menu {
+    display: flex;
+    gap: 0.75rem;
+    margin-left: auto;
+  }
+
   .site-header {
     gap: 0.75rem;
     padding-inline: 0.75rem;
@@ -367,27 +437,6 @@ nav ul {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  /* The whole placeholder fits beside the menu button. */
-  .site-search input {
-    padding-inline: 0.6rem;
-  }
-
-  .site-search input::placeholder {
-    font-size: 0.8125rem;
-    text-overflow: ellipsis;
-  }
-
-  /* The list spans the screen, not only the box. */
-  .site-search {
-    position: static;
-  }
-
-  .site-results {
-    top: var(--header);
-    right: 0.5rem;
-    width: calc(100% - 1rem);
   }
 }
 
@@ -422,6 +471,41 @@ select {
   fill: var(--teal);
   stroke: var(--chalk);
   stroke-width: 3;
+}
+
+.map.region {
+  max-height: 80svh;
+}
+
+.map.facilities {
+  max-height: 80svh;
+}
+
+.map path.dots {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.map circle.quake {
+  fill: #f58900;
+  fill-opacity: 0.5;
+  stroke: var(--chalk);
+}
+
+.map polyline.track {
+  fill: none;
+  stroke: #f58900;
+  stroke-opacity: 0.5;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.map .ring {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -619,33 +703,58 @@ summary {
   background: var(--sea);
 }
 
-/* One row, scrolled sideways where it does not fit. */
+/* One row; on a narrow screen the chapter picker takes a second one. */
 .controls {
   position: sticky;
   top: var(--header);
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  overflow-x: auto;
+  column-gap: 1rem;
   padding: 0 1rem;
   border-block: 1px solid rgb(138 149 170 / 0.35);
   background: var(--sea);
   color: var(--chalk);
   font-size: 0.875rem;
-  white-space: nowrap;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) var(--sea);
 }
 
-.controls > * {
-  flex: none;
+/* A fixed width, so a longer title does not move Previous and Next. */
+.controls nav {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
 }
 
+.controls summary {
+  text-align: center;
+}
+
+/* Out of flow, so opening it moves nothing. */
 .controls nav ul {
-  flex-wrap: nowrap;
-  gap: 0.25rem;
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  display: block;
+  max-height: calc(100svh - var(--header) - var(--dock) - 3.5rem);
+  overflow-y: auto;
   margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--sea);
+}
+
+.controls nav li a {
+  display: flex;
+}
+
+/* Empty, it would wrap onto a row of its own. */
+.controls output:empty {
+  position: absolute;
 }
 
 .controls a {
@@ -672,6 +781,7 @@ summary {
 }
 
 .controls button {
+  min-width: 8.5rem;
   min-height: 2.25rem;
   padding-inline: 0.75rem;
   border: 1px solid var(--line);
@@ -704,8 +814,8 @@ summary {
 
 /* The flat map starts under the chapter bar. */
 .stage > svg {
-  top: 4rem;
-  height: calc(100% - 5rem);
+  top: 6.5rem;
+  height: calc(100% - 6.5rem - var(--dock));
   border-radius: 0;
 }
 
@@ -722,7 +832,7 @@ summary {
   box-sizing: border-box;
   min-height: calc(100svh - var(--header));
   /* Narrow screens: the card starts in the lower half, so the map shows above it. */
-  padding: 50svh 0.75rem 1rem;
+  padding: 50svh 0.75rem var(--dock);
   pointer-events: none;
 }
 
@@ -777,22 +887,21 @@ summary {
   padding-left: 1.1rem;
 }
 
-/* A swipe scrolls the row; a scrollbar would only take height from the map. */
-@media (max-width: 699px) {
-  .controls {
-    scrollbar-width: none;
-  }
-}
-
 @media (min-width: 700px) {
   .chapter {
     align-items: center;
-    padding: 5rem 1.5rem 2rem;
+    padding: 5rem 1.5rem var(--dock);
+  }
+
+  .controls nav {
+    width: 26rem;
   }
 
   .stage > svg {
+    top: 4rem;
     left: 28rem;
     width: calc(100% - 29rem);
+    height: calc(100% - 4rem - var(--dock));
   }
 }
 
@@ -1128,7 +1237,7 @@ main ul.columns {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 5rem 1.25rem 1.25rem;
+  padding: 5rem 1.25rem var(--dock);
   background: var(--sea);
 }
 
@@ -1218,7 +1327,7 @@ main ul.columns {
 
 .atlas-key {
   right: 0.75rem;
-  bottom: 3.25rem;
+  bottom: calc(var(--dock) + 2.5rem);
   padding: 0.75rem 0.9rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1240,7 +1349,7 @@ main ul.columns {
 }
 
 .atlas-point {
-  bottom: 3.25rem;
+  bottom: calc(var(--dock) + 2.5rem);
   left: 0.75rem;
   padding: 0 0.9rem 0.9rem;
 }
@@ -1251,7 +1360,7 @@ main ul.columns {
 
 .atlas-status {
   position: absolute;
-  bottom: 0.75rem;
+  bottom: var(--dock);
   left: 0.75rem;
   z-index: 3;
   max-width: calc(100% - 1.5rem);
@@ -1288,6 +1397,7 @@ main ul.columns {
 .atlas-panel {
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-bottom: var(--dock);
   scrollbar-color: var(--line) var(--paper);
   background: var(--paper);
   color: var(--ink);
@@ -1295,7 +1405,7 @@ main ul.columns {
 }
 
 .atlas-body {
-  padding: 1.25rem 1.5rem 3rem;
+  padding: 1.25rem 1.5rem calc(2rem + var(--dock));
 }
 
 .atlas-controls {
@@ -1673,6 +1783,7 @@ main ul.columns {
 
 .found a,
 .pager a,
+.pager button,
 .back-to-results a {
   display: inline-flex;
   align-items: center;
@@ -1691,6 +1802,21 @@ main ul.columns {
   align-items: center;
   gap: 0.5rem 1.5rem;
   border-top: 1px solid var(--rule);
+}
+
+.pager button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pager button[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: default;
 }
 
 .back-to-results {

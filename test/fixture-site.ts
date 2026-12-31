@@ -1,6 +1,7 @@
 // Builds the site from a synthetic release into .fixture-out/, for test/catalog.test.ts, test/places.test.ts
 // test/budget-page.test.ts
-// test/infrastructure-page.test.ts, test/irrigation.test.ts, test/osm.test.ts and test/hazard.test.ts.
+// test/infrastructure-page.test.ts, test/irrigation.test.ts, test/osm.test.ts, test/hazard.test.ts, test/earthquakes-page.test.ts
+// test/typhoons-page.test.ts and test/facilities-page.test.ts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -277,6 +278,22 @@ const transport = dataset('transport', 'permitted', {
   layers: Object.entries(transportLayers).map(([name, text]) => layer(name, text)),
 });
 
+// Synthetic facilities: enough schools in one town for a second page of the list, and no fire station.
+const facility = (n: number, name: string, kind: string, areaId = 'psgc-0990100000', lon = 122.45): object =>
+  spot(`node/${n}`, name, kind, areaId, lon);
+const facilityLayers = Object.fromEntries(
+  Object.entries({
+    schools: Array.from({ length: 22 }, (_, i) => facility(100 + i, `Synthetic school ${i + 1}`, 'school')),
+    health: [facility(200, 'Synthetic hospital', 'hospital', 'iloilo-city', 122.55)],
+    police: [facility(300, 'Unnamed', 'police')],
+  }).map(([name, features]) => [name, JSON.stringify({ type: 'FeatureCollection', features })]),
+);
+const facilities = dataset('facilities', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: Object.entries(facilityLayers).map(([name, text]) => layer(name, text)),
+});
+
 // Two empty synthetic tiles.
 const tiles = { 'flood-100yr-10-858-478': Buffer.from([1]), 'landslide-10-859-479': Buffer.from([2]) };
 const hazards = dataset('hazards', 'permitted', {
@@ -294,6 +311,56 @@ hazards.entry.snapshots[0].upstreamRevision = '3820095a7e40b6bc852390d43a8c6d368
 hazards.entry.snapshots[0].published = '2026-04-11';
 hazards.entry.rights = { status: 'permitted', licence: 'ODbL 1.0', attribution: 'Project NOAH and contributors', note: null };
 
+// Synthetic earthquakes: near the synthetic town unless said otherwise.
+const quake = (id: string, time: string, mag: number, at: [number, number], extra: object = {}): object => ({
+  type: 'Feature',
+  properties: { id, time, mag, magType: 'mb', magError: 0.1, depth: 33, place: 'Synthetic place', catalogue: 'USGS', ...extra },
+  geometry: { type: 'Point', coordinates: at },
+});
+const quakes = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    quake('synthold', '1950-01-02T00:00:00.000Z', 5, [122.45, 10.75], { catalogue: 'ISC-GEM' }),
+    quake('synthsmall', '2000-01-02T00:00:00.000Z', 4.6, [122.45, 10.75]),
+    quake('synthfar', '2010-01-02T00:00:00.000Z', 6.2, [124.4, 12.9], { place: 'Synthetic, comma place' }),
+    quake('synthnear', '2020-03-04T00:00:00.000Z', 5.5, [122.5, 10.8], { magError: null }),
+  ],
+});
+const earthquakes = dataset('earthquakes', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: [layer('earthquakes', quakes)],
+});
+earthquakes.entry.rights.licence = 'U.S. public domain (USGS); events marked ISC-GEM: CC BY-SA 3.0';
+
+// Synthetic storm tracks: the first and last pass the synthetic town between their points.
+const storm = (sid: string, name: string | null, date: string, winds: (number | null)[], coordinates: [number, number][]): object => ({
+  type: 'Feature',
+  properties: {
+    sid,
+    season: Number(date.slice(0, 4)),
+    name,
+    times: winds.map((_, i) => `${date}T0${i}:00:00Z`),
+    winds,
+    pressures: winds.map(() => null),
+    natures: winds.map(() => 'TS'),
+  },
+  geometry: { type: 'LineString', coordinates },
+});
+const tracks = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    storm('1950001N10122', 'SYNTHOLD', '1950-01-02', [null, null], [[121, 10.75], [124, 10.75]]),
+    storm('2010001N12124', 'SYNTHFAR', '2010-01-02', [80, 70], [[124, 12.9], [124.4, 12.9]]),
+    storm('2020001N10122', 'UNNAMED', '2020-03-04', [40, 30, 90], [[124, 10.9], [121, 10.9], [119, 10.9]]),
+  ],
+});
+const typhoons = dataset('typhoons', 'permitted', {
+  areas: [],
+  observations: [],
+  layers: [layer('typhoons', tracks)],
+});
+
 const dir = mkdtempSync(join(tmpdir(), 'bilo-site-'));
 try {
   publish(
@@ -308,7 +375,10 @@ try {
       { ...irrigation, layers: { 'irrigation-projects': projects } },
       { ...culture, layers: { 'culture-places': spots } },
       { ...transport, layers: transportLayers },
+      { ...facilities, layers: facilityLayers },
       { ...hazards, layers: tiles },
+      { ...earthquakes, layers: { earthquakes: quakes } },
+      { ...typhoons, layers: { typhoons: tracks } },
     ],
     new Date('2026-01-05T00:00:00Z'),
   );

@@ -8,6 +8,7 @@ import { Place, Road } from '../../pipeline/adapters/osm.ts';
 import { dataDir } from '../../pipeline/store.ts';
 import { Bars } from '../bars.tsx';
 import { Provenance } from '../provenance.tsx';
+import { Stops } from './stops.tsx';
 
 export const metadata: Metadata = { title: 'Transport - BetterIloilo' };
 
@@ -91,19 +92,13 @@ export default function TransportPage(): ReactElement {
       </p>
       <h2>{t.terminals}</h2>
       <Bars caption={t.chart} rows={counts} />
-      {groups.map(({ area, stops: of }) => (
-        <section key={area}>
-          <h3>{area}</h3>
-          <ul>
-            {of.map((s) => (
-              <li key={s.osmId}>
-                <a href={`https://www.openstreetmap.org/${s.osmId}`}>{s.name}</a> ({s.kind}
-                {s.approximate && `, ${en.culture.approximate}`})
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {/* Only what the list shows is sent to the browser. */}
+      <Stops
+        groups={groups.map(({ area, stops: of }) => ({
+          area,
+          stops: of.map(({ osmId, name, kind, approximate }) => ({ osmId, name, kind, approximate })),
+        }))}
+      />
       <h2>{t.roads}</h2>
       {classes.map((c) => (
         <section key={c.highway}>

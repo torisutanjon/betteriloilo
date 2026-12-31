@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { readBudget } from '../../lib/budget.ts';
+import { readFacilities } from '../../lib/facilities.ts';
 import { readInfrastructure } from '../../lib/infrastructure.ts';
 import { readLayers } from '../../lib/layers.ts';
 import { wordsOf } from '../../lib/search.ts';
@@ -13,16 +14,19 @@ export const dynamic = 'force-static';
 
 type Page = keyof typeof en.nav;
 
-// Words people type that the page may not use. Every one must be true of the page. No "health", "hospital", "disease".
+// Words people type that the page may not use. Every one must be true of the page. No "disease".
 const ALSO: Partial<Record<Page, string>> = {
   places: 'towns municipalities barangays',
   map: '3d',
+  facilities: 'schools hospitals clinics health centers police fire stations public services',
   budget: 'money funds spending pesos',
   infrastructure: 'roads bridges schools buildings construction projects dpwh public works flood control farm to market',
   agriculture: 'farms farming nia',
   culture: 'tourism tourist churches museums history',
   transport: 'buses jeepneys ferries ports highways',
   hazards: 'typhoons disasters floods baha noah',
+  earthquakes: 'lindol quakes seismic magnitude epicentre',
+  typhoons: 'bagyo typhoon storm path',
   data: 'downloads sources licences',
   feedback: 'contact corrections',
 };
@@ -31,12 +35,15 @@ const DETAIL: Record<Page, string> = {
   home: en.hero.lead,
   places: en.province,
   map: en.mapHeading,
+  facilities: en.facilities.title,
   budget: en.budget.title,
   infrastructure: en.infrastructure.title,
   agriculture: en.agriculture.title,
   culture: en.culture.title,
   transport: en.transport.title,
   hazards: en.hazards.title,
+  earthquakes: en.earthquakes.title,
+  typhoons: en.typhoons.title,
   data: 'Data catalog',
   about: en.aboutPage.title,
   feedback: en.feedback.title,
@@ -61,6 +68,7 @@ function pageText(): Record<Page, string[]> {
     home: strings(en.story.scenes),
     places: strings(en.places),
     map: strings(en.explorer.layers),
+    facilities: [...strings(en.facilities), ...named(readFacilities(dataDir)?.facilities ?? [])],
     budget: strings(en.budget),
     infrastructure: strings(en.infrastructure),
     agriculture: [
@@ -70,6 +78,8 @@ function pageText(): Record<Page, string[]> {
     culture: [...strings(en.culture), ...named(culture.map((p) => p.properties))],
     transport: [...strings(en.transport), ...named(stops), ...roads.flatMap((r) => r.name ?? [])],
     hazards: strings(en.hazards),
+    earthquakes: strings(en.earthquakes),
+    typhoons: strings(en.typhoons),
     data: (readLive(dataDir)?.datasets ?? []).map((d) => d.title),
     about: strings(en.aboutPage),
     feedback: strings(en.feedback),

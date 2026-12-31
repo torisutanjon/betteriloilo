@@ -192,3 +192,5 @@ See [transport.md](transport.md).
 | id | url | status | rights | notes |
 |---|---|---|---|---|
 | noah | https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps | verified 2026-12-29 | ODbL 1.0 (NOAH_License.pdf), attribution, share-alike | [hazard layers](hazards.md) |
+| usgs-comcat | https://earthquake.usgs.gov/data/comcat/ | verified 2026-12-30 | U.S. public domain; ISC-GEM events CC BY-SA 3.0 | [earthquakes](earthquakes.md) |
+| noaa-ibtracs | https://www.ncei.noaa.gov/products/international-best-track-archive | verified 2026-12-30 (file downloaded by hand) | No named licence: "full and open access"; WMO Resolution 40 for commercial use | [typhoons](typhoons.md) |

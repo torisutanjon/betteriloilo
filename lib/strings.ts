@@ -1,3 +1,4 @@
+import type { Category } from '../pipeline/adapters/osm.ts';
 import type { Bucket } from './barangays.ts';
 import type { Area, Stage } from './schemas.ts';
 import type { SceneId } from './story.ts';
@@ -6,9 +7,9 @@ import type { SceneId } from './story.ts';
 export const en = {
   skip: 'Skip to content',
   navLabel: 'Main',
-  nav: { home: 'Home', places: 'Places', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', hazards: 'Hazards', data: 'Data', about: 'About', feedback: 'Feedback' },
+  nav: { home: 'Home', places: 'Places', facilities: 'Facilities', map: 'Map', budget: 'Budget', infrastructure: 'Infrastructure', agriculture: 'Agriculture', culture: 'Culture', transport: 'Transport', hazards: 'Hazards', earthquakes: 'Earthquakes', typhoons: 'Typhoons', data: 'Data', about: 'About', feedback: 'Feedback' },
   menu: 'Menu',
-  navGroups: { explore: 'Explore', money: 'Money', ground: 'On the ground', project: 'This project' },
+  navGroups: { money: 'Money', places: 'Places', hazards: 'Hazards', about: 'About' },
   siteSearch: {
     label: 'Search this site',
     placeholder: 'Search a topic or place',
@@ -57,8 +58,10 @@ export const en = {
       'Boundaries: Philippines - Subnational Administrative Boundaries (COD-AB), NAMRIA and PSA via OCHA, CC BY 3.0 IGO; PSGC matching and simplification by James Faeldon (MIT). Modified. Boundaries are simplified and approximate: not a legal or survey reference, and they imply no endorsement by NAMRIA, PSA or OCHA.',
       'Budget lines: BetterGov.ph Budget API, CC BY 4.0. Selected and reshaped.',
       'Irrigation projects: National Irrigation Administration (NIA), NIA Flow. Selected and reshaped.',
-      'Attractions, heritage sites, terminals and roads: © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph. ODbL 1.0. Filtered and reduced.',
+      'Facilities, attractions, heritage sites, terminals and roads: © OpenStreetMap contributors; export by the Humanitarian OpenStreetMap Team (HOT), packaged by BetterGov.ph. ODbL 1.0. Filtered and reduced.',
       'Hazard maps: Project NOAH and contributors; PMTiles packaging by BetterGov.ph. ODbL 1.0.',
+      'Earthquakes: U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat), U.S. public domain; ISC-GEM Global Instrumental Earthquake Catalogue, International Seismological Centre and GEM Foundation, CC BY-SA 3.0. Selected and reshaped.',
+      'Typhoon tracks: International Best Track Archive for Climate Stewardship (IBTrACS), version 04r01, NOAA National Centers for Environmental Information, doi:10.25921/82ty-9e16. Selected and reshaped.',
     ],
     codeLicence: 'The MIT licence covers the code, not the data.',
     catalog: 'Data catalog: sources, licences and downloads',
@@ -269,6 +272,36 @@ export const en = {
     chart: 'Mapped places per area: number of places. Coverage is uneven: a low count may mean unmapped.',
     count: (n: number): string => `${n} ${n === 1 ? 'place' : 'places'}`,
   },
+  facilities: {
+    title: 'Schools, health facilities, police and fire stations in Iloilo',
+    place: (name: string): string => `Facilities: ${name}`,
+    notes: [
+      'Volunteer-mapped in OpenStreetMap: not an official list.',
+      'A missing place is not evidence that there is none. A low count may mean unmapped.',
+      'Not for emergencies. No evacuation centres are shown: ask your city or municipal government (LGU).',
+    ],
+    categories: {
+      schools: 'Schools',
+      health: 'Health facilities',
+      police: 'Police stations',
+      fire: 'Fire stations',
+    } satisfies Record<Category, string>,
+    map: (n: number): string => `Map with ${n} mapped facilities as dots, counted by category below`,
+    attribution: '© OpenStreetMap contributors.',
+    licence: 'Export by the Humanitarian OpenStreetMap Team (HOT). Data licensed ODbL 1.0.',
+    chart: 'Mapped facilities per town: number of facilities. Coverage is uneven: a low count may mean unmapped.',
+    count: (n: number): string => `${n} ${n === 1 ? 'facility' : 'facilities'}`,
+    kind: 'Kind',
+    allKinds: 'All kinds',
+    search: 'Search facilities by name or kind',
+    results: (shown: number, total: number): string => `Showing ${shown} of ${total} facilities`,
+    noScript: 'Search is off without JavaScript. Every facility is listed below.',
+    approximate: 'approximate position',
+    none: (name: string): string => `No facility is mapped for ${name}. That does not mean there is none.`,
+    back: 'All towns',
+    about: (name: string): string => `About ${name}`,
+    link: 'Schools, health facilities, police and fire stations mapped here',
+  },
   transport: {
     title: 'Transport terminals and main roads in Iloilo',
     notes: [
@@ -338,6 +371,67 @@ export const en = {
     attribution: 'Hazard data © Project NOAH and contributors.',
     licence: 'Data licensed ODbL 1.0 (share-alike). Tiles packaged by BetterGov.ph.',
   },
+  earthquakes: {
+    title: 'Earthquake history',
+    notes: [
+      'Recorded earthquakes of magnitude 4.5 or more since 1900. This is not a forecast, a warning, a risk map or a damage record. For earthquake advice and warnings, follow PHIVOLCS.',
+      'Old records are incomplete. Magnitude types are not strictly comparable. Many depths are assumed values.',
+      'Distance is from a point in the town to the epicentre, not to a fault, and does not mean the shaking was felt. Locations can be off by many kilometres.',
+      "A circle's size shows its magnitude. Only Iloilo's land is drawn.",
+    ],
+    place: 'Town or city',
+    everywhere: 'Whole map area',
+    until: (year: string): string => `Up to year ${year}`,
+    min: 'Minimum magnitude',
+    count: (n: number): string => `${n} recorded ${n === 1 ? 'earthquake' : 'earthquakes'}`,
+    ring: (name: string): string => `Within 100 km of ${name}.`,
+    table: 'Earthquakes, newest first',
+    date: 'Date',
+    magnitude: 'Magnitude',
+    depth: 'Depth',
+    where: 'Place',
+    catalogue: 'Catalogue',
+    distance: 'Distance',
+    km: (n: number): string => `${Math.round(n)} km`,
+    error: (e: number | null): string => (e === null ? 'not stated' : `\u00b1${e}`),
+    noScript: 'The filters need JavaScript. The list shows magnitude 5 or more.',
+    chart: 'Recorded earthquakes per decade. More events in later decades mostly means more instruments, not more earthquakes.',
+    decade: (year: number): string => `${year}s`,
+    near: (n: number, since: string): string =>
+      `${n} recorded ${n === 1 ? 'earthquake' : 'earthquakes'} of magnitude 5 or more had an epicentre within 100 km since ${since}.`,
+    strongest: (mag: number, date: string): string => `Strongest: M${mag}, ${date}.`,
+    all: 'See the earthquake history',
+  },
+  typhoons: {
+    title: 'Typhoon history',
+    notes: [
+      'Recorded storm and typhoon tracks around Iloilo. This is not a forecast, a warning, a risk map or a damage record. For weather advice and warnings, follow PAGASA.',
+      'Wind is the Japan Meteorological Agency 10-minute value only, "not recorded" when blank. The strongest wind shown is within the map area: not the lifetime peak and not the wind felt in a town.',
+      'Older tracks are incomplete and recent ones may be provisional. Names are international names, not PAGASA local names.',
+      "Distance is to the centre line of the storm; wind and rain reach much further. Only Iloilo's land is drawn.",
+    ],
+    place: 'Town or city',
+    everywhere: 'Whole map area',
+    until: (year: string): string => `Up to year ${year}`,
+    count: (n: number): string => `${n} recorded ${n === 1 ? 'storm' : 'storms'}`,
+    ring: (name: string): string => `Within 100 km of ${name}.`,
+    table: 'Storms and typhoons, newest first',
+    date: 'Date',
+    name: 'Name',
+    wind: 'Strongest wind in the map area',
+    distance: 'Distance',
+    km: (n: number): string => `${Math.round(n)} km`,
+    named: (name: string | null): string => (name === null ? 'Not named' : name[0] + name.slice(1).toLowerCase()),
+    speed: (knots: number | null): string =>
+      knots === null ? 'not recorded' : `${knots} kt (${Math.round(knots * 1.852)} km/h)`,
+    noScript: 'The filters need JavaScript. The list shows every storm.',
+    chart: 'Recorded storms per decade. Older tracks are incomplete.',
+    decade: (year: number): string => `${year}s`,
+    near: (n: number, since: string): string =>
+      `${n} recorded storm or typhoon ${n === 1 ? 'track' : 'tracks'} passed within 100 km since ${since}.`,
+    latest: (name: string, date: string): string => `Most recent: ${name}, ${date}.`,
+    all: 'See the typhoon history',
+  },
   explorer: {
     layersTitle: 'Layers',
     layers: {
@@ -403,8 +497,11 @@ export const en = {
     failed: "This town's budget lines did not load.",
   },
   story: {
-    skip: 'Skip the story: open the map',
+    skip: 'Skip the story',
     chapters: 'Chapters',
+    previous: 'Previous',
+    next: 'Next',
+    position: (title: string, n: number, total: number): string => `${title}, ${n} of ${total}`,
     pause: 'Pause motion',
     resume: 'Resume motion',
     overview: 'Flat map of Iloilo',
@@ -456,9 +553,10 @@ export const en = {
       },
       services: {
         title: 'Services',
-        text: 'Facility records would show where public services such as schools and health facilities are.',
+        text: 'Schools, health facilities, police and fire stations mapped by OpenStreetMap volunteers, counted by category.',
         legend: 'No values are drawn on the map.',
-        limits: 'No facility source with clear reuse rights is in this release.',
+        limits:
+          'Volunteer-mapped, not an official list. A missing place is not evidence that there is none, and a low count may mean unmapped. Not for emergencies. No evacuation centres are shown: ask your LGU.',
       },
       economy: {
         title: 'Economy',
@@ -493,6 +591,7 @@ export const en = {
       projects: (n: number): string => `${n} ${n === 1 ? 'project' : 'projects'}`,
       link: 'See every irrigation project',
     },
+    services: { list: 'Mapped facilities by category', link: 'See the facilities map and lists' },
     risk: { list: 'Hazard maps', link: 'Open the hazard maps' },
   },
 };

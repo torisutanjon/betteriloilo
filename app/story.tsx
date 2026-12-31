@@ -110,6 +110,20 @@ function Irrigation({ rows }: { rows: { name: string; count: number }[] }): Reac
   );
 }
 
+function Services({ rows }: { rows: { name: string; count: number }[] }): ReactElement {
+  const t = en.story.services;
+  return (
+    <>
+      <Bars caption={t.list} rows={rows.map((r) => ({ label: r.name, value: r.count, text: en.facilities.count(r.count) }))} />
+      <p>
+        <Link href="/facilities/" prefetch={false}>
+          {t.link}
+        </Link>
+      </p>
+    </>
+  );
+}
+
 function Risk(): ReactElement {
   const t = en.story.risk;
   return (
@@ -158,12 +172,14 @@ export function Story({
   counts,
   lines,
   irrigation,
+  services,
 }: {
   places: Places;
   datasets: Release['datasets'] | undefined;
   counts: Counts | null;
   lines: Lines | null;
   irrigation: { name: string; count: number }[] | null;
+  services: { name: string; count: number }[] | null;
 }): ReactElement {
   const resolved = resolveScenes(places, datasets);
   const shown = (id: string): boolean => resolved.some((s) => s.id === id && s.status === 'available');
@@ -176,7 +192,10 @@ export function Story({
       >
         <svg className="map" viewBox={map.viewBox} role="img" aria-label={en.story.overview}>
           {map.paths.map((p) => (
-            <path key={p.psgc} d={p.d} className={p.type === 'highly_urbanized_city' ? 'city' : undefined} />
+            <a key={p.psgc} href={`/map/?place=${p.psgc}`} tabIndex={-1}>
+              <title>{p.name}</title>
+              <path d={p.d} className={p.type === 'highly_urbanized_city' ? 'city' : undefined} />
+            </a>
           ))}
         </svg>
       </StoryMap>
@@ -194,6 +213,7 @@ export function Story({
               )}
               {id === 'money' && lines && shown(id) && <Money rows={lines} />}
               {id === 'building' && counts && shown(id) && <Building places={places} counts={counts} />}
+              {id === 'services' && services && shown(id) && <Services rows={services} />}
               {id === 'economy' && irrigation && shown(id) && <Irrigation rows={irrigation} />}
               {id === 'risk' && shown(id) && <Risk />}
               {id === 'explore' && shown(id) && <Explore />}

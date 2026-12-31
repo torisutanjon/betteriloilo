@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { matches } from '../../../lib/catalog.ts';
 import { en } from '../../../lib/strings.ts';
+import { Pager, usePaged } from '../../pager.tsx';
 
 export type Cost = { label: string; text: string; url: string | null; merged: number };
 export type Row = {
@@ -18,11 +19,18 @@ export type Row = {
 
 export function Projects({ rows }: { rows: Row[] }): ReactElement {
   const [query, setQuery] = useState('');
+  const found = useMemo(
+    () =>
+      rows.filter((r) => {
+        const text = [r.title, r.agency, r.area, ...r.places.map((p) => p.name)].join(' ');
+        return matches({ id: r.id, text, downloadable: false }, query.trim(), 'all');
+      }),
+    [rows, query],
+  );
+  const { shown, page, pages, go } = usePaged(found);
   // Rows are hidden, not removed, so the exported HTML holds every record.
-  const shown = rows.map((r) => {
-    const text = [r.title, r.agency, r.area, ...r.places.map((p) => p.name)].join(' ');
-    return matches({ id: r.id, text, downloadable: false }, query.trim(), 'all');
-  });
+  const visible = new Set(shown);
+  const table = useRef<HTMLElement>(null);
   const { infrastructure: t } = en;
   return (
     <>
@@ -35,10 +43,10 @@ export function Projects({ rows }: { rows: Row[] }): ReactElement {
         <p>{t.noScript}</p>
       </noscript>
       {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a paragraph status line */}
-      <p role="status">{t.results(shown.filter(Boolean).length, rows.length)}</p>
+      <p role="status">{t.results(found.length, rows.length)}</p>
       {/* A scrollable region must be reachable by keyboard. */}
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-      <section className="scroll" aria-label={t.table} tabIndex={0}>
+      <section ref={table} className="scroll" aria-label={t.table} tabIndex={0}>
         <table>
           <thead>
             <tr>
@@ -50,8 +58,8 @@ export function Projects({ rows }: { rows: Row[] }): ReactElement {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.id} hidden={!shown[i]}>
+            {rows.map((r) => (
+              <tr key={r.id} hidden={!visible.has(r)}>
                 <th scope="row">{r.title}</th>
                 <td>{r.agency}</td>
                 <td>
@@ -83,6 +91,14 @@ export function Projects({ rows }: { rows: Row[] }): ReactElement {
           </tbody>
         </table>
       </section>
+      <Pager
+        page={page}
+        pages={pages}
+        go={(to) => {
+          go(to);
+          table.current?.scrollTo(0, 0);
+        }}
+      />
     </>
   );
 }

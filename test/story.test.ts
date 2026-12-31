@@ -154,8 +154,12 @@ test('the homepage tells the story without JavaScript or WebGL', () => {
   assert.ok(section('contracts').includes('No procurement source with clear reuse rights is in this release.'));
   assert.doesNotMatch(section('contracts'), new RegExp(`<h3>${en.source}</h3>`));
 
-  assert.ok(section('services').includes(en.story.status.missing));
-  assert.ok(section('services').includes('No facility source with clear reuse rights is in this release.'));
+  const services = section('services');
+  for (const bar of ['Schools: 22 facilities', 'Health facilities: 1 facility', 'Fire stations: 0 facilities'])
+    assert.ok(services.includes(`${bar}<`), bar);
+  assert.match(services, /<a[^>]*href="\/facilities\/"/);
+  assert.ok(services.includes('not evidence that there is none'));
+  assert.ok(services.includes('Synthetic credit for facilities'));
   const economy = section('economy');
   assert.match(economy, /Synthetic Municipality: 2 projects</);
   assert.match(economy, /<a[^>]*href="\/agriculture\/"/);
@@ -200,4 +204,54 @@ test('a missing page is styled like the rest of the site', () => {
   const html = readFileSync(new URL('404.html', site), 'utf8');
   assert.match(html, /<main[^>]*><h1>Page not found<\/h1>/);
   assert.match(html, /<main[\s\S]*<a[^>]*href="\/"/);
+});
+
+test('clicking a town on the live map opens it on the explorer', async () => {
+  type Handler = (e: { features?: { properties: { psgc?: string } }[] }) => void;
+  const { linkTowns } = await load<{ linkTowns: (map: object, go: (href: string) => void) => void }>(
+    '../app/story-map.tsx',
+  );
+  const handlers: Record<string, Handler> = {};
+  const canvas = { style: { cursor: '' } };
+  const went: string[] = [];
+  linkTowns(
+    {
+      on: (event: string, layer: string, handler: Handler) => (handlers[`${event} ${layer}`] = handler),
+      getCanvas: () => canvas,
+    },
+    (href) => went.push(href),
+  );
+  for (const layer of ['units', 'city']) {
+    handlers[`mouseenter ${layer}`]({});
+    assert.equal(canvas.style.cursor, 'pointer');
+    handlers[`mouseleave ${layer}`]({});
+    assert.equal(canvas.style.cursor, '');
+    handlers[`click ${layer}`]({ features: [{ properties: { psgc: layer } }] });
+    handlers[`click ${layer}`]({ features: [] });
+  }
+  assert.deepEqual(went, ['/map/?place=units', '/map/?place=city']);
+});
+
+test('each town on the flat story map links to it on the explorer', () => {
+  const html = readFileSync(new URL('index.html', site), 'utf8');
+  const stage = /<div[^>]*class="stage"[^>]*>\s*(<svg\b[\s\S]*?<\/svg>)/.exec(html)?.[1] ?? '';
+  for (const psgc of ['0990100000', '0991000000'])
+    assert.match(stage, new RegExp(`<a[^>]*href="/map/\\?place=${psgc}"[^>]*><title>[^<]+</title><path `));
+});
+
+test('the chapter bar shows one chapter, with its neighbours and the full list behind it', () => {
+  const html = readFileSync(new URL('index.html', site), 'utf8')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+    .replaceAll('<!-- -->', '');
+  const nav = /<nav\b[^>]*aria-label="Chapters"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
+  const link = (name: string): string => new RegExp(`<a[^>]*>${name}</a>`).exec(nav)?.[0] ?? '';
+  // The first chapter has nothing before it; the link holds its place.
+  assert.match(link(en.story.previous), /style="visibility:hidden"/);
+  assert.match(link(en.story.next), /href="#discover"/);
+  assert.doesNotMatch(link(en.story.next), /visibility/);
+  // <details> opens without JavaScript.
+  const title = en.story.position(en.story.scenes.where.title, 1, 10);
+  assert.match(nav, new RegExp(`<details[^>]*><summary>${title}</summary><ul>`));
+  assert.equal(/<ul>[\s\S]*<\/ul>/.exec(nav)?.[0].match(/<li>/g)?.length, 10);
+  assert.match(nav, /<a[^>]*href="#where"[^>]*aria-current="true"/);
 });

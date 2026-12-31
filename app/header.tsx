@@ -2,27 +2,41 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useRef } from 'react';
 import type { ReactElement } from 'react';
 import { en } from '../lib/strings.ts';
+import { useDismiss } from './dismiss.ts';
 import { SiteSearch } from './site-search.tsx';
 
-const MAIN = ['map', 'budget', 'places', 'infrastructure'] as const;
+// Every page, for both layouts. The map is a direct link before the groups.
 const GROUPS = {
-  explore: ['map', 'places'],
   money: ['budget', 'infrastructure', 'agriculture'],
-  ground: ['culture', 'transport', 'hazards'],
-  project: ['data', 'about', 'feedback'],
+  places: ['places', 'facilities', 'culture', 'transport'],
+  hazards: ['hazards', 'earthquakes', 'typhoons'],
+  about: ['data', 'about', 'feedback'],
 } as const;
+
+type Group = keyof typeof GROUPS;
+const groups = Object.entries(GROUPS) as [Group, (typeof GROUPS)[Group]][];
 
 export function Header(): ReactElement {
   const path = usePathname();
-  const link = (key: keyof typeof en.nav): ReactElement => (
-    <li key={key}>
-      <Link href={`/${key}/`} aria-current={path.startsWith(`/${key}`) ? 'page' : undefined} prefetch={false}>
-        {en.nav[key]}
-      </Link>
-    </li>
+  const bar = useRef<HTMLUListElement>(null);
+  const current = (key: string): boolean => path.startsWith(`/${key}`);
+  const anchor = (key: keyof typeof en.nav, className?: string): ReactElement => (
+    <Link
+      href={`/${key}/`}
+      className={className}
+      aria-current={current(key) ? 'page' : undefined}
+      prefetch={false}
+    >
+      {en.nav[key]}
+    </Link>
   );
+  const link = (key: keyof typeof en.nav): ReactElement => <li key={key}>{anchor(key)}</li>;
+
+  useDismiss(bar);
+
   return (
     <header className="site-header">
       <nav aria-label={en.navLabel}>
@@ -34,18 +48,30 @@ export function Header(): ReactElement {
           </svg>
           <span>BetterIloilo</span>
         </Link>
-        <ul className="nav-main">{MAIN.map(link)}</ul>
+        {/* key: a new page gets new, closed dropdowns */}
+        <ul className="nav-main" key={path} ref={bar}>
+          {link('map')}
+          {groups.map(([group, keys]) => (
+            <li key={group}>
+              <details name="nav">
+                <summary aria-current={keys.some(current) ? 'true' : undefined}>{en.navGroups[group]}</summary>
+                <ul>{keys.map(link)}</ul>
+              </details>
+            </li>
+          ))}
+        </ul>
       </nav>
       <SiteSearch />
-      <nav aria-label={en.menu}>
+      <nav className="nav-menu" aria-label={en.menu}>
+        {anchor('map', 'nav-map')}
         <button type="button" popoverTarget="site-menu" className="menu-button">
           {en.menu}
         </button>
         {/* key: a new page gets a new, closed menu */}
         <div id="site-menu" popover="auto" key={path}>
-          {Object.entries(GROUPS).map(([group, keys]) => (
+          {groups.map(([group, keys]) => (
             <div key={group}>
-              <p id={`menu-${group}`}>{en.navGroups[group as keyof typeof GROUPS]}</p>
+              <p id={`menu-${group}`}>{en.navGroups[group]}</p>
               <ul aria-labelledby={`menu-${group}`}>{keys.map(link)}</ul>
             </div>
           ))}

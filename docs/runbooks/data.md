@@ -11,13 +11,13 @@ A scheduled run checks a source when it was never checked, its last check failed
 | dataset | days |
 |---|---|
 | `budget-2027-proposed`, `irrigation` | 7 |
-| `budget-gaa`, `culture`, `transport` | 28 |
-| `boundaries`, `hazards` | 90 |
+| `budget-gaa`, `culture`, `transport`, `facilities` | 28 |
+| `boundaries`, `hazards`, `earthquakes`, `typhoons` | 90 |
 | `population-2024` | 90, but never run: its rights are `unverified` |
 
 A run with `accept` checks every permitted dataset.
 
-`boundaries`, `culture`, `transport` and `hazards` are pinned to one revision: a check only proves the pinned file is still there, not that no newer one exists.
+`boundaries`, `culture`, `transport`, `facilities` and `hazards` are pinned to one revision: a check only proves the pinned file is still there, not that no newer one exists.
 
 The site says "Last checked" with the date, and says so when the last check failed or a change is under review.
 
